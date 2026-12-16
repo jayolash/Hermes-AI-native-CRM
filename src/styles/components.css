@@ -1,0 +1,578 @@
+/*
+ * Component styles. Every colour comes from a --crm-* token, so each
+ * component works in light and dark mode with no extra code.
+ */
+
+/* ================= App shell (design.md section 7) ================= */
+.shell {
+  display: flex;
+  height: 100vh;
+  background: var(--crm-bg-app);
+}
+
+.main-panel {
+  flex: 1;
+  min-width: 0;
+  margin: 10px 10px 10px 0;
+  background: var(--crm-bg-surface);
+  border: 1px solid var(--crm-border-panel);
+  border-radius: var(--crm-radius-lg);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+/* ================= Side nav ================= */
+.sidenav {
+  width: var(--crm-sidenav-width);
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 20px 16px 16px;
+  overflow-y: auto;
+}
+
+.sidenav-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4px 0 4px;
+  margin-bottom: 24px;
+}
+
+.workspace {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px;
+  border-radius: var(--crm-radius-md);
+  color: var(--crm-text-heading);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.workspace:hover {
+  background: var(--crm-bg-nav-hover);
+}
+
+.nav-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.nav-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.nav-group > .t-overline {
+  padding-left: 0;
+}
+
+.nav-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 8px;
+  border-radius: var(--crm-radius-md);
+  color: var(--crm-text-nav);
+  position: relative;
+  width: 100%;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  text-align: left;
+}
+.nav-item:hover {
+  background: var(--crm-bg-nav-hover);
+}
+.nav-item[aria-current="page"] {
+  background: var(--crm-bg-nav-selected);
+  color: var(--crm-text-strong);
+}
+.nav-item .nav-label {
+  flex: 1;
+}
+.nav-item .nav-count {
+  font-weight: 500;
+  color: var(--crm-text-tertiary);
+}
+.nav-icon {
+  position: relative;
+  display: inline-flex;
+}
+.nav-dot {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--crm-status-indicator);
+  border: 1.5px solid var(--crm-bg-app);
+}
+
+/* ================= Buttons (design.md 6.1 and 14.3) ================= */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: var(--crm-radius-md);
+  border: 1px solid transparent;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 120ms ease;
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.btn-secondary {
+  background: var(--crm-bg-control);
+  border-color: var(--crm-border-default);
+  color: var(--crm-text-control);
+}
+.btn-secondary:hover:not(:disabled) {
+  background: var(--crm-bg-control-hover);
+}
+.btn-primary {
+  background: var(--crm-bg-inverse);
+  color: var(--crm-text-on-inverse);
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--crm-bg-inverse-hover);
+}
+.btn-subtle {
+  background: var(--crm-bg-control-subtle);
+  color: var(--crm-text-control);
+  gap: 8px;
+}
+.btn-subtle:hover:not(:disabled) {
+  background: var(--crm-bg-nav-selected);
+}
+.btn-danger {
+  background: var(--crm-bg-danger-solid);
+  color: #fff;
+}
+.btn-danger:hover:not(:disabled) {
+  background: var(--crm-bg-danger-solid-hover);
+}
+.btn-ghost {
+  background: none;
+  color: var(--crm-text-control);
+}
+.btn-ghost:hover:not(:disabled) {
+  background: var(--crm-bg-control-hover);
+}
+.btn-md {
+  height: 40px;
+  padding: 0 14px;
+}
+.btn-lg {
+  height: 48px;
+  padding: 0 18px;
+  font-size: 15px;
+}
+.btn-block {
+  width: 100%;
+}
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--crm-radius-md);
+  background: none;
+  border: 0;
+  color: var(--crm-icon-default);
+  cursor: pointer;
+}
+.icon-btn:hover {
+  background: var(--crm-bg-control-hover);
+}
+.icon-btn-sm {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+}
+
+/* ================= Page header bars (6.11) ================= */
+.header-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 20px;
+  min-height: var(--crm-header-height);
+  border-bottom: 1px solid var(--crm-border-default);
+  flex-shrink: 0;
+}
+.header-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.header-group.tight {
+  gap: 10px;
+}
+
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--crm-text-secondary);
+}
+.breadcrumb-current {
+  font-weight: 600;
+  color: var(--crm-text-accent);
+}
+
+/* ================= Tags, badges, pills (6.5 - 6.7) ================= */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 20px;
+  padding: 0 6px 0 4px;
+  border-radius: var(--crm-radius-sm);
+  font-size: 12px;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.tag-amber { background: var(--crm-tag-amber-bg); color: var(--crm-tag-amber-fg); }
+.tag-teal { background: var(--crm-tag-teal-bg); color: var(--crm-tag-teal-fg); }
+.tag-purple { background: var(--crm-tag-purple-bg); color: var(--crm-tag-purple-fg); }
+.tag-rose { background: var(--crm-tag-rose-bg); color: var(--crm-tag-rose-fg); }
+.tag-blue { background: var(--crm-tag-blue-bg); color: var(--crm-tag-blue-fg); }
+.tag-magenta { background: var(--crm-tag-magenta-bg); color: var(--crm-tag-magenta-fg); }
+.tag-green { background: var(--crm-tag-green-bg); color: var(--crm-tag-green-fg); }
+.tag-grey { background: var(--crm-bg-control-subtle); color: var(--crm-text-secondary); }
+
+.badge-new {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 6px;
+  border-radius: var(--crm-radius-full);
+  background: var(--crm-badge-new-bg);
+  color: var(--crm-badge-new-fg);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  flex-shrink: 0;
+  color: #fff;
+  font-weight: 600;
+  overflow: hidden;
+}
+
+.person-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  height: 20px;
+  padding: 0 6px 0 2px;
+  border-radius: var(--crm-radius-full);
+  background: var(--crm-bg-control-subtle);
+  font-size: 12px;
+  line-height: 1.1;
+}
+[data-theme="dark"] .person-pill {
+  font-weight: 500;
+}
+
+.company-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--crm-radius-sm);
+  color: #fff;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.checkbox {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  border-radius: var(--crm-radius-xs);
+  background: var(--crm-bg-checkbox);
+  cursor: pointer;
+  display: inline-grid;
+  place-content: center;
+  flex-shrink: 0;
+}
+.checkbox:checked {
+  background: var(--crm-bg-inverse);
+}
+.checkbox:checked::after {
+  content: "";
+  width: 7px;
+  height: 4px;
+  border-left: 1.5px solid var(--crm-icon-on-inverse);
+  border-bottom: 1.5px solid var(--crm-icon-on-inverse);
+  transform: translateY(-1px) rotate(-45deg);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 8px;
+  border: 1px solid var(--crm-border-default);
+  border-radius: var(--crm-radius-full);
+  background: var(--crm-bg-control);
+  font-size: 12px;
+  color: var(--crm-text-control);
+  white-space: nowrap;
+}
+
+/* ================= Data table (6.12) ================= */
+.table-wrap {
+  flex: 1;
+  overflow: auto;
+  position: relative;
+}
+.data-table {
+  border-collapse: separate;
+  border-spacing: 0;
+  min-width: 100%;
+  height: 100%; /* lets the spacer row push the totals footer to the bottom */
+  font-size: 14px;
+  line-height: 1.1;
+}
+.data-table th,
+.data-table td {
+  height: var(--crm-row-height);
+  padding: 0 10px;
+  border-bottom: 1px solid var(--crm-border-table);
+  border-left: 1px solid var(--crm-border-table);
+  white-space: nowrap;
+  text-align: left;
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.data-table th {
+  font-weight: 500;
+  background: var(--crm-bg-surface-header);
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+.data-table th:first-child,
+.data-table td:first-child {
+  border-left: 0;
+  padding-left: 20px;
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--crm-bg-surface);
+}
+.data-table th:first-child {
+  z-index: 3;
+  background: var(--crm-bg-surface-header);
+}
+.data-table tbody tr:not(.spacer-row):hover td {
+  background: var(--crm-bg-row-hover);
+}
+.data-table tbody tr.selected td {
+  background: var(--crm-bg-row-selected);
+}
+.data-table .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.data-table tfoot td {
+  position: sticky;
+  bottom: 0;
+  background: var(--crm-bg-surface-raised);
+  border-top: 1px solid var(--crm-border-table);
+  border-bottom: 0;
+  font-weight: 500;
+  z-index: 2;
+}
+.data-table tfoot td:first-child {
+  z-index: 3;
+  background: var(--crm-bg-surface-raised);
+}
+.data-table a.link {
+  color: var(--crm-text-link);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.data-table .spacer-row td {
+  border-bottom: 0;
+  height: auto;
+  padding: 0;
+}
+.data-table tbody tr:not(.spacer-row) {
+  height: var(--crm-row-height);
+}
+
+/* Row checkbox: hidden until hover or selection (design.md 14.2) */
+.row-check {
+  opacity: 0;
+  transition: opacity 100ms ease;
+}
+tr:hover .row-check,
+tr.selected .row-check,
+.table-selecting .row-check {
+  opacity: 1;
+}
+
+.cell-account {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.cell-account .name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+.cell-money {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* ================= Bulk action bar ================= */
+.bulk-bar {
+  position: absolute;
+  left: 50%;
+  bottom: 56px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 6px 6px 14px;
+  border-radius: var(--crm-radius-xl);
+  background: var(--crm-bg-surface-raised);
+  border: 1px solid var(--crm-border-default);
+  box-shadow: var(--crm-shadow-popover);
+  z-index: 10;
+}
+
+/* ================= Empty state (design.md section 13) ================= */
+.empty-state {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 40px 20px;
+}
+.empty-state .illo {
+  width: 320px;
+  height: 240px;
+}
+.empty-state h2 {
+  margin-top: 8px;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--crm-text-heading);
+}
+.empty-state p {
+  margin-top: 6px;
+  max-width: 400px;
+  color: var(--crm-text-secondary);
+}
+.empty-state .actions {
+  margin-top: 20px;
+  display: flex;
+  gap: 10px;
+}
+
+/* ================= Menus and popovers ================= */
+.menu {
+  position: absolute;
+  z-index: 50;
+  min-width: 200px;
+  padding: 4px;
+  border-radius: var(--crm-radius-md);
+  background: var(--crm-bg-surface-raised);
+  border: 1px solid var(--crm-border-default);
+  box-shadow: var(--crm-shadow-popover);
+}
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 0;
+  background: none;
+  color: var(--crm-text-primary);
+  cursor: pointer;
+  text-align: left;
+}
+.menu-item:hover,
+.menu-item[data-active="true"] {
+  background: var(--crm-bg-menu-hover);
+}
+.menu-item.danger {
+  color: var(--crm-text-danger);
+}
+.menu-divider {
+  height: 1px;
+  margin: 4px 0;
+  background: var(--crm-border-default);
+}
+.menu-label {
+  padding: 6px 8px 4px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--crm-text-tertiary);
+}
+
+/* ================= Toast ================= */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 8px 8px 14px;
+  border-radius: var(--crm-radius-lg);
+  background: var(--crm-bg-inverse);
+  color: var(--crm-text-on-inverse);
+  box-shadow: var(--crm-shadow-popover);
+  z-index: 100;
+}
+.toast .btn {
+  height: 26px;
+  background: transparent;
+  color: var(--crm-text-on-inverse);
+  border: 1px solid color-mix(in srgb, var(--crm-text-on-inverse) 30%, transparent);
+}
