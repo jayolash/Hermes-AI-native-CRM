@@ -16,19 +16,16 @@ import {
   Book02Icon,
   HelpCircleIcon,
   Megaphone01Icon,
-  Moon02Icon,
   Notification01Icon,
   Setting07Icon,
   SidebarLeftIcon,
   SparklesIcon,
-  Sun03Icon,
   UserGroupIcon,
   DashboardSquare01Icon,
   Layers01Icon,
   WorkflowSquare03Icon,
 } from "@hugeicons/core-free-icons";
 import { HermesLogo, Icon, NewBadge, WorkspaceLogo } from "./ui";
-import { useTheme } from "@/lib/theme";
 
 type Item = {
   href: string;
@@ -79,7 +76,6 @@ function NavItem({ item, active }: { item: Item; active: boolean }) {
 
 export function Sidebar() {
   const pathname = usePathname();
-  const { theme, toggle } = useTheme();
   const isActive = (href: string) => pathname === href || pathname.startsWith(href + "/");
 
   const list = (items: Item[]) => (
@@ -101,19 +97,9 @@ export function Sidebar() {
             Acme Inc.
             <Icon icon={ArrowDown01Icon} />
           </button>
-          <div style={{ display: "flex", gap: 2 }}>
-            <button
-              className="icon-btn icon-btn-sm"
-              onClick={toggle}
-              aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-              title={theme === "dark" ? "Light mode" : "Dark mode"}
-            >
-              <Icon icon={theme === "dark" ? Sun03Icon : Moon02Icon} size={16} />
-            </button>
-            <button className="icon-btn icon-btn-sm" aria-label="Collapse sidebar">
-              <Icon icon={SidebarLeftIcon} size={16} />
-            </button>
-          </div>
+          <button className="icon-btn icon-btn-sm" aria-label="Collapse sidebar">
+            <Icon icon={SidebarLeftIcon} size={16} />
+          </button>
         </div>
         <div className="nav-groups">
           {list(top)}

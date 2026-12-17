@@ -25,7 +25,7 @@ npm run lint
 
 ### Light and dark mode
 
-Components never use raw colours. They use semantic tokens such as `var(--crm-bg-surface)`. `tokens.css` gives each token a light value and a dark value, and the dark values apply when `<html data-theme="dark">`. A tiny script in `<head>` sets that attribute before the first paint (from your saved choice, or your OS setting), so there is no white flash. The moon/sun button next to the workspace name switches it.
+Components never use raw colours. They use semantic tokens such as `var(--crm-bg-surface)`. `tokens.css` gives each token a light value and a dark value, and the dark values apply when `<html data-theme="dark">`. A tiny script in `<head>` sets that attribute before the first paint (from your saved choice, or your OS setting), so there is no white flash. People choose Light, Dark or System in Settings → Appearance (arriving in a later stage); until then the app follows the OS setting.
 
 ### Deploying
 
