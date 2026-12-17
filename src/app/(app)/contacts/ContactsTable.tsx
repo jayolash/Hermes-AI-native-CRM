@@ -40,15 +40,15 @@ const contacts: Contact[] = [
   { id: "c1", name: "Nan Yu", account: "notion", title: "Head of Brand", email: "nan@notion.so", relationship: "Champion", lastTouch: "Sun", next: "Status call Thu", brief: "Happy with the launch page. Wants a short status call this week and asked about Q1 scope." },
   { id: "c2", name: "Noah Okafor", account: "framer", title: "Marketing Director", email: "noah@framer.com", relationship: "Decision maker", lastTouch: "Fri", next: "Approve invoice #1051", brief: "Approved the pricing copy. Agreed to pay for 6 overage hours on Friday’s call." },
   { id: "c3", name: "Rebecca Hale", account: "asana", title: "VP Marketing", email: "rebecca@asana.com", relationship: "At risk", lastTouch: "37d ago", next: "Book renewal call", brief: "No reply in 37 days. Renewal is on 15 Jan; last thread asked about budget cuts." },
-  { id: "c4", name: "Karri Saarinen", account: "linear", title: "CEO", email: "karri@linear.app", relationship: "Exec sponsor", lastTouch: "Today", next: "QBR at 10:00", brief: "QBR today. Prep notes are ready; he’ll ask about the Q1 plan." },
+  { id: "c4", name: "Karri Saarinen", account: "figma", title: "CEO", email: "karri@figma.com", relationship: "Exec sponsor", lastTouch: "Today", next: "QBR at 10:00", brief: "QBR today. Prep notes are ready; he’ll ask about the Q1 plan." },
   { id: "c5", name: "James Park", account: "stripe", title: "Design Lead", email: "james@stripe.com", relationship: "Decision maker", lastTouch: "Mon", next: "Legal review", brief: "Signed the docs redesign SOW this morning; legal review is the last step." },
-  { id: "c6", name: "Sarah Chen", account: "loom", title: "Content Manager", email: "sarah@loom.com", relationship: "New", lastTouch: "2d ago", next: "Send case study", brief: "New contact from the case study series. Prefers Loom videos over email." },
+  { id: "c6", name: "Sarah Chen", account: "zoom", title: "Content Manager", email: "sarah@zoom.us", relationship: "New", lastTouch: "2d ago", next: "Send case study", brief: "New contact from the case study series. Prefers short videos over email." },
   { id: "c7", name: "John Avery", account: "perplexity", title: "Growth Lead", email: "john@perplexity.ai", relationship: "New", lastTouch: "Yesterday", next: "Reply to inbound", brief: "Inbound lead for a brand refresh. Budget around $18k." },
-  { id: "c8", name: "Simone Weber", account: "pitch", title: "Product Marketing", email: "simone@pitch.com", relationship: "Champion", lastTouch: "Tue", next: "Book Q1 planning", brief: "Pushing internally for the config microsite; needs a Q1 timeline." },
+  { id: "c8", name: "Simone Weber", account: "paypal", title: "Product Marketing", email: "simone@paypal.com", relationship: "Champion", lastTouch: "Tue", next: "Book Q1 planning", brief: "Pushing internally for the config microsite; needs a Q1 timeline." },
   { id: "c9", name: "Sara Malik", account: "slack", title: "Brand Producer", email: "sara@slack.com", relationship: "Cold", lastTouch: "3w ago", next: "Check in", brief: "Onboarding videos delivered and invoiced. Quiet since." },
 ];
 
-const acc = (id: string) => accounts.find((a) => a.id === id)!;
+const acc = (id: string) => accounts.find((a) => a.id === id) ?? accounts[0];
 
 export function ContactsTable() {
   const [openId, setOpenId] = useState<string | null>(null);
@@ -126,7 +126,7 @@ export function ContactsTable() {
                   </td>
                   <td>
                     <span className="cell-account" style={{ gap: 8 }}>
-                      <CompanyLogo name={a.name} colour={a.logo} /> {a.name}
+                      <CompanyLogo name={a.name} src={a.logo} /> {a.name}
                     </span>
                   </td>
                   <td className="truncate">{c.title}</td>

@@ -94,7 +94,7 @@
   --crm-bg-composer-tray: #f3f3f3;
   --crm-bg-accent: var(--p-blue-400);
   --crm-bg-overlay: rgb(0 0 0 / 0.3);
-  --crm-bg-row-selected: #eef6ff;
+  --crm-bg-row-selected: var(--p-neutral-100);
   --crm-bg-menu-hover: var(--p-neutral-100);
   --crm-bg-danger: #fef2f2;
   --crm-bg-danger-solid: #dc2626;
@@ -180,7 +180,7 @@
   --crm-bg-composer-tray: #202020;
   --crm-bg-accent: var(--p-blue-400);
   --crm-bg-overlay: rgb(0 0 0 / 0.6);
-  --crm-bg-row-selected: #16202c;
+  --crm-bg-row-selected: var(--p-neutral-900);
   --crm-bg-menu-hover: var(--p-neutral-825);
   --crm-bg-danger: #2a1212;
   --crm-bg-danger-solid: #ef4444;

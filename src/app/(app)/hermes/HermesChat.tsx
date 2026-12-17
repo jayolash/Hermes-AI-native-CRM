@@ -155,7 +155,7 @@ function Answer() {
           const a = accounts.find((x) => x.id === r.id)!;
           return (
             <div key={r.id} className="watch-row" style={{ padding: "8px 10px" }}>
-              <CompanyLogo name={a.name} colour={a.logo} />
+              <CompanyLogo name={a.name} src={a.logo} />
               <span style={{ fontWeight: 500 }}>{a.name}</span>
               <Tag hue={r.hue}>{r.status}</Tag>
               <span className="sub truncate">{r.note}</span>

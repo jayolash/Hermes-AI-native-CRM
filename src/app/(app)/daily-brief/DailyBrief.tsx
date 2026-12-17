@@ -54,9 +54,9 @@ const initialApprovals: Approval[] = [
     title: "Share weekly report with 4 clients",
     sub: "Hours, highlights and next week’s plan for each retainer.",
     icon: Note01Icon,
-    account: "linear",
+    account: "figma",
     quickApprove: false,
-    draft: "Weekly report for Notion, Framer, Linear and Loom: hours used, highlights and next week’s plan.",
+    draft: "Weekly report for Notion, Framer, Figma and Zoom: hours used, highlights and next week’s plan.",
   },
 ];
 
@@ -66,11 +66,11 @@ const initialTasks: Task[] = [
   { id: "t2", label: "Review Framer hero video", due: "Today", done: false },
   { id: "t3", label: "Prepare EMEA pilot pricing", due: "Tue", done: false },
   { id: "t4", label: "Book Asana renewal call", due: "Wed", done: false },
-  { id: "t5", label: "Draft Q1 plan for Linear", due: "Fri", done: false },
+  { id: "t5", label: "Draft Q1 plan for Figma", due: "Fri", done: false },
 ];
 
 const meetings = [
-  { time: "10:00", title: "Linear QBR", who: "Karri, Nan · prep ready", next: true },
+  { time: "10:00", title: "Figma QBR", who: "Karri, Nan · prep ready", next: true },
   { time: "12:30", title: "Notion status call", who: "Nan Yu" },
   { time: "15:00", title: "Internal: sprint review", who: "Design team" },
   { time: "17:00", title: "Framer weekly", who: "Noah Okafor" },
@@ -89,13 +89,13 @@ const overnight = [
   "Moved “Security add-on” to Discovery after Stripe’s reply",
 ];
 
-const acc = (id: string) => accounts.find((a) => a.id === id)!;
+const acc = (id: string) => accounts.find((a) => a.id === id) ?? accounts[0];
 
 function Entity({ id }: { id: string }) {
   const a = acc(id);
   return (
     <span className="inline-entity">
-      <CompanyLogo name={a.name} colour={a.logo} />
+      <CompanyLogo name={a.name} src={a.logo} />
       {a.name}
     </span>
   );
@@ -166,7 +166,7 @@ export function DailyBrief() {
               <span className="inline-entity">
                 <Icon icon={Calendar03Icon} color="var(--crm-text-link)" /> 4 meetings
               </span>
-              , the first at 10:00 with Linear.
+              , the first at 10:00 with Figma.
             </div>
           </section>
 
@@ -220,7 +220,7 @@ export function DailyBrief() {
               const a = acc(w.id);
               return (
                 <div key={w.id} className="watch-row">
-                  <CompanyLogo name={a.name} colour={a.logo} />
+                  <CompanyLogo name={a.name} src={a.logo} />
                   <span style={{ color: "var(--crm-text-heading)" }}>{a.name}</span>
                   <Tag hue={w.hue}>{w.tag}</Tag>
                   <span className="sub truncate">{w.note}</span>

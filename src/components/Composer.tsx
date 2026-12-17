@@ -39,7 +39,7 @@ const commands = [
 ];
 
 const mentionGroups = [
-  { group: "Accounts", icon: Building03Icon, items: accounts.slice(0, 3).map((a) => ({ label: a.name, logo: a.logo })) },
+  { group: "Accounts", icon: Building03Icon, items: accounts.slice(0, 3).map((a) => ({ label: a.name, src: a.logo })) },
   { group: "Contacts", icon: UserIcon, items: [{ label: "Nan Yu" }, { label: "Noah Okafor" }] },
   { group: "Deals", icon: DashboardSquare01Icon, items: [{ label: "Launch page · Notion" }, { label: "2026 renewal · Asana" }] },
 ];
@@ -128,8 +128,8 @@ export function Composer({
                   data-active={g.group === "Accounts" && idx === 0}
                   onClick={() => insert("@" + i.label.split(" ·")[0])}
                 >
-                  {"logo" in i && i.logo ? (
-                    <CompanyLogo name={i.label} colour={i.logo} />
+                  {"src" in i ? (
+                    <CompanyLogo name={i.label} src={i.src} />
                   ) : g.group === "Contacts" ? (
                     <Avatar name={i.label} />
                   ) : (

@@ -441,7 +441,7 @@ function Preview({
                     <td>
                       {known ? (
                         <span className="cell-account" style={{ gap: 8 }}>
-                          <CompanyLogo name={a.name} colour={a.logo} /> {a.name}
+                          <CompanyLogo name={a.name} src={a.logo} /> {a.name}
                         </span>
                       ) : (
                         <span className="skel" style={{ width: 70 + ((i * 23) % 40) }} />
