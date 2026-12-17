@@ -26,31 +26,15 @@ export function Icon({
 
 /* ---------- Brand marks ---------- */
 export function HermesLogo({ size = 16 }: { size?: number }) {
-  // Brand mark: never recolour (design.md section 5).
-  return (
-    <svg width={size} height={size} viewBox="0 0 16 16" aria-label="Hermes" role="img">
-      <defs>
-        <linearGradient id="hermes-g" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#5AC8FF" />
-          <stop offset="1" stopColor="#1C8CFF" />
-        </linearGradient>
-      </defs>
-      <rect width="16" height="16" rx="4.5" fill="url(#hermes-g)" />
-      <ellipse cx="6" cy="9.4" rx="1.5" ry="1.9" fill="#fff" />
-      <ellipse cx="10" cy="9.4" rx="1.5" ry="1.9" fill="#fff" />
-      <ellipse cx="6.3" cy="9.9" rx="0.6" ry="0.8" fill="#1C8CFF" />
-      <ellipse cx="10.3" cy="9.9" rx="0.6" ry="0.8" fill="#1C8CFF" />
-    </svg>
-  );
+  // Brand mark exported from Figma (Logo/Hermes). Never recolour (design.md section 5).
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src="/brand/hermes.svg" width={size} height={size} alt="Hermes" className="hermes-logo" />;
 }
 
 export function WorkspaceLogo({ size = 20 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 20 20" aria-hidden>
-      <rect width="20" height="20" rx="5" fill="#F4583A" />
-      <path d="M6.5 14V8.2a3.5 3.5 0 0 1 7 0V14M6.5 11h7" stroke="#fff" strokeWidth="1.6" fill="none" strokeLinecap="round" />
-    </svg>
-  );
+  // Acme workspace mark exported from Figma (Workspace switcher > Logo).
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src="/brand/acme.svg" width={size} height={size} alt="" aria-hidden className="workspace-logo" />;
 }
 
 /* ---------- Tag (6.6) ---------- */
@@ -65,7 +49,25 @@ export function NewBadge() {
 }
 
 /* ---------- Avatar and person pill (6.7) ---------- */
-const AVATAR_COLOURS = ["#C77D4A", "#7B61FF", "#2F9E75", "#D9488B", "#3E7BFA", "#B7892B", "#6B7280", "#E0603A"];
+// The design gives every person a photo. Demo people map to the nine photos
+// exported from Figma; anyone else gets one picked from their name.
+const PHOTOS = 9;
+const PHOTO_FOR: Record<string, number> = {
+  "Joseph Maiwada": 0,
+  "David Okafor": 1,
+  "Michael Adeyemi": 0,
+  "James Bello": 2,
+  "Deborah Eze": 3,
+  "Sarah Lawal": 4,
+  "Rebecca Musa": 5,
+  "David Okoro": 6,
+  "John Ade": 0,
+  "Simon Peters": 2,
+  "Linda Obi": 7,
+  "Blessing Ude": 8,
+  "Ada Nwosu": 0,
+  "Tom Briggs": 0,
+};
 
 function hash(s: string) {
   let h = 0;
@@ -73,24 +75,16 @@ function hash(s: string) {
   return h;
 }
 
+export function avatarSrc(name: string) {
+  const i = PHOTO_FOR[name] ?? hash(name) % PHOTOS;
+  return `/avatars/a${i}.png`;
+}
+
 export function Avatar({ name, size = 16 }: { name: string; size?: number }) {
-  const initials = name
-    .split(" ")
-    .map((p) => p[0])
-    .slice(0, 2)
-    .join("");
   return (
-    <span
-      className="avatar"
-      title={name}
-      style={{
-        width: size,
-        height: size,
-        background: AVATAR_COLOURS[hash(name) % AVATAR_COLOURS.length],
-        fontSize: Math.max(7, Math.round(size * 0.42)),
-      }}
-    >
-      {size >= 20 ? initials : initials[0]}
+    <span className="avatar" title={name} style={{ width: size, height: size }}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={avatarSrc(name)} alt="" width={size} height={size} />
     </span>
   );
 }
@@ -105,12 +99,28 @@ export function PersonPill({ name }: { name: string }) {
 }
 
 /* ---------- Company logo (6.9) ---------- */
-// Demo data uses letter tiles rather than real brand marks.
-export function CompanyLogo({ name, colour, size = 14 }: { name: string; colour: string; size?: number }) {
+// 14px tile, radius/sm, white backing, image contain. Logos exported from
+// Figma live in /public/logos; any other company gets a letter tile.
+const LOGOS = new Set(["apple", "figma", "notion", "stripe", "anthropic", "slack", "asana", "amazon", "perplexity", "framer", "zoom", "paypal"]);
+
+export function logoSrc(name: string) {
+  const slug = name.toLowerCase().replace(/[^a-z]/g, "");
+  return LOGOS.has(slug) ? `/logos/${slug}.png` : undefined;
+}
+
+export function CompanyLogo({ name, colour, size = 14, src }: { name: string; colour?: string; size?: number; src?: string }) {
+  const img = src ?? logoSrc(name);
+  if (img)
+    return (
+      <span className="company-logo has-img" style={{ width: size, height: size }} aria-hidden>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={img} alt="" width={size} height={size} />
+      </span>
+    );
   return (
     <span
       className="company-logo"
-      style={{ width: size, height: size, background: colour, fontSize: Math.round(size * 0.6) }}
+      style={{ width: size, height: size, background: colour ?? "#5E6AD2", fontSize: Math.round(size * 0.6) }}
       aria-hidden
     >
       {name[0]}
@@ -133,7 +143,15 @@ export function Breadcrumb({ trail, current }: { trail?: string[]; current: stri
 }
 
 /* ---------- Ask Hermes: always at the top right of a page (principle 4) ---------- */
-export function AskHermesButton() {
+/** Opens Hermes. With onClick it opens a panel on the page instead of the Hermes screen. */
+export function AskHermesButton({ onClick }: { onClick?: () => void } = {}) {
+  if (onClick)
+    return (
+      <button className="btn btn-subtle" onClick={onClick}>
+        <HermesLogo />
+        Ask Hermes
+      </button>
+    );
   return (
     <Link href="/hermes" className="btn btn-subtle">
       <HermesLogo />

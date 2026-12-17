@@ -9,6 +9,9 @@
 import { useRef, useState } from "react";
 import {
   Add01Icon,
+  Attachment01Icon,
+  Cancel01Icon,
+  Tick02Icon,
   ArrowDown01Icon,
   ArrowUp02Icon,
   Building03Icon,
@@ -21,6 +24,7 @@ import {
   UserIcon,
 } from "@hugeicons/core-free-icons";
 import { Avatar, CompanyLogo, Icon } from "./ui";
+import { usePopover } from "./Overlay";
 import { accounts } from "@/lib/data/accounts";
 
 type MenuKind = "mention" | "slash" | null;
@@ -39,10 +43,66 @@ const commands = [
 ];
 
 const mentionGroups = [
-  { group: "Accounts", icon: Building03Icon, items: accounts.slice(0, 3).map((a) => ({ label: a.name, logo: a.logo })) },
+  { group: "Accounts", icon: Building03Icon, items: accounts.slice(0, 3).map((a) => ({ label: a.name, src: a.logo })) },
   { group: "Contacts", icon: UserIcon, items: [{ label: "Nan Yu" }, { label: "Noah Okafor" }] },
   { group: "Deals", icon: DashboardSquare01Icon, items: [{ label: "Launch page · Notion" }, { label: "2026 renewal · Asana" }] },
 ];
+
+const SOURCES = ["Gmail", "Google Calendar", "Slack", "Notion", "Google Drive", "Records"];
+const MODELS = [
+  { name: "Sonnet 5", sub: "Fast and capable. Best for most work." },
+  { name: "Opus 5", sub: "Deepest reasoning for long, hard questions." },
+  { name: "Haiku 5", sub: "Quickest answers for simple lookups." },
+];
+
+function SourcesPicker({ sources, setSources }: { sources: string[]; setSources: (s: string[]) => void }) {
+  const pop = usePopover();
+  const label = sources.length === SOURCES.length ? "All sources" : sources.length === 0 ? "No sources" : sources.length === 1 ? sources[0] : `${sources.length} sources`;
+  return (
+    <span className="pop-anchor" {...pop.anchor}>
+      <button className="chip" aria-expanded={pop.open} onClick={() => pop.setOpen(!pop.open)}>
+        <Icon icon={DatabaseSync01Icon} size={12} /> {label} <Icon icon={ArrowDown01Icon} size={12} />
+      </button>
+      {pop.open && (
+        <div className="menu" role="menu" style={{ bottom: 30, left: 0, width: 220 }}>
+          <div className="menu-label">Hermes may read</div>
+          {SOURCES.map((s) => (
+            <label key={s} className="menu-item">
+              <input type="checkbox" className="checkbox" checked={sources.includes(s)} onChange={() => setSources(sources.includes(s) ? sources.filter((x) => x !== s) : [...sources, s])} />
+              {s}
+            </label>
+          ))}
+        </div>
+      )}
+    </span>
+  );
+}
+
+function ModelPicker({ model, setModel }: { model: string; setModel: (m: string) => void }) {
+  const pop = usePopover();
+  return (
+    <span className="pop-anchor" {...pop.anchor}>
+      <button className="btn btn-ghost" style={{ gap: 6 }} aria-expanded={pop.open} onClick={() => pop.setOpen(!pop.open)}>
+        <ModelGlyph /> {model} <Icon icon={ArrowDown01Icon} color="var(--crm-icon-muted)" />
+      </button>
+      {pop.open && (
+        <div className="menu" role="menu" style={{ bottom: 34, right: 0, width: 260 }}>
+          {MODELS.map((m) => (
+            <button key={m.name} className="menu-item" role="menuitemradio" aria-checked={m.name === model} onClick={() => (setModel(m.name), pop.setOpen(false))}>
+              <span style={{ flex: 1, display: "flex", flexDirection: "column" }}>
+                <span>{m.name}</span>
+                <span className="t-secondary" style={{ fontSize: 12 }}>
+                  {m.sub}
+                </span>
+              </span>
+              {m.name === model && <Icon icon={Tick02Icon} />}
+            </button>
+          ))}
+        </div>
+      )}
+    </span>
+  );
+}
 
 export function Composer({
   placeholder = "Ask Hermes anything, or type @ to mention a record",
@@ -55,6 +115,9 @@ export function Composer({
 }) {
   const [text, setText] = useState("");
   const [menu, setMenu] = useState<MenuKind>(null);
+  const [files, setFiles] = useState<string[]>([]);
+  const [sources, setSources] = useState<string[]>(SOURCES);
+  const [model, setModel] = useState(MODELS[0].name);
   const ref = useRef<HTMLTextAreaElement>(null);
 
   const onChange = (v: string) => {
@@ -75,6 +138,7 @@ export function Composer({
     if (!text.trim()) return;
     onSend?.(text.trim());
     setText("");
+    setFiles([]);
     setMenu(null);
   };
 
@@ -97,19 +161,26 @@ export function Composer({
             }
           }}
         />
+        {files.length > 0 && (
+          <div className="composer-files">
+            {files.map((f) => (
+              <span key={f} className="edit-chip">
+                <Icon icon={Attachment01Icon} size={12} /> {f}
+                <button aria-label={`Remove ${f}`} onClick={() => setFiles(files.filter((x) => x !== f))}>
+                  <Icon icon={Cancel01Icon} size={12} />
+                </button>
+              </span>
+            ))}
+          </div>
+        )}
         <div className="composer-toolbar">
-          <button className="icon-btn icon-btn-sm" aria-label="Attach">
+          <label className="icon-btn icon-btn-sm" aria-label="Attach" title="Attach a file">
             <Icon icon={Add01Icon} />
-          </button>
-          <button className="chip">
-            <Icon icon={DatabaseSync01Icon} size={12} /> All sources <Icon icon={ArrowDown01Icon} size={12} />
-          </button>
+            <input type="file" multiple hidden onChange={(e) => setFiles([...files, ...Array.from(e.target.files ?? []).map((f) => f.name)])} />
+          </label>
+          <SourcesPicker sources={sources} setSources={setSources} />
           <span style={{ flex: 1 }} />
-          {!compact && (
-            <button className="btn btn-ghost" style={{ gap: 6 }}>
-              <ModelGlyph /> Sonnet 5 <Icon icon={ArrowDown01Icon} color="var(--crm-icon-muted)" />
-            </button>
-          )}
+          {!compact && <ModelPicker model={model} setModel={setModel} />}
           <button className="send-btn" aria-label="Send" disabled={!text.trim()} onClick={send}>
             <Icon icon={ArrowUp02Icon} color="var(--crm-icon-on-accent)" />
           </button>
@@ -128,8 +199,8 @@ export function Composer({
                   data-active={g.group === "Accounts" && idx === 0}
                   onClick={() => insert("@" + i.label.split(" ·")[0])}
                 >
-                  {"logo" in i && i.logo ? (
-                    <CompanyLogo name={i.label} colour={i.logo} />
+                  {"src" in i ? (
+                    <CompanyLogo name={i.label} src={i.src} />
                   ) : g.group === "Contacts" ? (
                     <Avatar name={i.label} />
                   ) : (

@@ -8,6 +8,7 @@
  * - Ticking a task strikes it through and moves it to the bottom (D05).
  */
 import { useCallback, useState } from "react";
+import Link from "next/link";
 import type { IconSvgElement } from "@hugeicons/react";
 import {
   Add01Icon,
@@ -25,6 +26,7 @@ import {
 import { Avatar, CompanyLogo, HermesLogo, Icon, Tag } from "@/components/ui";
 import { Composer } from "@/components/Composer";
 import { Toast } from "@/components/Toast";
+import { DraftEditor } from "@/components/DraftEditor";
 import { accounts } from "@/lib/data/accounts";
 
 type Approval = { id: string; title: string; sub: string; icon: IconSvgElement; account: string; quickApprove: boolean; draft: string };
@@ -54,9 +56,9 @@ const initialApprovals: Approval[] = [
     title: "Share weekly report with 4 clients",
     sub: "Hours, highlights and next week’s plan for each retainer.",
     icon: Note01Icon,
-    account: "linear",
+    account: "figma",
     quickApprove: false,
-    draft: "Weekly report for Notion, Framer, Linear and Loom: hours used, highlights and next week’s plan.",
+    draft: "Weekly report for Notion, Framer, Figma and Zoom: hours used, highlights and next week’s plan.",
   },
 ];
 
@@ -66,11 +68,11 @@ const initialTasks: Task[] = [
   { id: "t2", label: "Review Framer hero video", due: "Today", done: false },
   { id: "t3", label: "Prepare EMEA pilot pricing", due: "Tue", done: false },
   { id: "t4", label: "Book Asana renewal call", due: "Wed", done: false },
-  { id: "t5", label: "Draft Q1 plan for Linear", due: "Fri", done: false },
+  { id: "t5", label: "Draft Q1 plan for Figma", due: "Fri", done: false },
 ];
 
 const meetings = [
-  { time: "10:00", title: "Linear QBR", who: "Karri, Nan · prep ready", next: true },
+  { time: "10:00", title: "Figma QBR", who: "Karri, Nan · prep ready", next: true },
   { time: "12:30", title: "Notion status call", who: "Nan Yu" },
   { time: "15:00", title: "Internal: sprint review", who: "Design team" },
   { time: "17:00", title: "Framer weekly", who: "Noah Okafor" },
@@ -89,13 +91,13 @@ const overnight = [
   "Moved “Security add-on” to Discovery after Stripe’s reply",
 ];
 
-const acc = (id: string) => accounts.find((a) => a.id === id)!;
+const acc = (id: string) => accounts.find((a) => a.id === id) ?? accounts[0];
 
 function Entity({ id }: { id: string }) {
   const a = acc(id);
   return (
     <span className="inline-entity">
-      <CompanyLogo name={a.name} colour={a.logo} />
+      <CompanyLogo name={a.name} src={a.logo} />
       {a.name}
     </span>
   );
@@ -106,6 +108,7 @@ export function DailyBrief() {
   const [approvedCount, setApprovedCount] = useState(0);
   const [tasks, setTasks] = useState(initialTasks);
   const [reviewing, setReviewing] = useState<string | null>(null);
+  const [editing, setEditing] = useState(false);
   const [toast, setToast] = useState<{ message: string; undo?: () => void } | null>(null);
   const closeToast = useCallback(() => setToast(null), []);
 
@@ -166,7 +169,7 @@ export function DailyBrief() {
               <span className="inline-entity">
                 <Icon icon={Calendar03Icon} color="var(--crm-text-link)" /> 4 meetings
               </span>
-              , the first at 10:00 with Linear.
+              , the first at 10:00 with Figma.
             </div>
           </section>
 
@@ -220,7 +223,7 @@ export function DailyBrief() {
               const a = acc(w.id);
               return (
                 <div key={w.id} className="watch-row">
-                  <CompanyLogo name={a.name} colour={a.logo} />
+                  <CompanyLogo name={a.name} src={a.logo} />
                   <span style={{ color: "var(--crm-text-heading)" }}>{a.name}</span>
                   <Tag hue={w.hue}>{w.tag}</Tag>
                   <span className="sub truncate">{w.note}</span>
@@ -261,7 +264,11 @@ export function DailyBrief() {
                   <div style={{ color: "var(--crm-text-heading)", fontWeight: 500 }}>{m.title}</div>
                   <div className="who">{m.who}</div>
                 </div>
-                {m.next && <button className="btn btn-secondary">Prep</button>}
+                {m.next && (
+                  <Link className="btn btn-secondary" href="/meetings/figma-qbr">
+                    Prep
+                  </Link>
+                )}
               </div>
             ))}
           </div>
@@ -328,19 +335,27 @@ export function DailyBrief() {
               <div className="section-header" style={{ margin: 0 }}>
                 <h2>Draft</h2>
               </div>
-              <div className="inner" style={{ whiteSpace: "pre-wrap" }}>
-                {current.draft}
-              </div>
+              {editing ? (
+                <DraftEditor
+                  value={current.draft}
+                  onChange={(v) => setApprovals(approvals.map((x) => (x.id === current.id ? { ...x, draft: v } : x)))}
+                  onDone={() => setEditing(false)}
+                />
+              ) : (
+                <div className="inner" style={{ whiteSpace: "pre-wrap" }}>
+                  {current.draft}
+                </div>
+              )}
             </div>
           </div>
           <div className="panel-footer">
             <button className="btn btn-secondary" onClick={() => setReviewing(null)}>
               Reject
             </button>
-            <button className="btn btn-subtle">
+            <button className={`btn btn-subtle ${editing ? "is-on" : ""}`} onClick={() => setEditing(!editing)}>
               <HermesLogo /> Edit with Hermes
             </button>
-            <button className="btn btn-primary" onClick={() => approve(current.id)}>
+            <button className="btn btn-primary" onClick={() => (setEditing(false), approve(current.id))}>
               Approve and send
             </button>
           </div>

@@ -278,13 +278,15 @@
 
 .avatar {
   display: inline-flex;
-  align-items: center;
-  justify-content: center;
   border-radius: 50%;
   flex-shrink: 0;
-  color: #fff;
-  font-weight: 600;
   overflow: hidden;
+  background: #e3ca97; /* photo backing from the Figma Avatar component */
+}
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .person-pill {
@@ -310,6 +312,20 @@
   border-radius: var(--crm-radius-sm);
   color: #fff;
   font-weight: 700;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+.company-logo.has-img {
+  background: #fff; /* white backing, per the Company logo component */
+}
+.company-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.hermes-logo,
+.workspace-logo {
+  display: block;
   flex-shrink: 0;
 }
 
@@ -422,6 +438,9 @@
 }
 .data-table a.link {
   color: var(--crm-text-link);
+  text-decoration: none;
+}
+.data-table a.link:hover {
   text-decoration: underline;
   text-underline-offset: 2px;
 }
@@ -1237,7 +1256,9 @@ tr.selected .row-check,
   color: var(--crm-text-secondary);
   cursor: pointer;
 }
-.segmented button[aria-pressed="true"] {
+.segmented button[aria-pressed="true"],
+.segmented button[aria-selected="true"],
+.segmented button[aria-checked="true"] {
   background: var(--crm-bg-control);
   color: var(--crm-text-control);
   box-shadow: 0 0 0 1px var(--crm-border-default);

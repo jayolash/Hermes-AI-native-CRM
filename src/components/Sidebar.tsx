@@ -6,7 +6,8 @@
  * and Help are pinned to the bottom.
  */
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import type { IconSvgElement } from "@hugeicons/react";
 import {
   ArrowDown01Icon,
@@ -24,7 +25,11 @@ import {
   DashboardSquare01Icon,
   Layers01Icon,
   WorkflowSquare03Icon,
+  Tick02Icon,
+  UserAdd01Icon,
+  Logout01Icon,
 } from "@hugeicons/core-free-icons";
+import { usePopover } from "./Overlay";
 import { HermesLogo, Icon, NewBadge, WorkspaceLogo } from "./ui";
 
 type Item = {
@@ -62,7 +67,7 @@ const bottom: Item[] = [
 
 function NavItem({ item, active }: { item: Item; active: boolean }) {
   return (
-    <Link href={item.href} className="nav-item" aria-current={active ? "page" : undefined}>
+    <Link href={item.href} className="nav-item" aria-current={active ? "page" : undefined} title={item.label}>
       <span className="nav-icon">
         {item.hermes ? <HermesLogo size={14} /> : item.icon && <Icon icon={item.icon} />}
         {item.dot && <span className="nav-dot" />}
@@ -74,8 +79,46 @@ function NavItem({ item, active }: { item: Item; active: boolean }) {
   );
 }
 
+function WorkspaceMenu() {
+  const pop = usePopover();
+  const router = useRouter();
+  const go = (href: string) => () => {
+    pop.setOpen(false);
+    router.push(href);
+  };
+  return (
+    <div className="pop-anchor" {...pop.anchor}>
+      <button className="workspace t-label" aria-expanded={pop.open} onClick={() => pop.setOpen(!pop.open)}>
+        <WorkspaceLogo />
+        <span className="nav-label">Acme Inc.</span>
+        <Icon icon={ArrowDown01Icon} />
+      </button>
+      {pop.open && (
+        <div className="menu" role="menu" style={{ top: 34, left: 0, width: 220 }}>
+          <div className="menu-label">Workspaces</div>
+          <button className="menu-item" role="menuitem" onClick={() => pop.setOpen(false)}>
+            <WorkspaceLogo /> <span style={{ flex: 1 }}>Acme Inc.</span> <Icon icon={Tick02Icon} />
+          </button>
+          <div className="menu-divider" />
+          <button className="menu-item" role="menuitem" onClick={go("/settings/general")}>
+            <Icon icon={Setting07Icon} /> Workspace settings
+          </button>
+          <button className="menu-item" role="menuitem" onClick={go("/settings/members")}>
+            <Icon icon={UserAdd01Icon} /> Invite people
+          </button>
+          <div className="menu-divider" />
+          <button className="menu-item" role="menuitem" onClick={go("/onboarding")}>
+            <Icon icon={Logout01Icon} /> Log out
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function Sidebar() {
   const pathname = usePathname();
+  const [collapsed, setCollapsed] = useState(false);
   const isActive = (href: string) => pathname === href || pathname.startsWith(href + "/");
 
   const list = (items: Item[]) => (
@@ -89,15 +132,11 @@ export function Sidebar() {
   );
 
   return (
-    <aside className="sidenav">
+    <aside className={collapsed ? "sidenav collapsed" : "sidenav"}>
       <div>
         <div className="sidenav-top">
-          <button className="workspace t-label">
-            <WorkspaceLogo />
-            Acme Inc.
-            <Icon icon={ArrowDown01Icon} />
-          </button>
-          <button className="icon-btn icon-btn-sm" aria-label="Collapse sidebar">
+          <WorkspaceMenu />
+          <button className="icon-btn icon-btn-sm" aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"} aria-expanded={!collapsed} onClick={() => setCollapsed(!collapsed)}>
             <Icon icon={SidebarLeftIcon} size={16} />
           </button>
         </div>
