@@ -1,0 +1,248 @@
+/*
+ * Design tokens for Hermes (design.md sections 3, 4 and 14.7).
+ *
+ * Two layers:
+ *   1. Primitives (--p-*): raw colours. Never use these in components.
+ *   2. Semantic tokens (--crm-*): what every component uses. Each one is
+ *      defined twice, once for light and once for dark. Switching the
+ *      data-theme attribute on <html> swaps every colour in the app at once.
+ *
+ * Naming: Figma token `bg/surface` becomes CSS variable `--crm-bg-surface`.
+ */
+
+:root {
+  /* ---------- Primitives: neutral ---------- */
+  --p-neutral-0: #ffffff;
+  --p-neutral-25: #fcfcfc;
+  --p-neutral-50: #fbfbfb;
+  --p-neutral-75: #f5f5f5;
+  --p-neutral-100: #f1f1f1;
+  --p-neutral-150: #ebebeb;
+  --p-neutral-200: #e5e5e5;
+  --p-neutral-250: #d9d9d9;
+  --p-neutral-300: #d2d2d2;
+  --p-neutral-350: #bfbfbf;
+  --p-neutral-400: #a6a6a6;
+  --p-neutral-450: #979797;
+  --p-neutral-500: #7a7a7a;
+  --p-neutral-600: #6b6b6b;
+  --p-neutral-800: #2e2e2e;
+  --p-neutral-825: #292929;
+  --p-neutral-840: #262626;
+  --p-neutral-850: #242424;
+  --p-neutral-875: #222222;
+  --p-neutral-900: #1f1f1f;
+  --p-neutral-925: #1a1a1a;
+  --p-neutral-950: #171717;
+  --p-neutral-975: #101010;
+  --p-neutral-1000: #0a0a0a;
+
+  /* ---------- Primitives: accent and status ---------- */
+  --p-blue-400: #39a3ff;
+  --p-blue-500: #0c8ef9;
+  --p-blue-link-light: #1f8aff;
+  --p-blue-link-dark: #5494fc;
+  --p-red-50: #ffe2e3;
+  --p-red-500: #fb2c37;
+  --p-red-400-dark: #f82c61;
+  --p-red-950: #4f0216;
+  --p-green-50: #deffe2;
+  --p-green-800: #1b6e23;
+  --p-green-500: #3fa549;
+  --p-green-950: #142217;
+
+  /* ---------- Dimensions (design.md section 4) ---------- */
+  --crm-space-2: 2px;
+  --crm-space-4: 4px;
+  --crm-space-6: 6px;
+  --crm-space-8: 8px;
+  --crm-space-10: 10px;
+  --crm-space-12: 12px;
+  --crm-space-16: 16px;
+  --crm-space-20: 20px;
+  --crm-space-24: 24px;
+
+  --crm-radius-xs: 2px;
+  --crm-radius-sm: 4px;
+  --crm-radius-md: 8px;
+  --crm-radius-lg: 10px;
+  --crm-radius-xl: 12px;
+  --crm-radius-2xl: 16px;
+  --crm-radius-full: 999px;
+
+  --crm-control-height: 30px;
+  --crm-row-height: 40px;
+  --crm-header-height: 51px;
+  --crm-sidenav-width: 270px;
+}
+
+/* ================= Light mode (default) ================= */
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+
+  --crm-bg-app: var(--p-neutral-75);
+  --crm-bg-surface: var(--p-neutral-50);
+  --crm-bg-surface-header: var(--p-neutral-25);
+  --crm-bg-surface-raised: var(--p-neutral-0);
+  --crm-bg-control: var(--p-neutral-0);
+  --crm-bg-control-subtle: var(--p-neutral-100);
+  --crm-bg-nav-selected: var(--p-neutral-150);
+  --crm-bg-inverse: var(--p-neutral-850);
+  --crm-bg-checkbox: var(--p-neutral-200);
+  --crm-bg-panel-section: #f7f7f7;
+  --crm-bg-composer-tray: #f3f3f3;
+  --crm-bg-accent: var(--p-blue-400);
+  --crm-bg-overlay: rgb(0 0 0 / 0.3);
+  --crm-bg-row-selected: #eef6ff;
+  --crm-bg-menu-hover: var(--p-neutral-100);
+  --crm-bg-danger: #fef2f2;
+  --crm-bg-danger-solid: #dc2626;
+  --crm-bg-danger-solid-hover: #b91c1c;
+
+  /* Proposed interaction states (design.md 3.3) */
+  --crm-bg-control-hover: var(--p-neutral-100);
+  --crm-bg-nav-hover: var(--p-neutral-100);
+  --crm-bg-inverse-hover: var(--p-neutral-975);
+  --crm-bg-row-hover: var(--p-neutral-75);
+
+  --crm-border-default: var(--p-neutral-200);
+  --crm-border-table: var(--p-neutral-200);
+  --crm-border-focus: var(--p-blue-500);
+  --crm-border-panel: var(--p-neutral-200);
+
+  --crm-text-primary: var(--p-neutral-850);
+  --crm-text-control: var(--p-neutral-850);
+  --crm-text-strong: var(--p-neutral-975);
+  --crm-text-heading: var(--p-neutral-850);
+  --crm-text-nav: var(--p-neutral-850);
+  --crm-text-secondary: var(--p-neutral-500);
+  --crm-text-tertiary: var(--p-neutral-500);
+  --crm-text-placeholder: var(--p-neutral-400);
+  --crm-text-on-inverse: var(--p-neutral-0);
+  --crm-text-accent: var(--p-blue-500);
+  --crm-text-link: var(--p-blue-link-light);
+  --crm-text-danger: #dc2626;
+
+  --crm-icon-default: var(--p-neutral-850);
+  --crm-icon-muted: var(--p-neutral-450);
+  --crm-icon-on-inverse: var(--p-neutral-0);
+  --crm-icon-on-accent: #ffffff;
+
+  --crm-status-indicator: var(--p-blue-400);
+  --crm-badge-new-bg: var(--p-red-50);
+  --crm-badge-new-fg: var(--p-red-500);
+
+  /* Category tags (design.md 6.6) */
+  --crm-tag-amber-bg: #fff2df;
+  --crm-tag-amber-fg: #593d1f;
+  --crm-tag-teal-bg: #dffdfa;
+  --crm-tag-teal-fg: #1f5953;
+  --crm-tag-purple-bg: #ebe0ff;
+  --crm-tag-purple-fg: #331f59;
+  --crm-tag-rose-bg: #ffe0e8;
+  --crm-tag-rose-fg: #591f2d;
+  --crm-tag-blue-bg: #e0ecff;
+  --crm-tag-blue-fg: #1f3659;
+  --crm-tag-magenta-bg: #fbe0ff;
+  --crm-tag-magenta-fg: #521f59;
+  --crm-tag-green-bg: var(--p-green-50);
+  --crm-tag-green-fg: var(--p-green-800);
+
+  --crm-shadow-popover: 0 4px 16px rgb(0 0 0 / 0.08);
+  --crm-shadow-panel: 0 8px 32px rgb(0 0 0 / 0.12);
+
+  /* Illustration faces (design.md section 13) */
+  --illo-top: #ffffff;
+  --illo-side: #f4f4f5;
+  --illo-side-2: #ebebed;
+  --illo-shadow: #ececee;
+  --illo-stroke: #52525b;
+  --illo-accent-fill: #dce9ff;
+  --illo-accent-stroke: #3b82f6;
+  --illo-guide: #93c5fd;
+}
+
+/* ================= Dark mode: a remap, not an inversion ================= */
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --crm-bg-app: var(--p-neutral-1000);
+  --crm-bg-surface: var(--p-neutral-950);
+  --crm-bg-surface-header: var(--p-neutral-950);
+  --crm-bg-surface-raised: var(--p-neutral-900);
+  --crm-bg-control: var(--p-neutral-925);
+  --crm-bg-control-subtle: var(--p-neutral-825);
+  --crm-bg-nav-selected: var(--p-neutral-825);
+  --crm-bg-inverse: var(--p-neutral-0);
+  --crm-bg-checkbox: var(--p-neutral-840);
+  --crm-bg-panel-section: #1c1c1c;
+  --crm-bg-composer-tray: #202020;
+  --crm-bg-accent: var(--p-blue-400);
+  --crm-bg-overlay: rgb(0 0 0 / 0.6);
+  --crm-bg-row-selected: #16202c;
+  --crm-bg-menu-hover: var(--p-neutral-825);
+  --crm-bg-danger: #2a1212;
+  --crm-bg-danger-solid: #ef4444;
+  --crm-bg-danger-solid-hover: #dc2626;
+
+  --crm-bg-control-hover: var(--p-neutral-825);
+  --crm-bg-nav-hover: var(--p-neutral-900);
+  --crm-bg-inverse-hover: var(--p-neutral-150);
+  --crm-bg-row-hover: var(--p-neutral-900);
+
+  --crm-border-default: var(--p-neutral-850);
+  --crm-border-table: var(--p-neutral-800);
+  --crm-border-focus: var(--p-blue-500);
+  --crm-border-panel: transparent;
+
+  --crm-text-primary: var(--p-neutral-350);
+  --crm-text-control: var(--p-neutral-300);
+  --crm-text-strong: var(--p-neutral-300);
+  --crm-text-heading: var(--p-neutral-0);
+  --crm-text-nav: var(--p-neutral-450);
+  --crm-text-secondary: var(--p-neutral-450);
+  --crm-text-tertiary: var(--p-neutral-600);
+  --crm-text-placeholder: var(--p-neutral-400);
+  --crm-text-on-inverse: var(--p-neutral-875);
+  --crm-text-accent: var(--p-blue-500);
+  --crm-text-link: var(--p-blue-link-dark);
+  --crm-text-danger: #ef4444;
+
+  --crm-icon-default: var(--p-neutral-300);
+  --crm-icon-muted: var(--p-neutral-450);
+  --crm-icon-on-inverse: var(--p-neutral-875);
+  --crm-icon-on-accent: #ffffff;
+
+  --crm-status-indicator: var(--p-blue-400);
+  --crm-badge-new-bg: var(--p-red-950);
+  --crm-badge-new-fg: var(--p-red-400-dark);
+
+  /* Dark tags drop the pastel and keep a tinted label */
+  --crm-tag-amber-bg: var(--p-neutral-875);
+  --crm-tag-amber-fg: #bd966c;
+  --crm-tag-teal-bg: var(--p-neutral-875);
+  --crm-tag-teal-fg: #1fa597;
+  --crm-tag-purple-bg: var(--p-neutral-875);
+  --crm-tag-purple-fg: #8a69c8;
+  --crm-tag-rose-bg: var(--p-neutral-875);
+  --crm-tag-rose-fg: #bc415f;
+  --crm-tag-blue-bg: var(--p-neutral-875);
+  --crm-tag-blue-fg: #5988d0;
+  --crm-tag-magenta-bg: var(--p-neutral-875);
+  --crm-tag-magenta-fg: #b447c4;
+  --crm-tag-green-bg: var(--p-green-950);
+  --crm-tag-green-fg: var(--p-green-500);
+
+  --crm-shadow-popover: 0 4px 16px rgb(0 0 0 / 0.4);
+  --crm-shadow-panel: 0 8px 32px rgb(0 0 0 / 0.5);
+
+  --illo-top: var(--p-neutral-950);
+  --illo-side: var(--p-neutral-900);
+  --illo-side-2: var(--p-neutral-875);
+  --illo-shadow: var(--p-neutral-900);
+  --illo-stroke: var(--p-neutral-300);
+  --illo-accent-fill: #16263d;
+  --illo-accent-stroke: var(--p-blue-400);
+  --illo-guide: #2b5f99;
+}

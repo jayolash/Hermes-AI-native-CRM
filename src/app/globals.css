@@ -1,0 +1,94 @@
+@import "../styles/tokens.css";
+@import "../styles/components.css";
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  font-family: var(--font-onest), system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--crm-text-primary);
+  background: var(--crm-bg-app);
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+p,
+h1,
+h2,
+h3,
+ul {
+  margin: 0;
+  padding: 0;
+}
+
+ul {
+  list-style: none;
+}
+
+:focus-visible {
+  outline: 3px solid rgb(57 163 255 / 0.45);
+  outline-offset: 1px;
+}
+
+/* ---------- Text styles (design.md section 2) ---------- */
+.t-label {
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.t-body-medium {
+  font-weight: 500;
+}
+.t-semibold {
+  font-weight: 600;
+}
+.t-caption {
+  font-size: 12px;
+  line-height: 1.1;
+}
+.t-overline {
+  font-size: 12px;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  color: var(--crm-text-secondary);
+}
+.t-secondary {
+  color: var(--crm-text-secondary);
+}
+.t-tertiary {
+  color: var(--crm-text-tertiary);
+}
+.t-accent {
+  color: var(--crm-text-accent);
+}
+.t-num {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
