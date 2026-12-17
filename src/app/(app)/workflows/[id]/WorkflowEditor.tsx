@@ -80,10 +80,10 @@ export function WorkflowEditor({ workflow }: { workflow: Workflow }) {
       </div>
       <div className="header-bar">
         <div className="segmented" role="tablist">
-          <button role="tab" aria-pressed={tab === "editor"} aria-selected={tab === "editor"} onClick={() => setTab("editor")}>
+          <button role="tab" aria-selected={tab === "editor"} onClick={() => setTab("editor")}>
             Editor
           </button>
-          <button role="tab" aria-pressed={tab === "runs"} aria-selected={tab === "runs"} onClick={() => setTab("runs")}>
+          <button role="tab" aria-selected={tab === "runs"} onClick={() => setTab("runs")}>
             Runs <span className="t-tertiary t-caption">{workflow.runs}</span>
           </button>
         </div>

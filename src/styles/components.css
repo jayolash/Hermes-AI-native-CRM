@@ -1237,7 +1237,8 @@ tr.selected .row-check,
   color: var(--crm-text-secondary);
   cursor: pointer;
 }
-.segmented button[aria-pressed="true"] {
+.segmented button[aria-pressed="true"],
+.segmented button[aria-selected="true"] {
   background: var(--crm-bg-control);
   color: var(--crm-text-control);
   box-shadow: 0 0 0 1px var(--crm-border-default);
