@@ -8,6 +8,7 @@
  * - Ticking a task strikes it through and moves it to the bottom (D05).
  */
 import { useCallback, useState } from "react";
+import Link from "next/link";
 import type { IconSvgElement } from "@hugeicons/react";
 import {
   Add01Icon,
@@ -25,6 +26,7 @@ import {
 import { Avatar, CompanyLogo, HermesLogo, Icon, Tag } from "@/components/ui";
 import { Composer } from "@/components/Composer";
 import { Toast } from "@/components/Toast";
+import { DraftEditor } from "@/components/DraftEditor";
 import { accounts } from "@/lib/data/accounts";
 
 type Approval = { id: string; title: string; sub: string; icon: IconSvgElement; account: string; quickApprove: boolean; draft: string };
@@ -106,6 +108,7 @@ export function DailyBrief() {
   const [approvedCount, setApprovedCount] = useState(0);
   const [tasks, setTasks] = useState(initialTasks);
   const [reviewing, setReviewing] = useState<string | null>(null);
+  const [editing, setEditing] = useState(false);
   const [toast, setToast] = useState<{ message: string; undo?: () => void } | null>(null);
   const closeToast = useCallback(() => setToast(null), []);
 
@@ -261,7 +264,11 @@ export function DailyBrief() {
                   <div style={{ color: "var(--crm-text-heading)", fontWeight: 500 }}>{m.title}</div>
                   <div className="who">{m.who}</div>
                 </div>
-                {m.next && <button className="btn btn-secondary">Prep</button>}
+                {m.next && (
+                  <Link className="btn btn-secondary" href="/meetings/figma-qbr">
+                    Prep
+                  </Link>
+                )}
               </div>
             ))}
           </div>
@@ -328,19 +335,27 @@ export function DailyBrief() {
               <div className="section-header" style={{ margin: 0 }}>
                 <h2>Draft</h2>
               </div>
-              <div className="inner" style={{ whiteSpace: "pre-wrap" }}>
-                {current.draft}
-              </div>
+              {editing ? (
+                <DraftEditor
+                  value={current.draft}
+                  onChange={(v) => setApprovals(approvals.map((x) => (x.id === current.id ? { ...x, draft: v } : x)))}
+                  onDone={() => setEditing(false)}
+                />
+              ) : (
+                <div className="inner" style={{ whiteSpace: "pre-wrap" }}>
+                  {current.draft}
+                </div>
+              )}
             </div>
           </div>
           <div className="panel-footer">
             <button className="btn btn-secondary" onClick={() => setReviewing(null)}>
               Reject
             </button>
-            <button className="btn btn-subtle">
+            <button className={`btn btn-subtle ${editing ? "is-on" : ""}`} onClick={() => setEditing(!editing)}>
               <HermesLogo /> Edit with Hermes
             </button>
-            <button className="btn btn-primary" onClick={() => approve(current.id)}>
+            <button className="btn btn-primary" onClick={() => (setEditing(false), approve(current.id))}>
               Approve and send
             </button>
           </div>

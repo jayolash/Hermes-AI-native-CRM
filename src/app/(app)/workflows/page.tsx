@@ -16,12 +16,12 @@ export default function WorkflowsPage() {
       </div>
       <div className="header-bar">
         <span className="t-secondary">Automations Hermes runs for you. Anything that leaves the building waits for approval.</span>
-        <button className="btn btn-primary">
+        <Link className="btn btn-primary" href="/workflows/new">
           <Icon icon={Add01Icon} color="var(--crm-icon-on-inverse)" /> New workflow
-        </button>
+        </Link>
       </div>
       <div className="page-scroll">
-        {workflows.map((w) => (
+        {workflows.filter((w) => !w.template).map((w) => (
           <Link key={w.id} href={`/workflows/${w.id}`} className="list-row" style={{ alignItems: "flex-start" }}>
             <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 8 }}>
               <div style={{ display: "flex", alignItems: "center", gap: 8 }}>

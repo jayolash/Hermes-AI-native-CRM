@@ -11,6 +11,7 @@ import {
   Add01Icon,
   ArrangeByLettersAZIcon,
   ArrowDown01Icon,
+  ArrowRight01Icon,
   ArrowUpDownIcon,
   Cancel01Icon,
   Delete02Icon,
@@ -31,6 +32,11 @@ export type Field<T> = {
   options?: string[];
   /** For "is at least" on banded values such as headcount. */
   num?: (row: T) => number;
+  /** Cascading filter menu (C07): the group heading, a line under each option, and a footnote. */
+  group?: string;
+  hints?: Record<string, string>;
+  dots?: Record<string, string>;
+  note?: string;
 };
 
 export type Filter = { key: string; values: string[]; num?: number; text?: string; op: "any" | "atLeast" | "atMost" | "contains" };
@@ -381,6 +387,113 @@ function FilterChip<T>({
           )}
           {field.type === "text" && (
             <input autoFocus className="input" placeholder="Type to match" value={filter.text ?? ""} onChange={(e) => onSet({ text: e.target.value })} />
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ---------------- Cascading filter menu (C07, Deals) ---------------- */
+/** Groups on the left ("Hermes signals", "Deal"); hovering a field opens its options on the right. */
+export function CascadeFilterButton<T>({
+  fields,
+  rows,
+  filters,
+  onChange,
+}: {
+  fields: Field<T>[];
+  rows: T[];
+  filters: Filter[];
+  onChange: (f: Filter[]) => void;
+}) {
+  const pop = usePopover();
+  const [active, setActive] = useState<string | null>(null);
+  const groups = [...new Set(fields.map((f) => f.group ?? ""))];
+  const field = fields.find((f) => f.key === active);
+  const count = filters.reduce((n, f) => n + f.values.length, 0);
+
+  const toggle = (key: string, value: string) => {
+    const cur = filters.find((f) => f.key === key);
+    if (!cur) return onChange([...filters, { key, op: "any", values: [value] }]);
+    const values = cur.values.includes(value) ? cur.values.filter((v) => v !== value) : [...cur.values, value];
+    onChange(values.length ? filters.map((f) => (f.key === key ? { ...f, values } : f)) : filters.filter((f) => f.key !== key));
+  };
+
+  return (
+    <div className="pop-anchor" {...pop.anchor}>
+      <button className={`btn btn-secondary ${count ? "is-on" : ""}`} aria-expanded={pop.open} onClick={() => (pop.setOpen(!pop.open), setActive(null))}>
+        <Icon icon={FilterHorizontalIcon} /> Filters
+        {count > 0 && <span className="btn-count">{count}</span>}
+      </button>
+      {pop.open && (
+        <div className="cascade">
+          <div className="popover cascade-main" role="menu" aria-label="Filter by">
+            {groups.map((g, gi) => (
+              <div key={g}>
+                {gi > 0 && <div className="menu-divider" />}
+                {g && <div className="menu-label">{g}</div>}
+                {fields
+                  .filter((f) => (f.group ?? "") === g)
+                  .map((f) => {
+                    const n = filters.find((x) => x.key === f.key)?.values.length ?? 0;
+                    return (
+                      <button
+                        key={f.key}
+                        role="menuitem"
+                        aria-haspopup="menu"
+                        aria-expanded={active === f.key}
+                        className="menu-item"
+                        data-active={active === f.key}
+                        onMouseEnter={() => setActive(f.key)}
+                        onFocus={() => setActive(f.key)}
+                        onClick={() => setActive(f.key)}
+                      >
+                        <Icon icon={f.icon} />
+                        <span style={{ flex: 1 }}>{f.label}</span>
+                        {n > 0 && <span className="btn-count">{n}</span>}
+                        <Icon icon={ArrowRight01Icon} color="var(--crm-icon-muted)" />
+                      </button>
+                    );
+                  })}
+              </div>
+            ))}
+            {filters.length > 0 && (
+              <>
+                <div className="menu-divider" />
+                <button className="menu-item" onClick={() => onChange([])}>
+                  <Icon icon={Cancel01Icon} /> Clear filters
+                </button>
+              </>
+            )}
+          </div>
+          {field && (
+            <div className="popover cascade-sub" role="menu" aria-label={field.label}>
+              {optionsFor(field, rows).map((o) => {
+                const on = filters.find((x) => x.key === field.key)?.values.includes(o.value) ?? false;
+                return (
+                  <label key={o.value} className={`menu-item cascade-opt ${field.hints ? "tall" : ""}`} data-active={on}>
+                    <input type="checkbox" className="checkbox" checked={on} onChange={() => toggle(field.key, o.value)} />
+                    <span className="cascade-text">
+                      <span className="row-inline">
+                        {field.dots?.[o.value] && <span className="dot" style={{ background: field.dots[o.value] }} />}
+                        {o.value}
+                      </span>
+                      {field.hints?.[o.value] && <span className="t-secondary hint">{field.hints[o.value]}</span>}
+                    </span>
+                    {!field.hints && <span className="t-secondary count">{o.count}</span>}
+                  </label>
+                );
+              })}
+              {field.note && (
+                <>
+                  <div className="menu-divider" />
+                  <div className="cascade-note">
+                    <HermesLogo size={12} /> {field.note}
+                  </div>
+                </>
+              )}
+            </div>
           )}
         </div>
       )}

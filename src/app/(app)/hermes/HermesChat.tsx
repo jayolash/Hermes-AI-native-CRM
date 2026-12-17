@@ -6,15 +6,20 @@
  * H04 (live steps) then H05 (answer: conclusion first, records, numbered
  * sources, actions). The answers are canned demo content for now.
  */
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import {
+  Add01Icon,
   CheckmarkCircle02Icon,
   Copy01Icon,
+  Delete02Icon,
   MoreHorizontalIcon,
   RepeatIcon,
   SentIcon,
 } from "@hugeicons/core-free-icons";
 import { Composer } from "@/components/Composer";
+import { Toast } from "@/components/Toast";
+import { usePopover } from "@/components/Overlay";
 import { CompanyLogo, HermesLogo, Icon, Tag } from "@/components/ui";
 import { accounts } from "@/lib/data/accounts";
 
@@ -37,6 +42,17 @@ export function HermesChat() {
   const [step, setStep] = useState(0);
   // Rendered on the client only, so the server and browser clocks can't disagree.
   const [hello, setHello] = useState("Hello");
+  const [toast, setToast] = useState<string | null>(null);
+  const closeToast = useCallback(() => setToast(null), []);
+  const more = usePopover();
+  const share = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setToast("Link to this chat copied");
+    } catch {
+      setToast(window.location.href);
+    }
+  };
 
   useEffect(() => {
     const id = requestAnimationFrame(() => setHello(greeting()));
@@ -62,12 +78,33 @@ export function HermesChat() {
           {question ? question : "New chat"}
         </span>
         <div className="header-group tight">
-          <button className="btn btn-subtle">
+          <button className="btn btn-subtle" onClick={share}>
             <Icon icon={SentIcon} /> Share
           </button>
-          <button className="icon-btn" aria-label="More">
-            <Icon icon={MoreHorizontalIcon} />
-          </button>
+          <span className="pop-anchor" {...more.anchor}>
+            <button className={`icon-btn ${more.open ? "is-on" : ""}`} aria-label="More" aria-expanded={more.open} onClick={() => more.setOpen(!more.open)}>
+              <Icon icon={MoreHorizontalIcon} />
+            </button>
+            {more.open && (
+              <div className="menu" role="menu" style={{ top: 34, right: 0, width: 200 }}>
+                <button className="menu-item" role="menuitem" onClick={() => (more.setOpen(false), setQuestion(null), setStep(0))}>
+                  <Icon icon={Add01Icon} /> New chat
+                </button>
+                <button className="menu-item" role="menuitem" onClick={() => (more.setOpen(false), share())}>
+                  <Icon icon={Copy01Icon} /> Copy link
+                </button>
+                <div className="menu-divider" />
+                <button
+                  className="menu-item danger"
+                  role="menuitem"
+                  disabled={!question}
+                  onClick={() => (more.setOpen(false), setQuestion(null), setStep(0), setToast("Chat deleted"))}
+                >
+                  <Icon icon={Delete02Icon} color="var(--crm-text-danger)" /> Delete chat
+                </button>
+              </div>
+            )}
+          </span>
         </div>
       </div>
 
@@ -90,7 +127,9 @@ export function HermesChat() {
             <div className="hermes-banner">
               <HermesLogo />
               Hermes can see Gmail, Google Calendar, Slack and all your records.
-              <button className="link">Manage sources</button>
+              <Link className="link" href="/settings/connections">
+                Manage sources
+              </Link>
             </div>
           </div>
         </div>
@@ -111,6 +150,7 @@ export function HermesChat() {
           </div>
         </>
       )}
+      {toast && <Toast message={toast} onClose={closeToast} />}
     </>
   );
 }

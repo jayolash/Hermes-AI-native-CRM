@@ -18,6 +18,8 @@ export type Workflow = {
   steps: string[];
   runs: number;
   blocks: Block[];
+  /** The blank template "New workflow" opens; not listed. */
+  template?: boolean;
 };
 
 // Colour of each block's type tab (design.md 14.6).
@@ -30,6 +32,16 @@ export const kindHue = {
 } as const;
 
 export const workflows: Workflow[] = [
+  {
+    id: "new",
+    name: "Untitled workflow",
+    status: "Draft",
+    trigger: "Choose a trigger",
+    steps: [],
+    runs: 0,
+    template: true,
+    blocks: [{ id: "new-trigger", kind: "Trigger", title: "Choose a trigger", desc: "When should Hermes start this workflow?", missingField: "Trigger" }],
+  },
   {
     id: "retainer-overage",
     name: "Retainer overage",

@@ -1,20 +1,13 @@
-import { AskHermesButton, Breadcrumb } from "@/components/ui";
 import { SettingsNav } from "./SettingsNav";
 
-// Every /settings/* page shares the header and the second-level nav.
+// S01–S05: Settings has no page header bar; the second-level nav carries the title.
 export default function SettingsLayout({ children }: { children: React.ReactNode }) {
   return (
-    <>
-      <div className="header-bar">
-        <Breadcrumb current="Settings" />
-        <AskHermesButton />
+    <div className="settings">
+      <SettingsNav />
+      <div className="settings-content">
+        <div className="settings-col">{children}</div>
       </div>
-      <div className="settings">
-        <SettingsNav />
-        <div className="settings-content">
-          <div className="settings-col">{children}</div>
-        </div>
-      </div>
-    </>
+    </div>
   );
 }

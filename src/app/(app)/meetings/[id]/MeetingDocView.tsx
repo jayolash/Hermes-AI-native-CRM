@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { DraftEditor } from "@/components/DraftEditor";
 import { Tick02Icon } from "@hugeicons/core-free-icons";
 import { AskHermesButton, Avatar, Breadcrumb, CompanyLogo, HermesLogo, Icon } from "@/components/ui";
 import type { Meeting, MeetingDoc } from "@/lib/data/meetings";
@@ -9,6 +10,10 @@ export function MeetingDocView({ meeting, doc }: { meeting: Meeting; doc: Meetin
   const tabs = ["Prep", "Notes", "Transcript"] as const;
   const [tab, setTab] = useState<(typeof tabs)[number]>(doc.decisions ? "Notes" : "Prep");
   const [created, setCreated] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(
+    `Hi ${meeting.people[0].split(" ")[0]},\n\nThanks for today. Here’s what we agreed:\n${(doc.decisions ?? []).map((d) => `• ${d}`).join("\n")}\n\nNext steps are in the shared doc.\n\nBest,\nJoseph`,
+  );
 
   return (
     <>
@@ -93,14 +98,23 @@ export function MeetingDocView({ meeting, doc }: { meeting: Meeting; doc: Meetin
                   </Block>
                   <Block title="Follow-up email draft">
                     <div className="section-block">
-                      <div className="inner" style={{ whiteSpace: "pre-wrap" }}>
-                        {`Hi ${meeting.people[0].split(" ")[0]},\n\nThanks for today. Here’s what we agreed:\n${doc.decisions.map((d) => `• ${d}`).join("\n")}\n\nNext steps are in the shared doc.\n\nBest,\nJoseph`}
-                      </div>
+                      {editing ? (
+                        <DraftEditor value={draft} onChange={setDraft} onDone={() => setEditing(false)} />
+                      ) : (
+                        <div className="inner" style={{ whiteSpace: "pre-wrap" }}>
+                          {draft}
+                        </div>
+                      )}
                       <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
-                        <button className="btn btn-subtle">
+                        <button className={`btn btn-subtle ${editing ? "is-on" : ""}`} onClick={() => setEditing(!editing)}>
                           <HermesLogo /> Edit with Hermes
                         </button>
-                        <button className="btn btn-primary">Review and send</button>
+                        <a
+                          className="btn btn-primary"
+                          href={`mailto:?subject=${encodeURIComponent(`${meeting.title}: follow-up`)}&body=${encodeURIComponent(draft)}`}
+                        >
+                          Review and send
+                        </a>
                       </div>
                     </div>
                   </Block>

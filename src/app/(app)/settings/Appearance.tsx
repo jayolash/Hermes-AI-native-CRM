@@ -36,7 +36,6 @@ export function Appearance() {
   const { preference, setPreference } = useTheme();
   return (
     <>
-      <h1>Appearance</h1>
       <section>
         <h2>Theme</h2>
         <div className="theme-options" role="radiogroup" aria-label="Theme">

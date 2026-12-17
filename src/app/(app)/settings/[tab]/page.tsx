@@ -1,7 +1,8 @@
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { Appearance } from "../Appearance";
 import { settingsTabs } from "../tabs";
-import { HermesPermissions, Members, Connections, Profile, Simple } from "../panels";
+import { Billing, Connections, General, HermesPermissions, Members, Notifications, Profile } from "../panels";
 
 const all = settingsTabs.flatMap((g) => g.items);
 
@@ -14,26 +15,33 @@ export async function generateMetadata({ params }: PageProps<"/settings/[tab]">)
   return { title: `${all.find((t) => t.slug === tab)?.label ?? "Settings"} · Settings · Hermes` };
 }
 
+const PANELS: Record<string, () => React.ReactNode> = {
+  profile: () => <Profile />,
+  notifications: () => <Notifications />,
+  appearance: () => <Appearance />,
+  general: () => <General />,
+  members: () => <Members />,
+  // Connections reads ?connect=Slack (sent from Import), so it needs a Suspense boundary.
+  connections: () => (
+    <Suspense>
+      <Connections />
+    </Suspense>
+  ),
+  hermes: () => <HermesPermissions />,
+  billing: () => <Billing />,
+};
+
 export default async function SettingsTab({ params }: PageProps<"/settings/[tab]">) {
   const { tab } = await params;
-  switch (tab) {
-    case "appearance":
-      return <Appearance />;
-    case "profile":
-      return <Profile />;
-    case "members":
-      return <Members />;
-    case "connections":
-      return <Connections />;
-    case "hermes":
-      return <HermesPermissions />;
-    case "notifications":
-      return <Simple title="Notifications" rows={[["Approvals", "When Hermes has something for you to approve"], ["Mentions", "When a teammate mentions you"], ["Daily Brief email", "A copy of your brief at 8:00"]]} />;
-    case "general":
-      return <Simple title="General" rows={[["Workspace name", "Acme Inc."], ["Workspace URL", "hermes.app/acme"], ["Time zone", "Europe/London"]]} />;
-    case "billing":
-      return <Simple title="Billing" rows={[["Plan", "Team · 8 seats"], ["Next invoice", "1 January · $320"], ["Payment method", "Managed by your workspace owner"]]} />;
-    default:
-      notFound();
-  }
+  const meta = all.find((t) => t.slug === tab);
+  if (!meta) notFound();
+  return (
+    <>
+      <header className="settings-head">
+        <h1>{meta.label}</h1>
+        <p>{meta.sub}</p>
+      </header>
+      {PANELS[tab]()}
+    </>
+  );
 }

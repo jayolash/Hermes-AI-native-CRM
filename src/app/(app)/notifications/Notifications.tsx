@@ -5,6 +5,7 @@
  * groups, plus a detail pane with the same actions as the Daily Brief.
  */
 import { useState } from "react";
+import { DraftEditor } from "@/components/DraftEditor";
 import type { IconSvgElement } from "@hugeicons/react";
 import { AtIcon, Invoice01Icon, Mail01Icon, SparklesIcon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { AskHermesButton, Breadcrumb, EmptyState, HermesLogo, Icon, type Hue } from "@/components/ui";
@@ -23,6 +24,7 @@ export function Notifications() {
   const [items, setItems] = useState(initial);
   const [filter, setFilter] = useState<"All" | Kind>("All");
   const [selectedId, setSelectedId] = useState<string | null>("n1");
+  const [editing, setEditing] = useState(false);
   const visible = items.filter((i) => filter === "All" || i.kind === filter);
   const selected = items.find((i) => i.id === selectedId);
 
@@ -105,9 +107,17 @@ export function Notifications() {
               </div>
               <div className="panel-body" style={{ padding: "0 32px 24px" }}>
                 <div className="section-block">
-                  <div className="inner" style={{ whiteSpace: "pre-wrap" }}>
-                    {selected.body}
-                  </div>
+                  {editing ? (
+                    <DraftEditor
+                      value={selected.body}
+                      onChange={(v) => setItems(items.map((x) => (x.id === selected.id ? { ...x, body: v } : x)))}
+                      onDone={() => setEditing(false)}
+                    />
+                  ) : (
+                    <div className="inner" style={{ whiteSpace: "pre-wrap" }}>
+                      {selected.body}
+                    </div>
+                  )}
                 </div>
               </div>
               <div className="panel-footer" style={{ padding: "12px 32px" }}>
@@ -116,7 +126,7 @@ export function Notifications() {
                     <button className="btn btn-secondary" onClick={() => resolve(selected.id)}>
                       Reject
                     </button>
-                    <button className="btn btn-subtle">
+                    <button className={`btn btn-subtle ${editing ? "is-on" : ""}`} onClick={() => setEditing(!editing)}>
                       <HermesLogo /> Edit with Hermes
                     </button>
                     <button className="btn btn-primary" onClick={() => resolve(selected.id)}>

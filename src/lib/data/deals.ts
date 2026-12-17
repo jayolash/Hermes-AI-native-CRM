@@ -20,7 +20,7 @@ export type Deal = {
 
 export const initialDeals: Deal[] = [
   { id: "d1", title: "Brand refresh", account: "Perplexity", logo: "#20808D", value: 18000, priority: "Medium", close: "Jan 17", next: "New inbound lead", owner: "Joseph Maiwada", days: 2, stage: "Lead" },
-  { id: "d2", title: "Merchant onboarding UX", account: "Amazon", logo: "#3D3D3D", value: 40000, priority: "High", close: "Jan 24", next: "Reply to inbound form", owner: "Ada Nwosu", days: 5, stage: "Lead" },
+  { id: "d2", title: "Merchant onboarding UX", account: "PayPal", logo: "#3D3D3D", value: 40000, priority: "High", close: "Jan 24", next: "Reply to inbound form", owner: "Ada Nwosu", days: 5, stage: "Lead" },
   { id: "d3", title: "Pitch deck and site", account: "Anthropic", logo: "#D97757", value: 35000, priority: "High", close: "Jan 10", next: "Share deck by Friday", owner: "Joseph Maiwada", days: 4, stage: "Discovery" },
   { id: "d4", title: "Case study series", account: "Zoom", logo: "#625DF5", value: 12000, priority: "Low", close: "Feb 3", next: "Send case study", owner: "Ada Nwosu", days: 9, stage: "Discovery" },
   { id: "d5", title: "Q1 retainer", account: "Framer", logo: "#0A0A0A", value: 24000, priority: "Medium", close: "Dec 30", next: "Waiting on SOW v2", owner: "Joseph Maiwada", days: 6, stage: "Proposal" },

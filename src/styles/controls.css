@@ -1291,3 +1291,359 @@
   padding: 5px 0;
 }
 .row-inline { display: inline-flex; align-items: center; gap: 6px; }
+
+/* Cascading filter menu (C07) */
+.cascade {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 50;
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+}
+.cascade .popover {
+  position: static;
+}
+.cascade-main {
+  width: 240px;
+  min-width: 0;
+}
+.cascade-sub {
+  width: 240px;
+  min-width: 0;
+  margin-top: 44px;
+}
+.cascade-opt {
+  align-items: flex-start;
+}
+.cascade-opt .checkbox {
+  margin-top: 3px;
+}
+.cascade-opt .count {
+  margin-left: auto;
+  font-size: 12px;
+}
+.cascade-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.cascade-text .hint {
+  font-size: 12px;
+  line-height: 1.35;
+}
+.cascade-opt .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+.cascade-note {
+  display: flex;
+  gap: 6px;
+  padding: 6px 8px;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--crm-text-secondary);
+}
+.add-stage.form {
+  width: 200px;
+  justify-content: flex-start;
+  padding: 10px;
+  gap: 8px;
+}
+.add-stage.form .input {
+  min-height: 30px;
+  padding: 4px 8px;
+}
+.add-stage.form .btn {
+  align-self: stretch;
+}
+
+/* ================= Contact record panel (C02) ================= */
+.contact-head {
+  padding: 8px 20px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  border-bottom: 1px solid var(--crm-border-default);
+}
+.contact-id {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.contact-photo {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #e3ca97;
+}
+.contact-id h2 {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--crm-text-heading);
+}
+.t-primary {
+  color: var(--crm-text-primary);
+}
+.hermes-brief {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  margin-top: 12px;
+  border-radius: var(--crm-radius-md);
+  background: var(--crm-tag-blue-bg);
+  color: var(--crm-tag-blue-fg);
+}
+.hermes-brief .hermes-logo {
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+.contact-activity .activity-line {
+  align-items: flex-start;
+}
+.contact-activity .activity-line > svg {
+  margin-top: 3px;
+  flex-shrink: 0;
+}
+
+/* ================= Settings (S01–S05) ================= */
+.settings-title {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--crm-text-heading);
+  padding: 4px 8px 0;
+}
+.settings-content {
+  padding: 32px 56px 56px;
+}
+.settings-col {
+  margin: 0;
+  gap: 20px;
+}
+.settings-head h1 {
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--crm-text-heading);
+}
+.settings-head p {
+  margin-top: 2px;
+  color: var(--crm-text-secondary);
+}
+.settings-col section h2 {
+  margin-bottom: 12px;
+}
+.settings-row {
+  gap: 10px;
+  padding: 10px 16px;
+  min-height: 60px;
+}
+.settings-row.column {
+  flex-direction: column;
+  align-items: stretch;
+}
+.settings-row.flash {
+  background: var(--crm-bg-row-selected);
+}
+.settings-row .btn-subtle .hugeicon,
+.settings-row .btn-subtle svg {
+  flex-shrink: 0;
+}
+.never-tile {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+}
+.profile-photo {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #e3ca97;
+}
+.settings-select {
+  flex: 0 0 auto;
+  height: 30px;
+}
+.member-status {
+  font-size: 12px;
+  color: var(--crm-text-secondary);
+  white-space: nowrap;
+}
+.member-status.danger {
+  color: var(--crm-text-danger);
+}
+.role-btn {
+  height: 30px;
+  min-width: 70px;
+}
+.menu-item:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.conn-icon {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: var(--crm-bg-control-subtle);
+}
+.edit-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 4px 0 8px;
+  border-radius: var(--crm-radius-full);
+  border: 1px solid var(--crm-border-default);
+  font-size: 12px;
+}
+.edit-chip button {
+  display: inline-flex;
+  border: 0;
+  background: none;
+  padding: 2px;
+  cursor: pointer;
+}
+.log-banner {
+  align-items: center;
+  margin-top: 0;
+}
+.log-banner .hermes-logo {
+  margin-top: 0;
+}
+.btn.on-blue {
+  background: var(--crm-bg-surface);
+  color: var(--crm-text-control);
+}
+.plan-card {
+  display: flex;
+  align-items: center;
+  padding: 16px;
+  gap: 12px;
+}
+.plan-card .text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.plan-card .sub {
+  color: var(--crm-text-secondary);
+}
+.usage-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+.usage {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 16px;
+  border: 1px solid var(--crm-border-default);
+  border-radius: var(--crm-radius-lg);
+  background: var(--crm-bg-surface-raised);
+}
+.usage-bar {
+  height: 4px;
+  margin: 6px 0 2px;
+  border-radius: 2px;
+  background: var(--crm-bg-control-subtle);
+  overflow: hidden;
+}
+.usage-bar i {
+  display: block;
+  height: 100%;
+  background: var(--crm-text-accent);
+}
+.usage-bar.full i {
+  background: var(--crm-tag-amber-fg);
+}
+.invoice-amt {
+  font-variant-numeric: tabular-nums;
+}
+.plan-options {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.plan-options .theme-option {
+  gap: 2px;
+}
+.input-prefix {
+  display: flex;
+  align-items: stretch;
+}
+.input-prefix > span {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 8px;
+  border: 1px solid var(--crm-border-default);
+  border-right: 0;
+  border-radius: var(--crm-radius-md) 0 0 var(--crm-radius-md);
+  color: var(--crm-text-secondary);
+  background: var(--crm-bg-control);
+}
+.input-prefix .input {
+  border-radius: 0 var(--crm-radius-md) var(--crm-radius-md) 0;
+}
+
+.settings-col .input,
+.settings-col .select,
+.settings-col .textarea {
+  background: var(--crm-bg-surface);
+}
+
+/* Collapsed side nav: icons only */
+.sidenav.collapsed {
+  width: 60px;
+  padding: 20px 8px 16px;
+}
+.sidenav.collapsed .sidenav-top {
+  flex-direction: column;
+  gap: 12px;
+  padding: 0;
+}
+.sidenav.collapsed .workspace > :not(.workspace-logo),
+.sidenav.collapsed .nav-label,
+.sidenav.collapsed .nav-count,
+.sidenav.collapsed .badge-new,
+.sidenav.collapsed .t-overline {
+  display: none;
+}
+.sidenav.collapsed .nav-item {
+  justify-content: center;
+  padding: 6px 0;
+}
+.sidenav.collapsed .nav-group {
+  gap: 0;
+}
+.sidenav-top .pop-anchor .menu {
+  z-index: 60;
+}
+.composer-files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 0 8px;
+}
+.composer-toolbar label.icon-btn {
+  cursor: pointer;
+}
+.draft-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.draft-editor .ask-box {
+  align-items: center;
+}
