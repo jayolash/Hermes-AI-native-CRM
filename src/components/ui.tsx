@@ -26,22 +26,20 @@ export function Icon({
 
 /* ---------- Brand marks ---------- */
 export function HermesLogo({ size = 16 }: { size?: number }) {
+  // Brand mark: never recolour (design.md section 5).
   return (
     <svg width={size} height={size} viewBox="0 0 16 16" aria-label="Hermes" role="img">
       <defs>
-        <linearGradient id="hermes-g" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#6CC3FF" />
-          <stop offset="1" stopColor="#1F8AFF" />
+        <linearGradient id="hermes-g" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#5AC8FF" />
+          <stop offset="1" stopColor="#1C8CFF" />
         </linearGradient>
       </defs>
       <rect width="16" height="16" rx="4.5" fill="url(#hermes-g)" />
-      <path
-        d="M3.2 9.6c1-2.6 2.2-2.6 3.1 0s2.1 2.6 3.1 0 2.1-2.6 3.4 0"
-        stroke="#fff"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        fill="none"
-      />
+      <ellipse cx="6" cy="9.4" rx="1.5" ry="1.9" fill="#fff" />
+      <ellipse cx="10" cy="9.4" rx="1.5" ry="1.9" fill="#fff" />
+      <ellipse cx="6.3" cy="9.9" rx="0.6" ry="0.8" fill="#1C8CFF" />
+      <ellipse cx="10.3" cy="9.9" rx="0.6" ry="0.8" fill="#1C8CFF" />
     </svg>
   );
 }

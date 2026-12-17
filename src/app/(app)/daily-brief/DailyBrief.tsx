@@ -1,0 +1,353 @@
+"use client";
+
+/*
+ * Daily Brief (D01-D05). Home screen.
+ * - Review opens a 460px side panel (D02); arrows step through approvals.
+ * - Approve removes the item and shows a toast with Undo. When none are
+ *   left, the section collapses to a green receipt (D03).
+ * - Ticking a task strikes it through and moves it to the bottom (D05).
+ */
+import { useCallback, useState } from "react";
+import type { IconSvgElement } from "@hugeicons/react";
+import {
+  Add01Icon,
+  ArrowDown01Icon,
+  ArrowUp01Icon,
+  ArrowUpRight01Icon,
+  Calendar03Icon,
+  Cancel01Icon,
+  CheckmarkCircle02Icon,
+  Invoice01Icon,
+  Mail01Icon,
+  Note01Icon,
+  Tick02Icon,
+} from "@hugeicons/core-free-icons";
+import { Avatar, CompanyLogo, HermesLogo, Icon, Tag } from "@/components/ui";
+import { Composer } from "@/components/Composer";
+import { Toast } from "@/components/Toast";
+import { accounts } from "@/lib/data/accounts";
+
+type Approval = { id: string; title: string; sub: string; icon: IconSvgElement; account: string; quickApprove: boolean; draft: string };
+
+const initialApprovals: Approval[] = [
+  {
+    id: "a1",
+    title: "Reply to Nan Yu · Notion",
+    sub: "Confirms the 18 Dec launch and offers a call on Thursday.",
+    icon: Mail01Icon,
+    account: "notion",
+    quickApprove: true,
+    draft:
+      "Hi Nan,\n\nGreat to hear the team is happy with the launch page. We’re all set for 18 December.\n\nWould Thursday at 15:00 work for a quick status call?\n\nBest,\nJoseph",
+  },
+  {
+    id: "a2",
+    title: "Send invoice #1051 to Framer",
+    sub: "$900 overage for 6 hours, agreed on Friday’s call.",
+    icon: Invoice01Icon,
+    account: "framer",
+    quickApprove: true,
+    draft: "Invoice #1051\n6 hours over retainer at $150/h\nTotal: $900\nDue: 30 days",
+  },
+  {
+    id: "a3",
+    title: "Share weekly report with 4 clients",
+    sub: "Hours, highlights and next week’s plan for each retainer.",
+    icon: Note01Icon,
+    account: "linear",
+    quickApprove: false,
+    draft: "Weekly report for Notion, Framer, Linear and Loom: hours used, highlights and next week’s plan.",
+  },
+];
+
+type Task = { id: string; label: string; due: string; done: boolean };
+const initialTasks: Task[] = [
+  { id: "t1", label: "Send SOC 2 pack to Joseph", due: "Today", done: false },
+  { id: "t2", label: "Review Framer hero video", due: "Today", done: false },
+  { id: "t3", label: "Prepare EMEA pilot pricing", due: "Tue", done: false },
+  { id: "t4", label: "Book Asana renewal call", due: "Wed", done: false },
+  { id: "t5", label: "Draft Q1 plan for Linear", due: "Fri", done: false },
+];
+
+const meetings = [
+  { time: "10:00", title: "Linear QBR", who: "Karri, Nan · prep ready", next: true },
+  { time: "12:30", title: "Notion status call", who: "Nan Yu" },
+  { time: "15:00", title: "Internal: sprint review", who: "Design team" },
+  { time: "17:00", title: "Framer weekly", who: "Noah Okafor" },
+];
+
+const watch = [
+  { id: "notion", tag: "Unblocked", hue: "green" as const, note: "Replied on Sunday: happy with 18 Dec, wants a status call." },
+  { id: "asana", tag: "At risk", hue: "rose" as const, note: "No reply in 37 days. Renewal on 15 Jan." },
+  { id: "framer", tag: "Over hours", hue: "amber" as const, note: "Over retainer hours; invoice ready for approval." },
+];
+
+const overnight = [
+  "Logged 12 emails to 5 accounts",
+  "Updated the Client plan for Notion from Sunday’s email",
+  "Prepared notes for today’s 4 meetings",
+  "Moved “Security add-on” to Discovery after Stripe’s reply",
+];
+
+const acc = (id: string) => accounts.find((a) => a.id === id)!;
+
+function Entity({ id }: { id: string }) {
+  const a = acc(id);
+  return (
+    <span className="inline-entity">
+      <CompanyLogo name={a.name} colour={a.logo} />
+      {a.name}
+    </span>
+  );
+}
+
+export function DailyBrief() {
+  const [approvals, setApprovals] = useState(initialApprovals);
+  const [approvedCount, setApprovedCount] = useState(0);
+  const [tasks, setTasks] = useState(initialTasks);
+  const [reviewing, setReviewing] = useState<string | null>(null);
+  const [toast, setToast] = useState<{ message: string; undo?: () => void } | null>(null);
+  const closeToast = useCallback(() => setToast(null), []);
+
+  const approve = (id: string) => {
+    const before = approvals;
+    const item = approvals.find((a) => a.id === id)!;
+    const rest = approvals.filter((a) => a.id !== id);
+    setApprovals(rest);
+    setApprovedCount((n) => n + 1);
+    const idx = before.findIndex((a) => a.id === id);
+    // If the review panel is open, move on to the next item (or close it).
+    if (reviewing) setReviewing(rest.length ? rest[Math.min(idx, rest.length - 1)].id : null);
+    setToast({
+      message: `Approved: ${item.title}`,
+      undo: () => {
+        setApprovals(before);
+        setApprovedCount((n) => n - 1);
+      },
+    });
+  };
+
+  const toggleTask = (id: string) => {
+    const before = tasks;
+    const t = tasks.find((x) => x.id === id)!;
+    const updated = { ...t, done: !t.done };
+    // Done tasks sink to the bottom for the rest of the day (D05).
+    const others = tasks.filter((x) => x.id !== id);
+    setTasks(updated.done ? [...others, updated] : [updated, ...others]);
+    if (updated.done) setToast({ message: `Done: ${t.label}`, undo: () => setTasks(before) });
+  };
+
+  const openTasks = tasks.filter((t) => !t.done).length;
+  const current = approvals.find((a) => a.id === reviewing);
+  const currentIdx = current ? approvals.indexOf(current) : -1;
+
+  return (
+    <div className="brief" style={{ position: "relative" }}>
+      <div className="brief-main">
+        <div className="brief-inner">
+          <div>
+            <div className="brief-date">Monday, 14 December</div>
+            <h1 className="brief-title">
+              Good morning, <span className="name">Joseph</span>
+            </h1>
+          </div>
+
+          <section className="morning-report" aria-label="Morning report">
+            <header>
+              <HermesLogo /> Morning report
+            </header>
+            <div className="body">
+              Quiet weekend, busy Monday. <Entity id="notion" /> replied about the launch page, <Entity id="framer" /> approved the pricing
+              copy, and <Entity id="asana" /> still hasn’t answered.{" "}
+              <span className="inline-entity">
+                <Icon icon={CheckmarkCircle02Icon} color="var(--crm-tag-green-fg)" /> {approvals.length} things
+              </span>{" "}
+              need your approval and you have{" "}
+              <span className="inline-entity">
+                <Icon icon={Calendar03Icon} color="var(--crm-text-link)" /> 4 meetings
+              </span>
+              , the first at 10:00 with Linear.
+            </div>
+          </section>
+
+          <div className="stat-chips">
+            <span className="chip"><Icon icon={Mail01Icon} size={12} /> 38 new emails</span>
+            <span className="chip"><Icon icon={Calendar03Icon} size={12} /> 4 meetings</span>
+            <span className="chip"><Icon icon={CheckmarkCircle02Icon} size={12} /> {approvals.length} approvals</span>
+            <span className="chip"><Icon icon={Tick02Icon} size={12} /> {openTasks} tasks due</span>
+          </div>
+
+          <section className="section">
+            <div className="section-header">
+              <Icon icon={Add01Icon} />
+              <h2>Needs your approval</h2>
+              <span className="count">{approvals.length}</span>
+              <span className="meta">Prepared by Hermes overnight</span>
+            </div>
+            {approvals.length === 0 ? (
+              <div className="receipt">
+                <Icon icon={CheckmarkCircle02Icon} color="var(--crm-tag-green-fg)" />
+                All caught up. You approved {approvedCount} {approvedCount === 1 ? "item" : "items"}; Hermes logged each one on its account.
+              </div>
+            ) : (
+              approvals.map((a) => (
+                <div key={a.id} className={`approval-row ${reviewing === a.id ? "selected" : ""}`}>
+                  <Icon icon={a.icon} />
+                  <div className="text">
+                    <div className="title">{a.title}</div>
+                    <div className="sub truncate">{a.sub}</div>
+                  </div>
+                  <button className="btn btn-subtle" onClick={() => setReviewing(a.id)}>
+                    Review
+                  </button>
+                  {a.quickApprove && (
+                    <button className="btn btn-primary" onClick={() => approve(a.id)}>
+                      <Icon icon={Tick02Icon} color="var(--crm-icon-on-inverse)" /> Approve
+                    </button>
+                  )}
+                </div>
+              ))
+            )}
+          </section>
+
+          <section className="section">
+            <div className="section-header">
+              <Icon icon={Add01Icon} />
+              <h2>Clients to watch</h2>
+              <span className="count">{watch.length}</span>
+            </div>
+            {watch.map((w) => {
+              const a = acc(w.id);
+              return (
+                <div key={w.id} className="watch-row">
+                  <CompanyLogo name={a.name} colour={a.logo} />
+                  <span style={{ color: "var(--crm-text-heading)" }}>{a.name}</span>
+                  <Tag hue={w.hue}>{w.tag}</Tag>
+                  <span className="sub truncate">{w.note}</span>
+                  <Icon icon={ArrowUpRight01Icon} color="var(--crm-icon-muted)" />
+                </div>
+              );
+            })}
+          </section>
+
+          <section className="section">
+            <div className="section-header">
+              <Icon icon={Add01Icon} />
+              <h2>What Hermes did overnight</h2>
+              <span className="count">{overnight.length}</span>
+              <span className="meta">See all</span>
+            </div>
+            {overnight.map((o) => (
+              <div key={o} className="done-row">
+                <Icon icon={CheckmarkCircle02Icon} color="var(--crm-tag-green-fg)" /> {o}
+              </div>
+            ))}
+          </section>
+        </div>
+      </div>
+
+      <aside className="brief-rail">
+        <section>
+          <div className="section-header">
+            <Icon icon={Add01Icon} />
+            <h2>Today</h2>
+            <span className="count">{meetings.length}</span>
+          </div>
+          <div className="rail-rows">
+            {meetings.map((m) => (
+              <div key={m.time} className={`meeting-row ${m.next ? "next" : ""}`}>
+                <span className="time">{m.time}</span>
+                <div>
+                  <div style={{ color: "var(--crm-text-heading)", fontWeight: 500 }}>{m.title}</div>
+                  <div className="who">{m.who}</div>
+                </div>
+                {m.next && <button className="btn btn-secondary">Prep</button>}
+              </div>
+            ))}
+          </div>
+        </section>
+        <section className="section" style={{ paddingTop: 20 }}>
+          <div className="section-header">
+            <Icon icon={Add01Icon} />
+            <h2>Tasks due</h2>
+            <span className="count">{openTasks}</span>
+          </div>
+          {tasks.map((t) => (
+            <div key={t.id} className={`task-row ${t.done ? "done" : ""}`}>
+              <button className="task-check" aria-label={t.done ? `Mark ${t.label} not done` : `Mark ${t.label} done`} onClick={() => toggleTask(t.id)}>
+                {t.done && <Icon icon={Tick02Icon} size={10} color="#fff" />}
+              </button>
+              <span className="label truncate">{t.label}</span>
+              <span className="due">{t.due}</span>
+              <Avatar name="Joseph Maiwada" />
+            </div>
+          ))}
+        </section>
+        <div style={{ marginTop: "auto" }}>
+          <Composer compact placeholder="Ask about your day…" />
+        </div>
+      </aside>
+
+      {current && (
+        <aside className="side-panel" aria-label="Review approval">
+          <div className="panel-topbar">
+            <button className="icon-btn" aria-label="Previous" disabled={currentIdx <= 0} onClick={() => setReviewing(approvals[currentIdx - 1].id)}>
+              <Icon icon={ArrowUp01Icon} />
+            </button>
+            <button
+              className="icon-btn"
+              aria-label="Next"
+              disabled={currentIdx >= approvals.length - 1}
+              onClick={() => setReviewing(approvals[currentIdx + 1].id)}
+            >
+              <Icon icon={ArrowDown01Icon} />
+            </button>
+            <span className="t-secondary t-caption">
+              {currentIdx + 1} of {approvals.length}
+            </span>
+            <span style={{ flex: 1 }} />
+            <button className="icon-btn" aria-label="Close" onClick={() => setReviewing(null)}>
+              <Icon icon={Cancel01Icon} />
+            </button>
+          </div>
+          <div className="panel-header">
+            <span className="inline-entity t-secondary">
+              <Entity id={current.account} />
+            </span>
+            <h2>{current.title}</h2>
+          </div>
+          <div className="panel-body">
+            <div className="section-block">
+              <div className="section-header" style={{ margin: 0 }}>
+                <HermesLogo />
+                <h2>Why Hermes prepared this</h2>
+              </div>
+              <p className="t-secondary">{current.sub}</p>
+            </div>
+            <div className="section-block">
+              <div className="section-header" style={{ margin: 0 }}>
+                <h2>Draft</h2>
+              </div>
+              <div className="inner" style={{ whiteSpace: "pre-wrap" }}>
+                {current.draft}
+              </div>
+            </div>
+          </div>
+          <div className="panel-footer">
+            <button className="btn btn-secondary" onClick={() => setReviewing(null)}>
+              Reject
+            </button>
+            <button className="btn btn-subtle">
+              <HermesLogo /> Edit with Hermes
+            </button>
+            <button className="btn btn-primary" onClick={() => approve(current.id)}>
+              Approve and send
+            </button>
+          </div>
+        </aside>
+      )}
+
+      {toast && <Toast message={toast.message} onUndo={toast.undo} onClose={closeToast} />}
+    </div>
+  );
+}
