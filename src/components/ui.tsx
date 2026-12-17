@@ -13,15 +13,26 @@ export function Icon({
   color = "var(--crm-icon-default)",
   className,
 }: {
-  icon: IconSvgElement;
+  /** A HugeIcons icon, or the name of a Figma icon file in public/icons. */
+  icon: IconSvgElement | string;
   size?: number;
   color?: string;
   className?: string;
 }) {
+  if (typeof icon === "string") return <MaskIcon name={icon} size={size} color={color} />;
   // The pack is drawn at 24px with a 1.5px stroke. Rendering it at 14px
   // scales the stroke down too (to about 0.9px), which is the thin look
   // the design asks for.
   return <HugeiconsIcon icon={icon} size={size} color={color} className={className} aria-hidden />;
+}
+
+/* ---------- MaskIcon: an icon exported from Figma (public/icons) ----------
+ * Some icons in the Figma file are not in the free HugeIcons pack, so the
+ * exact artwork is used. It is drawn as a mask, so the colour still comes
+ * from a theme token and follows light and dark mode. */
+export function MaskIcon({ name, size = 14, color }: { name: string; size?: number; color?: string }) {
+  const url = `url(/icons/${name}.svg)`;
+  return <span className="mask-icon" style={{ width: size, height: size, maskImage: url, WebkitMaskImage: url, backgroundColor: color }} aria-hidden />;
 }
 
 /* ---------- Brand marks ---------- */
@@ -53,7 +64,7 @@ export function NewBadge() {
 // exported from Figma; anyone else gets one picked from their name.
 const PHOTOS = 9;
 const PHOTO_FOR: Record<string, number> = {
-  "Joseph Maiwada": 0,
+  "Joseph Ade": 0,
   "David Okafor": 1,
   "Michael Adeyemi": 0,
   "James Bello": 2,
@@ -80,7 +91,21 @@ export function avatarSrc(name: string) {
   return `/avatars/a${i}.png`;
 }
 
+// People Figma draws as initials rather than a photo (C03: Ada Nwosu "AN").
+const INITIALS_HUE: Record<string, Hue> = { "Ada Nwosu": "purple" };
+
 export function Avatar({ name, size = 16 }: { name: string; size?: number }) {
+  const hue = INITIALS_HUE[name];
+  if (hue)
+    return (
+      <span className={`avatar avatar-initials tag-${hue}`} title={name} style={{ width: size, height: size }}>
+        {name
+          .split(" ")
+          .map((w) => w[0])
+          .join("")
+          .slice(0, 2)}
+      </span>
+    );
   return (
     <span className="avatar" title={name} style={{ width: size, height: size }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}

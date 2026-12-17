@@ -8,30 +8,35 @@
  * - Search, Sort, cascading Filters (Hermes signals + Deal fields) and a Board / List toggle.
  * - New deal, Import CSV, per-stage menus and Add stage.
  */
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import type { IconSvgElement } from "@hugeicons/react";
 import {
   Add01Icon,
   Alert02Icon,
   ArrowDown01Icon,
+  ArrowDown03Icon,
   Building03Icon,
   Calendar01Icon,
+  Calendar03Icon,
+  CheckmarkCircle02Icon,
+  Clock01Icon,
   Clock04Icon,
-  Database01Icon,
   Delete02Icon,
-  UserIcon,
   Dollar01Icon,
+  DollarCircleIcon,
   Download01Icon,
   Flag02Icon,
-  LayoutGridIcon,
+  Layout3ColumnIcon,
   LeftToRightListBulletIcon,
   ListViewIcon,
+  Menu06Icon,
   MoreHorizontalIcon,
-  Search01Icon,
+  Search02Icon,
   SparklesIcon,
+  UserIcon,
 } from "@hugeicons/core-free-icons";
-import { AskHermesButton, Avatar, Breadcrumb, CompanyLogo, Icon, PersonPill, Tag } from "@/components/ui";
+import { AskHermesButton, Avatar, Breadcrumb, CompanyLogo, HermesLogo, Icon, PersonPill, Tag } from "@/components/ui";
 import { Toast } from "@/components/Toast";
 import { Modal, usePopover } from "@/components/Overlay";
 import { CascadeFilterButton, SortButton, applyFilters, applySorts, type Field, type Filter, type Sort } from "@/components/TableControls";
@@ -131,10 +136,16 @@ export function DealsBoard() {
     setToast({ message: `Deleted “${d.title}”`, undo: () => setDeals(before) });
   };
 
-  const dismissSuggestion = (id: string) => setDeals(deals.map((x) => (x.id === id ? { ...x, suggestion: undefined } : x)));
+  // C03 is the board at rest; C04 shows Hermes noticing a signed SOW. The
+  // suggestion arrives a moment after the board opens, so both frames hold.
+  const [suggestReady, setSuggestReady] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setSuggestReady(true), 2500);
+    return () => clearTimeout(t);
+  }, []);
 
-  const open = deals.filter((d) => d.stage !== "Won");
-  const openValue = open.reduce((s, d) => s + d.value, 0);
+  // Figma C03: "$369k open · 10 deals" totals every deal on the board.
+  const openValue = deals.reduce((s, d) => s + d.value, 0);
   const narrowed = query || filters.length > 0 || viewId !== "all";
 
   return (
@@ -145,7 +156,7 @@ export function DealsBoard() {
       </div>
       <div className="header-bar">
         <div className="header-group">
-          <MenuButton icon={Database01Icon} label={pipeline.label}>
+          <MenuButton icon="accounts" label={pipeline.label}>
             {(close) => (
               <>
                 <div className="menu-label">Views</div>
@@ -158,7 +169,7 @@ export function DealsBoard() {
               </>
             )}
           </MenuButton>
-          <MenuButton icon={LeftToRightListBulletIcon} label={`${shortMoney(openValue)} open · ${deals.length} deals`}>
+          <MenuButton icon={Menu06Icon} label={`${shortMoney(openValue)} open · ${deals.length} deals`}>
             {() => (
               <>
                 <div className="menu-label">By stage</div>
@@ -179,7 +190,7 @@ export function DealsBoard() {
         </div>
         <div className="header-group tight">
           <button className="btn btn-secondary" onClick={() => setModal({ kind: "import" })}>
-            <Icon icon={Download01Icon} /> Import
+            <Icon icon={ArrowDown03Icon} /> Import
           </button>
           <button className="btn btn-primary" onClick={() => setModal({ kind: "new", stage: "Lead" })}>
             <Icon icon={Add01Icon} color="var(--crm-icon-on-inverse)" /> New deal
@@ -189,7 +200,7 @@ export function DealsBoard() {
       <div className="header-bar">
         <div className="header-group">
           <label className="search-field">
-            <Icon icon={Search01Icon} color="var(--crm-icon-muted)" />
+            <Icon icon={Search02Icon} color="var(--crm-icon-muted)" />
             <input placeholder="Search deals" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search deals" />
           </label>
           <SortButton fields={SORT_FIELDS} sorts={sorts} onChange={setSorts} />
@@ -200,9 +211,9 @@ export function DealsBoard() {
             </span>
           )}
         </div>
-        <div className="segmented" role="group" aria-label="View">
+        <div className="segmented view-toggle" role="group" aria-label="View">
           <button aria-pressed={view === "board"} onClick={() => setView("board")}>
-            <Icon icon={LayoutGridIcon} /> Board
+            <Icon icon={Layout3ColumnIcon} /> Board
           </button>
           <button aria-pressed={view === "list"} onClick={() => setView("list")}>
             <Icon icon={ListViewIcon} /> List
@@ -259,8 +270,8 @@ export function DealsBoard() {
                         setDragId(null);
                         setOverStage(null);
                       }}
+                      showSuggestion={suggestReady}
                       onAccept={() => d.suggestion && move(d.id, d.suggestion.to)}
-                      onDismiss={() => dismissSuggestion(d.id)}
                       onMove={(to) => move(d.id, to)}
                       onDelete={() => remove(d.id)}
                     />
@@ -326,7 +337,7 @@ export function DealsBoard() {
   );
 }
 
-function MenuButton({ icon, label, children }: { icon: IconSvgElement; label: string; children: (close: () => void) => React.ReactNode }) {
+function MenuButton({ icon, label, children }: { icon: IconSvgElement | string; label: string; children: (close: () => void) => React.ReactNode }) {
   const pop = usePopover();
   return (
     <div className="pop-anchor" {...pop.anchor}>
@@ -463,7 +474,7 @@ function NewDealModal({ stage, stages: cols, onClose, onCreate }: { stage: strin
   );
 }
 
-const DEAL_TEMPLATE = "Deal name,Account,Deal value,Stage,Priority,Close date,Assigned to\nWebsite refresh,Figma,25000,Lead,Medium,Jan 20,Joseph Maiwada\n";
+const DEAL_TEMPLATE = "Deal name,Account,Deal value,Stage,Priority,Close date,Assigned to\nWebsite refresh,Figma,25000,Lead,Medium,Jan 20,Joseph Ade\n";
 
 function ImportDealsModal({ onClose, onImport }: { onClose: () => void; onImport: (d: Deal[]) => void }) {
   const [rows, setRows] = useState<Deal[] | null>(null);
@@ -552,8 +563,8 @@ function DealCard({
   dragging,
   onDragStart,
   onDragEnd,
+  showSuggestion,
   onAccept,
-  onDismiss,
   stages: cols,
   onMove,
   onDelete,
@@ -562,17 +573,18 @@ function DealCard({
   dragging: boolean;
   onDragStart: () => void;
   onDragEnd: () => void;
+  showSuggestion: boolean;
   onAccept: () => void;
-  onDismiss: () => void;
   stages: string[];
   onMove: (to: string) => void;
   onDelete: () => void;
 }) {
   const pop = usePopover();
   const acc = accountIdFor(d.account);
+  const suggest = showSuggestion && d.suggestion;
   return (
     <article
-      className={`deal-card ${d.atRisk ? "at-risk" : ""} ${d.suggestion ? "suggested" : ""} ${dragging ? "dragging" : ""}`}
+      className={`deal-card ${d.atRisk ? "at-risk" : ""} ${suggest ? "suggested" : ""} ${dragging ? "dragging" : ""}`}
       draggable
       onDragStart={(e) => {
         e.dataTransfer.effectAllowed = "move";
@@ -616,10 +628,10 @@ function DealCard({
       <div className="deal-props">
         <div className="deal-prop">
           <span className="k"><Icon icon={Building03Icon} size={12} color="var(--crm-icon-muted)" /> Account</span>
-          <span className="v"><CompanyLogo name={d.account} colour={d.logo} /> {d.account}</span>
+          <span className="v account"><CompanyLogo name={d.account} colour={d.logo} /> {d.account}</span>
         </div>
         <div className="deal-prop">
-          <span className="k"><Icon icon={Dollar01Icon} size={12} color="var(--crm-icon-muted)" /> Deal value</span>
+          <span className="k"><Icon icon={DollarCircleIcon} size={12} color="var(--crm-icon-muted)" /> Deal value</span>
           <Tag hue="green">{fullMoney(d.value)}</Tag>
         </div>
         <div className="deal-prop">
@@ -627,28 +639,25 @@ function DealCard({
           <Tag hue={priorityHue[d.priority]}>{d.priority}</Tag>
         </div>
         <div className="deal-prop">
-          <span className="k"><Icon icon={Calendar01Icon} size={12} color="var(--crm-icon-muted)" /> Close date</span>
-          <span className="v">{d.close}</span>
+          <span className="k"><Icon icon={Calendar03Icon} size={12} color="var(--crm-icon-muted)" /> Close date</span>
+          <span className="v date-chip">{d.close}</span>
         </div>
       </div>
-      {d.suggestion ? (
+      <div className={`next-step ${d.atRisk ? "risk" : ""}`}>
+        <Icon icon={SparklesIcon} size={12} color={d.atRisk ? "var(--crm-tag-rose-fg)" : "var(--crm-icon-muted)"} />
+        <span className="truncate">{d.next}</span>
+      </div>
+      {suggest && d.suggestion && (
         <div className="suggest-box">
-          <span>
-            <Icon icon={SparklesIcon} size={12} color="var(--crm-tag-blue-fg)" /> Move to {d.suggestion.to}? {d.suggestion.why}
-          </span>
-          <span style={{ display: "flex", gap: 6 }}>
-            <button className="btn btn-primary" onClick={onAccept}>
-              Move to {d.suggestion.to}
-            </button>
-            <button className="btn btn-ghost" onClick={onDismiss}>
-              Not yet
-            </button>
-          </span>
-        </div>
-      ) : (
-        <div className={`next-step ${d.atRisk ? "risk" : ""}`}>
-          <Icon icon={SparklesIcon} size={12} color={d.atRisk ? "var(--crm-tag-rose-fg)" : "var(--crm-icon-muted)"} />
-          <span className="truncate">{d.next}</span>
+          <p>
+            <HermesLogo size={14} />
+            <span>
+              {d.suggestion.why} Move to {d.suggestion.to}?
+            </span>
+          </p>
+          <button className="btn btn-primary" onClick={onAccept}>
+            Move to {d.suggestion.to}
+          </button>
         </div>
       )}
       <div className="deal-owner">
@@ -656,7 +665,7 @@ function DealCard({
         {d.owner}
         {d.days > 0 && (
           <span className={`days ${d.atRisk ? "risk" : ""}`}>
-            <Icon icon={Clock04Icon} size={12} color={d.atRisk ? "var(--crm-text-danger)" : "var(--crm-icon-muted)"} />
+            <Icon icon={Clock01Icon} size={12} color={d.atRisk ? "var(--crm-text-danger)" : "var(--crm-icon-muted)"} />
             {d.days}d
           </span>
         )}
@@ -665,30 +674,32 @@ function DealCard({
   );
 }
 
-/** Dashed ring for Lead, then a ring filling 25/50/75%, then a check for Won. */
+/**
+ * Stage icons, drawn from the Figma exports (C03 stage headers): eight dots
+ * for Lead, a grey ring with a dark wedge filling 1/4, 1/2 and 3/4 (the last
+ * in blue for Negotiation), and checkmark-circle-02 for Won. Colours come
+ * from theme tokens so the icons follow dark mode.
+ */
 function StageGlyph({ index }: { index: number }) {
-  const c = "var(--crm-icon-default)";
+  const ring = "var(--crm-icon-muted)";
+  const fill = "var(--crm-icon-default)";
+  if (index === stages.length - 1) return <Icon icon={CheckmarkCircle02Icon} color="var(--crm-tag-green-fg)" />;
   if (index === 0)
     return (
       <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden>
-        <circle cx="7" cy="7" r="5.5" fill="none" stroke={c} strokeWidth="1.2" strokeDasharray="2 2" />
+        <circle cx="7" cy="7" r="5.1" fill="none" stroke={ring} strokeWidth="1.5" strokeLinecap="round" strokeDasharray="0 4.005" />
       </svg>
     );
-  if (index === stages.length - 1)
-    return (
-      <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden>
-        <circle cx="7" cy="7" r="5.5" fill="none" stroke="var(--crm-tag-green-fg)" strokeWidth="1.2" />
-        <path d="M4.6 7.2l1.6 1.6 3.2-3.4" fill="none" stroke="var(--crm-tag-green-fg)" strokeWidth="1.2" strokeLinecap="round" />
-      </svg>
-    );
-  const frac = index * 0.25;
-  const angle = frac * 2 * Math.PI - Math.PI / 2;
-  const x = 7 + 3.5 * Math.cos(angle);
-  const y = 7 + 3.5 * Math.sin(angle);
+  const wedge = [
+    "M7 3.5A3.5 3.5 0 0 1 10.5 7H7Z",
+    "M7 3.5A3.5 3.5 0 0 1 7 10.5V3.5Z",
+    "M7 3.5A3.5 3.5 0 1 1 3.5 7H7Z",
+  ][Math.min(index, 3) - 1];
+  const blue = index === 3;
   return (
     <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden>
-      <circle cx="7" cy="7" r="5.5" fill="none" stroke={c} strokeWidth="1.2" />
-      <path d={`M7 7 L7 3.5 A3.5 3.5 0 ${frac > 0.5 ? 1 : 0} 1 ${x.toFixed(2)} ${y.toFixed(2)} Z`} fill={c} />
+      <circle cx="7" cy="7" r="5.25" fill="none" stroke={blue ? "var(--crm-tag-blue-fg)" : ring} strokeWidth="1.5" />
+      <path d={wedge} fill={blue ? "var(--crm-tag-blue-fg)" : fill} />
     </svg>
   );
 }

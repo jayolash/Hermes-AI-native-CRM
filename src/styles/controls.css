@@ -1414,34 +1414,51 @@
 .settings-title {
   font-size: 18px;
   font-weight: 600;
-  letter-spacing: -0.02em;
+  line-height: 1.5;
   color: var(--crm-text-heading);
-  padding: 4px 8px 0;
+  padding: 0 10px 6px;
 }
 .settings-content {
-  padding: 32px 56px 56px;
+  padding: 36px 56px 40px;
 }
 .settings-col {
   margin: 0;
-  gap: 20px;
+  gap: 24px;
+}
+.settings-head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  line-height: 1.5;
 }
 .settings-head h1 {
   font-size: 22px;
   font-weight: 600;
-  letter-spacing: -0.02em;
+  line-height: 1.5;
   color: var(--crm-text-heading);
 }
 .settings-head p {
-  margin-top: 2px;
   color: var(--crm-text-secondary);
 }
+/* Section title and its block are separate items, 24px apart (S01). */
+.settings-col section {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
 .settings-col section h2 {
-  margin-bottom: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--crm-text-primary);
 }
 .settings-row {
-  gap: 10px;
-  padding: 10px 16px;
-  min-height: 60px;
+  gap: 12px;
+  padding: 14px 16px;
+}
+.settings-row .sub,
+.settings-row .t-caption {
+  text-box: trim-both cap alphabetic;
 }
 .settings-row.column {
   flex-direction: column;
@@ -1466,9 +1483,19 @@
   object-fit: cover;
   background: #e3ca97;
 }
+/* Figma secondary button with a trailing arrow (Owner ▾, English (UK) ▾). */
 .settings-select {
   flex: 0 0 auto;
   height: 30px;
+  gap: 10px;
+  padding: 0 10px;
+}
+.settings-select select {
+  font-size: 14px;
+  letter-spacing: -0.14px;
+}
+.settings-col .search-field {
+  height: 36px;
 }
 .member-status {
   font-size: 12px;
@@ -1487,8 +1514,8 @@
   cursor: default;
 }
 .conn-icon {
-  width: 28px;
-  height: 28px;
+  width: 32px;
+  height: 32px;
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
@@ -1516,6 +1543,26 @@
 .log-banner {
   align-items: center;
   margin-top: 0;
+  padding: 12px 14px;
+  line-height: 1.5;
+}
+/* S04 "Default level": fitted segmented control, 35px options. */
+.segmented.level-switch {
+  align-self: flex-start;
+}
+.segmented.level-switch button {
+  height: auto;
+  padding: 7px 14px;
+  border: 1px solid transparent;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+.segmented.level-switch button[aria-checked="true"] {
+  background: var(--crm-bg-surface);
+  border-color: var(--crm-border-default);
+  box-shadow: none;
+  color: var(--crm-text-primary);
 }
 .log-banner .hermes-logo {
   margin-top: 0;
@@ -1527,8 +1574,11 @@
 .plan-card {
   display: flex;
   align-items: center;
-  padding: 16px;
+  padding: 18px 20px;
   gap: 12px;
+}
+.plan-card .text > :first-child {
+  font-weight: 600;
 }
 .plan-card .text {
   flex: 1;
@@ -1597,10 +1647,31 @@
   border-radius: 0 var(--crm-radius-md) var(--crm-radius-md) 0;
 }
 
+/* Figma Input: 12px label, 6px gap, 40px field on bg/control. Each
+   field is 60px tall in the layout, so rows sit 84px apart. */
+.settings-col .grid-2 {
+  gap: 24px 16px;
+}
+.settings-col .grid-2 > .field {
+  height: 60px;
+  gap: 6px;
+  line-height: 1.5;
+}
 .settings-col .input,
-.settings-col .select,
+.settings-col .select {
+  height: 40px;
+  min-height: 40px;
+  padding: 10px;
+  font-size: 14px;
+  line-height: 1.5;
+  background: var(--crm-bg-control);
+}
+.settings-col .select {
+  appearance: none;
+  cursor: pointer;
+}
 .settings-col .textarea {
-  background: var(--crm-bg-surface);
+  background: var(--crm-bg-control);
 }
 
 /* Collapsed side nav: icons only */

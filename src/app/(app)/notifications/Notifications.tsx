@@ -1,24 +1,146 @@
 "use client";
 
 /*
- * Notifications (N01 inbox, N02 empty). A 440px list with filters and
- * groups, plus a detail pane with the same actions as the Daily Brief.
+ * Notifications (N01 inbox, N02 empty). A 440px inbox with filters and
+ * groups, and the selected item on the right with its actions.
  */
 import { useState } from "react";
 import { DraftEditor } from "@/components/DraftEditor";
 import type { IconSvgElement } from "@hugeicons/react";
-import { AtIcon, Invoice01Icon, Mail01Icon, SparklesIcon, Tick02Icon } from "@hugeicons/core-free-icons";
-import { AskHermesButton, Breadcrumb, EmptyState, HermesLogo, Icon, type Hue } from "@/components/ui";
+import {
+  Alert02Icon,
+  CheckmarkCircle02Icon,
+  DollarCircleIcon,
+  Mail01Icon,
+  SentIcon,
+  SlackIcon,
+  SparklesIcon,
+} from "@hugeicons/core-free-icons";
+import { CompanyLogo, EmptyState, Icon, type Hue } from "@/components/ui";
 
 type Kind = "Approvals" | "Mentions" | "Hermes";
-type Item = { id: string; kind: Kind; group: "Approvals" | "Updates"; title: string; sub: string; when: string; unread: boolean; icon: IconSvgElement; hue: Hue; body: string };
+type Item = {
+  id: string;
+  kind: Kind;
+  group: "Approvals" | "Updates";
+  title: string;
+  sub: string;
+  when: string;
+  unread: boolean;
+  icon: IconSvgElement;
+  /** Tile colour; no hue means a plain grey tile. */
+  hue?: Hue;
+  flip?: boolean;
+  /** The detail pane. */
+  account?: string;
+  source: string;
+  stamp: string;
+  heading: string;
+  quote?: { from: string; text: string };
+  body: string;
+};
 
 const initial: Item[] = [
-  { id: "n1", kind: "Approvals", group: "Approvals", title: "Reply to Nan Yu · Notion", sub: "Draft ready to send", when: "8:02", unread: true, icon: Mail01Icon, hue: "blue", body: "Hi Nan,\n\nGreat to hear the team is happy with the launch page. We’re all set for 18 December.\n\nWould Thursday at 15:00 work for a quick status call?\n\nBest,\nJoseph" },
-  { id: "n2", kind: "Approvals", group: "Approvals", title: "Send invoice #1051 to Framer", sub: "$900 overage for 6 hours", when: "7:40", unread: true, icon: Invoice01Icon, hue: "green", body: "Invoice #1051\n6 hours over retainer at $150/h\nTotal: $900\nDue: 30 days" },
-  { id: "n3", kind: "Mentions", group: "Updates", title: "Ada mentioned you on Stripe", sub: "“@Joseph can you check the SOW before legal?”", when: "Yesterday", unread: true, icon: AtIcon, hue: "purple", body: "Ada Nwosu commented on Docs redesign · Stripe:\n\n“@Joseph can you check the SOW before legal?”" },
-  { id: "n4", kind: "Hermes", group: "Updates", title: "Hermes moved “Security add-on” to Discovery", sub: "After Stripe’s reply on Sunday", when: "Yesterday", unread: false, icon: SparklesIcon, hue: "blue", body: "Hermes moved the deal after James Park replied: “Let’s scope the security add-on in January.”\n\nYou can undo this from the deal." },
+  {
+    id: "n1",
+    kind: "Approvals",
+    group: "Approvals",
+    title: "Hermes drafted a reply to Nan Yu",
+    sub: "Notion · Confirms the 18 Dec launch",
+    when: "09:12",
+    unread: true,
+    icon: Mail01Icon,
+    hue: "blue",
+    account: "Notion",
+    source: "Notion · Reply to Nan Yu",
+    stamp: "Drafted 09:12",
+    heading: "Re: Launch page timing",
+    quote: { from: "Nan Yu · Sunday 19:04", text: "Copy works for our team. Can we confirm Wednesday 18th for launch? A quick status call this week would help too." },
+    body: "Hi Nan,\n\nGreat to hear the copy works for your team. We’re confirmed for Wednesday 18 December, and I’ll send the final preview on Monday.\n\nThursday at 10:00 works for a status call. I’ll send an invite.\n\nBest,\nJoseph",
+  },
+  {
+    id: "n2",
+    kind: "Approvals",
+    group: "Approvals",
+    title: "Invoice #1051 is ready to send",
+    sub: "Framer · $900 overage",
+    when: "08:40",
+    unread: true,
+    icon: DollarCircleIcon,
+    hue: "amber",
+    account: "Framer",
+    source: "Framer · Invoice #1051",
+    stamp: "Drafted 08:40",
+    heading: "Invoice #1051: December overage",
+    body: "6 hours over the retainer at $150 an hour.\n\nTotal: $900, due in 30 days.",
+  },
+  {
+    id: "n3",
+    kind: "Approvals",
+    group: "Approvals",
+    title: "Weekly report ready for 4 clients",
+    sub: "Hermes · Every Monday",
+    when: "08:00",
+    unread: true,
+    icon: SentIcon,
+    hue: "blue",
+    source: "Hermes · Weekly report",
+    stamp: "Drafted 08:00",
+    heading: "Weekly report: 7–11 December",
+    body: "Hi all,\n\nHere’s what we shipped this week, what’s next, and anything we need from you.\n\nBest,\nJoseph",
+  },
+  {
+    id: "n4",
+    kind: "Mentions",
+    group: "Updates",
+    title: "Karri mentioned you in #framer-acme",
+    sub: "“@Joseph can we move the review to 4?”",
+    when: "Yesterday",
+    unread: false,
+    icon: SlackIcon,
+    flip: true,
+    account: "Framer",
+    source: "Slack · #framer-acme",
+    stamp: "Yesterday",
+    heading: "Karri mentioned you",
+    quote: { from: "Karri Saarinen · Yesterday 16:20", text: "@Joseph can we move the review to 4?" },
+    body: "",
+  },
+  {
+    id: "n5",
+    kind: "Hermes",
+    group: "Updates",
+    title: "Asana hasn’t replied in 37 days",
+    sub: "Renewal on 15 Jan · at risk",
+    when: "Yesterday",
+    unread: false,
+    icon: Alert02Icon,
+    hue: "rose",
+    account: "Asana",
+    source: "Asana · Renewal",
+    stamp: "Yesterday",
+    heading: "Asana hasn’t replied in 37 days",
+    body: "The renewal is on 15 January. Rebecca Hale last replied on 7 November.",
+  },
+  {
+    id: "n6",
+    kind: "Hermes",
+    group: "Updates",
+    title: "Notion moved to Won",
+    sub: "Launch page · $30,000",
+    when: "Fri",
+    unread: false,
+    icon: CheckmarkCircle02Icon,
+    hue: "green",
+    account: "Notion",
+    source: "Notion · Launch page",
+    stamp: "Fri",
+    heading: "Notion moved to Won",
+    body: "Launch page, $30,000. Hermes moved the deal after Nan Yu signed.",
+  },
 ];
+
+const FILTERS = ["All", "Approvals", "Mentions", "Hermes"] as const;
 
 export function Notifications() {
   const [items, setItems] = useState(initial);
@@ -27,122 +149,117 @@ export function Notifications() {
   const [editing, setEditing] = useState(false);
   const visible = items.filter((i) => filter === "All" || i.kind === filter);
   const selected = items.find((i) => i.id === selectedId);
+  const count = (f: (typeof FILTERS)[number]) => items.filter((i) => f === "All" || i.kind === f).length;
 
   const open = (id: string) => {
     setSelectedId(id);
+    setEditing(false);
     setItems((all) => all.map((i) => (i.id === id ? { ...i, unread: false } : i)));
   };
   const resolve = (id: string) => {
     const rest = items.filter((i) => i.id !== id);
     setItems(rest);
     setSelectedId(rest[0]?.id ?? null);
+    setEditing(false);
   };
 
+  if (items.length === 0)
+    return <EmptyState illustration="notifications" title="You’re all caught up" description="Approvals, mentions and Hermes updates show up here. Nothing needs you right now." />;
+
   return (
-    <>
-      <div className="header-bar">
-        <Breadcrumb current="Notifications" />
-        <AskHermesButton />
-      </div>
-      {items.length === 0 ? (
-        <EmptyState illustration="notifications" title="You’re all caught up" description="Approvals, mentions and Hermes updates show up here. Nothing needs you right now." />
-      ) : (
-        <div style={{ flex: 1, display: "flex", minHeight: 0 }}>
-          <div style={{ width: 440, flexShrink: 0, borderRight: "1px solid var(--crm-border-default)", display: "flex", flexDirection: "column" }}>
-            <div className="header-bar" style={{ minHeight: 46 }}>
-              <div className="tabs" role="tablist">
-                {(["All", "Approvals", "Mentions", "Hermes"] as const).map((f) => (
-                  <button key={f} className="tab" role="tab" aria-selected={filter === f} onClick={() => setFilter(f)}>
-                    {f}
+    <div className="nt">
+      <div className="nt-inbox">
+        <div className="nt-head">
+          <h1>Notifications</h1>
+          <button className="btn btn-subtle" onClick={() => setItems((all) => all.map((i) => ({ ...i, unread: false })))}>
+            <Icon icon={CheckmarkCircle02Icon} /> Mark all read
+          </button>
+        </div>
+        <div className="nt-filters" role="tablist" aria-label="Filter notifications">
+          {FILTERS.map((f) => (
+            <button key={f} role="tab" aria-selected={filter === f} onClick={() => setFilter(f)}>
+              {f} <span className="count">{count(f)}</span>
+            </button>
+          ))}
+        </div>
+        <div className="nt-list">
+          {(["Approvals", "Updates"] as const).map((g) => {
+            const rows = visible.filter((i) => i.group === g);
+            if (!rows.length) return null;
+            return (
+              <section key={g}>
+                <div className="nt-group">{g}</div>
+                {rows.map((i) => (
+                  <button key={i.id} className="nt-item" aria-current={selectedId === i.id} data-unread={i.unread} onClick={() => open(i.id)}>
+                    <span className={`nt-tile ${i.hue ? `tag-${i.hue}` : ""}`}>
+                      <span style={i.flip ? { display: "flex", transform: "scaleY(-1)" } : { display: "flex" }}>
+                        <Icon icon={i.icon} color={i.hue ? `var(--crm-tag-${i.hue}-fg)` : undefined} />
+                      </span>
+                    </span>
+                    <span className="text">
+                      <span className="title">{i.title}</span>
+                      <span className="sub">{i.sub}</span>
+                    </span>
+                    <span className="side">
+                      <span className="when">{i.when}</span>
+                      {i.unread && <span className="dot" aria-label="Unread" />}
+                    </span>
                   </button>
                 ))}
-              </div>
-            </div>
-            <div className="page-scroll">
-              {(["Approvals", "Updates"] as const).map((g) => {
-                const rows = visible.filter((i) => i.group === g);
-                if (!rows.length) return null;
-                return (
-                  <section key={g}>
-                    <div className="day-label">{g}</div>
-                    {rows.map((i) => (
-                      <button
-                        key={i.id}
-                        className="list-row"
-                        onClick={() => open(i.id)}
-                        style={{
-                          width: "100%",
-                          border: 0,
-                          borderBottom: "1px solid var(--crm-border-default)",
-                          textAlign: "left",
-                          cursor: "pointer",
-                          background: selectedId === i.id ? "var(--crm-bg-row-selected)" : "transparent",
-                        }}
-                      >
-                        <span className={`icon-tile tag-${i.hue}`} style={{ width: 28, height: 28, borderRadius: 8 }}>
-                          <Icon icon={i.icon} color={`var(--crm-tag-${i.hue}-fg)`} />
-                        </span>
-                        <span style={{ flex: 1, minWidth: 0 }}>
-                          <span style={{ display: "block", color: "var(--crm-text-heading)" }} className="truncate">
-                            {i.title}
-                          </span>
-                          <span style={{ display: "block" }} className="t-caption t-secondary truncate">
-                            {i.sub}
-                          </span>
-                        </span>
-                        <span className="t-caption t-tertiary">{i.when}</span>
-                        <span style={{ width: 6, height: 6, borderRadius: 3, background: i.unread ? "var(--crm-bg-accent)" : "transparent" }} aria-label={i.unread ? "Unread" : undefined} />
-                      </button>
-                    ))}
-                  </section>
-                );
-              })}
-            </div>
+              </section>
+            );
+          })}
+        </div>
+      </div>
+      {selected && (
+        <div className="nt-detail">
+          <div className="nt-source">
+            {selected.account && <CompanyLogo name={selected.account} />}
+            <span className="where">{selected.source}</span>
+            <span className="stamp">{selected.stamp}</span>
           </div>
-          {selected && (
-            <div style={{ flex: 1, display: "flex", flexDirection: "column", minWidth: 0 }}>
-              <div className="panel-header" style={{ padding: "24px 32px 12px" }}>
-                <h2>{selected.title}</h2>
-                <span className="t-secondary">{selected.sub}</span>
-              </div>
-              <div className="panel-body" style={{ padding: "0 32px 24px" }}>
-                <div className="section-block">
-                  {editing ? (
-                    <DraftEditor
-                      value={selected.body}
-                      onChange={(v) => setItems(items.map((x) => (x.id === selected.id ? { ...x, body: v } : x)))}
-                      onDone={() => setEditing(false)}
-                    />
-                  ) : (
-                    <div className="inner" style={{ whiteSpace: "pre-wrap" }}>
-                      {selected.body}
-                    </div>
-                  )}
-                </div>
-              </div>
-              <div className="panel-footer" style={{ padding: "12px 32px" }}>
-                {selected.kind === "Approvals" ? (
-                  <>
-                    <button className="btn btn-secondary" onClick={() => resolve(selected.id)}>
-                      Reject
-                    </button>
-                    <button className={`btn btn-subtle ${editing ? "is-on" : ""}`} onClick={() => setEditing(!editing)}>
-                      <HermesLogo /> Edit with Hermes
-                    </button>
-                    <button className="btn btn-primary" onClick={() => resolve(selected.id)}>
-                      <Icon icon={Tick02Icon} color="var(--crm-icon-on-inverse)" /> Approve and send
-                    </button>
-                  </>
-                ) : (
-                  <button className="btn btn-secondary" onClick={() => resolve(selected.id)}>
-                    Mark as done
-                  </button>
-                )}
-              </div>
+          <h2>{selected.heading}</h2>
+          {selected.quote && (
+            <div className="nt-quote">
+              <p className="from">{selected.quote.from}</p>
+              <p>{selected.quote.text}</p>
             </div>
           )}
+          {editing ? (
+            <DraftEditor
+              value={selected.body}
+              onChange={(v) => setItems(items.map((x) => (x.id === selected.id ? { ...x, body: v } : x)))}
+              onDone={() => setEditing(false)}
+            />
+          ) : (
+            selected.body &&
+            selected.body.split("\n\n").map((p, n) => (
+              <p key={n} className="nt-para">
+                {p}
+              </p>
+            ))
+          )}
+          <div className="nt-actions">
+            {selected.kind === "Approvals" ? (
+              <>
+                <button className="btn btn-primary" onClick={() => resolve(selected.id)}>
+                  <Icon icon={SentIcon} color="var(--crm-icon-on-inverse)" /> Approve and send
+                </button>
+                <button className="btn btn-secondary" aria-pressed={editing} onClick={() => setEditing(!editing)}>
+                  <Icon icon={SparklesIcon} /> Edit with Hermes
+                </button>
+                <button className="btn btn-subtle" onClick={() => resolve(selected.id)}>
+                  Reject
+                </button>
+              </>
+            ) : (
+              <button className="btn btn-secondary" onClick={() => resolve(selected.id)}>
+                Mark as done
+              </button>
+            )}
+          </div>
         </div>
       )}
-    </>
+    </div>
   );
 }

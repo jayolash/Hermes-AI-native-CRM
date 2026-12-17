@@ -368,12 +368,12 @@ export function download(filename: string, text: string, type = "text/csv") {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-const TEMPLATE = "Company,Website,Industry,Employees,ARR,Account manager,Description\nLinear,linear.app,Task Management,100–500,$100M,Joseph Maiwada,Project and issue tracking\n";
+const TEMPLATE = "Company,Website,Industry,Employees,ARR,Account manager,Description\nLinear,linear.app,Task Management,100–500,$100M,Joseph Ade,Project and issue tracking\n";
 
 const INBOX_FINDS = [
-  { Company: "Linear", Website: "linear.app", Industry: "Task Management", Employees: "100–500", ARR: "$100M", "Account manager": "Joseph Maiwada" },
+  { Company: "Linear", Website: "linear.app", Industry: "Task Management", Employees: "100–500", ARR: "$100M", "Account manager": "Joseph Ade" },
   { Company: "Vercel", Website: "vercel.com", Industry: "Product", Employees: "500–1,000", ARR: "$200M", "Account manager": "Ada Nwosu" },
-  { Company: "Loom", Website: "loom.com", Industry: "Communication", Employees: "100–500", ARR: "$120M", "Account manager": "Joseph Maiwada" },
+  { Company: "Loom", Website: "loom.com", Industry: "Communication", Employees: "100–500", ARR: "$120M", "Account manager": "Joseph Ade" },
 ];
 
 export function ImportModal({

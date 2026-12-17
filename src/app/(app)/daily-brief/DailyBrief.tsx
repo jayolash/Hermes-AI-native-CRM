@@ -15,12 +15,12 @@ import {
   ArrowDown01Icon,
   ArrowUp01Icon,
   ArrowUpRight01Icon,
-  Calendar03Icon,
+  Calendar04Icon,
   Cancel01Icon,
   CheckmarkCircle02Icon,
-  Invoice01Icon,
+  DollarCircleIcon,
   Mail01Icon,
-  Note01Icon,
+  NoteIcon,
   Tick02Icon,
 } from "@hugeicons/core-free-icons";
 import { Avatar, CompanyLogo, HermesLogo, Icon, Tag } from "@/components/ui";
@@ -46,7 +46,7 @@ const initialApprovals: Approval[] = [
     id: "a2",
     title: "Send invoice #1051 to Framer",
     sub: "$900 overage for 6 hours, agreed on Friday’s call.",
-    icon: Invoice01Icon,
+    icon: DollarCircleIcon,
     account: "framer",
     quickApprove: true,
     draft: "Invoice #1051\n6 hours over retainer at $150/h\nTotal: $900\nDue: 30 days",
@@ -55,7 +55,7 @@ const initialApprovals: Approval[] = [
     id: "a3",
     title: "Share weekly report with 4 clients",
     sub: "Hours, highlights and next week’s plan for each retainer.",
-    icon: Note01Icon,
+    icon: NoteIcon,
     account: "figma",
     quickApprove: false,
     draft: "Weekly report for Notion, Framer, Figma and Zoom: hours used, highlights and next week’s plan.",
@@ -68,11 +68,11 @@ const initialTasks: Task[] = [
   { id: "t2", label: "Review Framer hero video", due: "Today", done: false },
   { id: "t3", label: "Prepare EMEA pilot pricing", due: "Tue", done: false },
   { id: "t4", label: "Book Asana renewal call", due: "Wed", done: false },
-  { id: "t5", label: "Draft Q1 plan for Figma", due: "Fri", done: false },
+  { id: "t5", label: "Draft Q1 plan for Linear", due: "Fri", done: false },
 ];
 
 const meetings = [
-  { time: "10:00", title: "Figma QBR", who: "Karri, Nan · prep ready", next: true },
+  { time: "10:00", title: "Linear QBR", who: "Karri, Nan · prep ready", next: true },
   { time: "12:30", title: "Notion status call", who: "Nan Yu" },
   { time: "15:00", title: "Internal: sprint review", who: "Design team" },
   { time: "17:00", title: "Framer weekly", who: "Noah Okafor" },
@@ -88,7 +88,7 @@ const overnight = [
   "Logged 12 emails to 5 accounts",
   "Updated the Client plan for Notion from Sunday’s email",
   "Prepared notes for today’s 4 meetings",
-  "Moved “Security add-on” to Discovery after Stripe’s reply",
+  "Moved “Security add-on” to Discovery after Apple’s reply",
 ];
 
 const acc = (id: string) => accounts.find((a) => a.id === id) ?? accounts[0];
@@ -108,6 +108,7 @@ export function DailyBrief() {
   const [approvedCount, setApprovedCount] = useState(0);
   const [tasks, setTasks] = useState(initialTasks);
   const [reviewing, setReviewing] = useState<string | null>(null);
+  const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState(false);
   const [toast, setToast] = useState<{ message: string; undo?: () => void } | null>(null);
   const closeToast = useCallback(() => setToast(null), []);
@@ -151,7 +152,7 @@ export function DailyBrief() {
           <div>
             <div className="brief-date">Monday, 14 December</div>
             <h1 className="brief-title">
-              Good morning, <span className="name">Joseph</span>
+              Good morning, Joseph
             </h1>
           </div>
 
@@ -167,17 +168,17 @@ export function DailyBrief() {
               </span>{" "}
               need your approval and you have{" "}
               <span className="inline-entity">
-                <Icon icon={Calendar03Icon} color="var(--crm-text-link)" /> 4 meetings
+                <Icon icon={Calendar04Icon} color="var(--crm-text-link)" /> 4 meetings
               </span>
-              , the first at 10:00 with Figma.
+              , the first at 10:00 with Linear.
             </div>
           </section>
 
           <div className="stat-chips">
-            <span className="chip"><Icon icon={Mail01Icon} size={12} /> 38 new emails</span>
-            <span className="chip"><Icon icon={Calendar03Icon} size={12} /> 4 meetings</span>
-            <span className="chip"><Icon icon={CheckmarkCircle02Icon} size={12} /> {approvals.length} approvals</span>
-            <span className="chip"><Icon icon={Tick02Icon} size={12} /> {openTasks} tasks due</span>
+            <span className="prop-chip"><Icon icon={Mail01Icon} /> 38 new emails</span>
+            <span className="prop-chip"><Icon icon={Calendar04Icon} /> 4 meetings</span>
+            <span className="prop-chip"><Icon icon={CheckmarkCircle02Icon} /> {approvals.length} approvals</span>
+            <span className="prop-chip"><Icon icon={Tick02Icon} /> {openTasks} tasks due</span>
           </div>
 
           <section className="section">
@@ -224,7 +225,7 @@ export function DailyBrief() {
               return (
                 <div key={w.id} className="watch-row">
                   <CompanyLogo name={a.name} src={a.logo} />
-                  <span style={{ color: "var(--crm-text-heading)" }}>{a.name}</span>
+                  <span className="name">{a.name}</span>
                   <Tag hue={w.hue}>{w.tag}</Tag>
                   <span className="sub truncate">{w.note}</span>
                   <Icon icon={ArrowUpRight01Icon} color="var(--crm-icon-muted)" />
@@ -260,12 +261,12 @@ export function DailyBrief() {
             {meetings.map((m) => (
               <div key={m.time} className={`meeting-row ${m.next ? "next" : ""}`}>
                 <span className="time">{m.time}</span>
-                <div>
-                  <div style={{ color: "var(--crm-text-heading)", fontWeight: 500 }}>{m.title}</div>
+                <div className="what">
+                  <div className="title">{m.title}</div>
                   <div className="who">{m.who}</div>
                 </div>
                 {m.next && (
-                  <Link className="btn btn-secondary" href="/meetings/figma-qbr">
+                  <Link className="btn btn-secondary" href="/meetings/linear-qbr">
                     Prep
                   </Link>
                 )}
@@ -273,12 +274,36 @@ export function DailyBrief() {
             ))}
           </div>
         </section>
-        <section className="section" style={{ paddingTop: 20 }}>
+        <section className="section">
           <div className="section-header">
             <Icon icon={Add01Icon} />
             <h2>Tasks due</h2>
             <span className="count">{openTasks}</span>
+            <button className="icon-btn" aria-label="Add a task" style={{ marginLeft: "auto" }} onClick={() => setAdding(true)}>
+              <Icon icon={Add01Icon} />
+            </button>
           </div>
+          {adding && (
+            <form
+              className="task-row"
+              onSubmit={(e) => {
+                e.preventDefault();
+                const label = String(new FormData(e.currentTarget).get("task") ?? "").trim();
+                if (label) setTasks((all) => [{ id: `t${Date.now()}`, label, due: "Today", done: false }, ...all]);
+                setAdding(false);
+              }}
+            >
+              <span className="task-check" aria-hidden />
+              <input
+                name="task"
+                className="task-input"
+                placeholder="New task"
+                autoFocus
+                onBlur={(e) => e.currentTarget.form?.requestSubmit()}
+                onKeyDown={(e) => e.key === "Escape" && setAdding(false)}
+              />
+            </form>
+          )}
           {tasks.map((t) => (
             <div key={t.id} className={`task-row ${t.done ? "done" : ""}`}>
               <button className="task-check" aria-label={t.done ? `Mark ${t.label} not done` : `Mark ${t.label} done`} onClick={() => toggleTask(t.id)}>
@@ -286,7 +311,7 @@ export function DailyBrief() {
               </button>
               <span className="label truncate">{t.label}</span>
               <span className="due">{t.due}</span>
-              <Avatar name="Joseph Maiwada" />
+              <Avatar name="Joseph Ade" />
             </div>
           ))}
         </section>

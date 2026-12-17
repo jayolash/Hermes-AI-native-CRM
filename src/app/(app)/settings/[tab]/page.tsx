@@ -31,7 +31,16 @@ const PANELS: Record<string, () => React.ReactNode> = {
   billing: () => <Billing />,
 };
 
-export default async function SettingsTab({ params }: PageProps<"/settings/[tab]">) {
+// The tab is read inside Suspense so every settings link shares one prefetched shell.
+export default function SettingsTab({ params }: PageProps<"/settings/[tab]">) {
+  return (
+    <Suspense>
+      <Tab params={params} />
+    </Suspense>
+  );
+}
+
+async function Tab({ params }: { params: PageProps<"/settings/[tab]">["params"] }) {
   const { tab } = await params;
   const meta = all.find((t) => t.slug === tab);
   if (!meta) notFound();

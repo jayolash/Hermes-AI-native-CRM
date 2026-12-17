@@ -73,11 +73,11 @@ export function HermesChat() {
 
   return (
     <>
-      <div className="header-bar">
+      <div className="header-bar chat-header">
         <span className="t-label" style={{ fontWeight: 500, color: "var(--crm-text-heading)" }}>
           {question ? question : "New chat"}
         </span>
-        <div className="header-group tight">
+        <div className="header-group" style={{ gap: 6 }}>
           <button className="btn btn-subtle" onClick={share}>
             <Icon icon={SentIcon} /> Share
           </button>
@@ -110,12 +110,14 @@ export function HermesChat() {
 
       {!question ? (
         <div className="chat-start">
-          <div className="chat-column">
-            <HermesLogo size={36} />
-            <h1 className="chat-greeting" suppressHydrationWarning>
-              {hello}, Joseph
-            </h1>
-            <p className="t-secondary">I’ve read 38 emails and 4 meeting notes this morning. 2 things need your approval.</p>
+          <div className="chat-column welcome">
+            <div className="chat-hello">
+              <HermesLogo size={36.57} />
+              <h1 className="chat-greeting" suppressHydrationWarning>
+                {hello}, Joseph
+              </h1>
+              <p className="t-secondary">I’ve read 38 emails and 4 meeting notes this morning. 2 things need your approval.</p>
+            </div>
             <Composer onSend={ask} />
             <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
               {suggestions.map((s) => (

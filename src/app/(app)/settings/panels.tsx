@@ -11,15 +11,14 @@ import { useSearchParams } from "next/navigation";
 import {
   Add01Icon,
   ArrowDown01Icon,
-  Calendar03Icon,
+  Calendar04Icon,
   Cancel01Icon,
   Clock01Icon,
   CreditCardIcon,
   DollarCircleIcon,
-  GoogleDriveIcon,
+  GoogleIcon,
   Mail01Icon,
-  NotionIcon,
-  PencilEdit02Icon,
+  NoteIcon,
   Plug01Icon,
   Search01Icon,
   SlackIcon,
@@ -103,7 +102,7 @@ export function Profile() {
 
   return (
     <>
-      <div className="row-inline" style={{ gap: 12 }}>
+      <div className="row-inline" style={{ gap: 16 }}>
         {photo ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img className="profile-photo" src={photo} alt="Your photo" />
@@ -166,7 +165,7 @@ export function Profile() {
           <Row title="Email signature" sub={editingSig == null ? signature : undefined}>
             {editingSig == null && (
               <button className="btn btn-subtle" onClick={() => setEditingSig(signature)}>
-                <Icon icon={PencilEdit02Icon} /> Edit
+                <Icon icon="edit" /> Edit
               </button>
             )}
           </Row>
@@ -334,7 +333,7 @@ export function Members() {
         {shown.length === 0 && <Row title={<span className="t-secondary">No one matches “{q}”.</span>} />}
         {shown.map((p) => (
           <div key={p.email} className="settings-row">
-            <Avatar name={p.name || p.email} size={20} />
+            <Avatar name={p.name || p.email} size={28} />
             <div className="text">
               <div>{p.name || p.email}</div>
               <div className="sub">{p.status === "Pending" ? "Invite sent 2 days ago" : p.email}</div>
@@ -472,10 +471,10 @@ function InviteModal({ onClose, existing, onInvite }: { onClose: () => void; exi
 type Conn = { name: string; icon: IconSvgElement; sub: string; on: boolean; offSub?: string };
 const INITIAL_CONNS: Conn[] = [
   { name: "Gmail", icon: Mail01Icon, sub: "3 of 4 members connected · read, draft, send with approval", on: true },
-  { name: "Google Calendar", icon: Calendar03Icon, sub: "Read events and attendees · create events with approval", on: true },
+  { name: "Google Calendar", icon: Calendar04Icon, sub: "Read events and attendees · create events with approval", on: true },
   { name: "Slack", icon: SlackIcon, sub: "14 client channels · read only", on: true },
-  { name: "Notion", icon: NotionIcon, sub: "Acme wiki · read only", on: true },
-  { name: "Google Drive", icon: GoogleDriveIcon, sub: "Clients folder · read only", on: true },
+  { name: "Notion", icon: NoteIcon, sub: "Acme wiki · read only", on: true },
+  { name: "Google Drive", icon: GoogleIcon, sub: "Clients folder · read only", on: true },
   { name: "Xero", icon: DollarCircleIcon, sub: "Invoices · read, draft with approval", offSub: "Invoices · not connected", on: false },
   { name: "Harvest", icon: Clock01Icon, sub: "Time tracking · read only", offSub: "Time tracking · needed for overage alerts", on: false },
 ];
@@ -510,7 +509,7 @@ export function Connections() {
         {conns.map((c) => (
           <div key={c.name} className={`settings-row ${asked && c.name.toLowerCase() === asked.toLowerCase() ? "flash" : ""}`}>
             <span className="conn-icon">
-              <Icon icon={c.icon} />
+              <Icon icon={c.icon} size={16} />
             </span>
             <div className="text">
               <div>{c.name}</div>
@@ -562,11 +561,11 @@ function ManageMenu({ name, onSync, onDisconnect }: { name: string; onSync: () =
   const pop = usePopover();
   return (
     <span className="pop-anchor" {...pop.anchor}>
-      <button className="btn btn-subtle btn-sm" aria-expanded={pop.open} onClick={() => pop.setOpen(!pop.open)}>
+      <button className="btn btn-subtle" aria-expanded={pop.open} onClick={() => pop.setOpen(!pop.open)}>
         Manage
       </button>
       {pop.open && (
-        <div className="menu" role="menu" style={{ top: 30, right: 0, width: 190 }}>
+        <div className="menu" role="menu" style={{ top: 34, right: 0, width: 190 }}>
           <button className="menu-item" role="menuitem" onClick={() => (onSync(), pop.setOpen(false))}>
             Sync now
           </button>
@@ -613,7 +612,7 @@ function ChipRow({
           </span>
         )}
         <button className="btn btn-subtle" onClick={onEdit}>
-          <Icon icon={PencilEdit02Icon} /> {editing ? "Done" : "Edit"}
+          <Icon icon="edit" /> {editing ? "Done" : "Edit"}
         </button>
       </Row>
       {editing && (
@@ -668,7 +667,7 @@ export function HermesPermissions() {
     <>
       <section>
         <h2>Default level</h2>
-        <div className="segmented" role="radiogroup" aria-label="Default level">
+        <div className="segmented level-switch" role="radiogroup" aria-label="Default level">
           {["Read and suggest", "Draft for approval", "Act on routine work"].map((l) => (
             <button
               key={l}
@@ -717,7 +716,7 @@ export function HermesPermissions() {
       <div className="hermes-brief log-banner">
         <HermesLogo />
         <span style={{ flex: 1 }}>Every action Hermes takes is logged with its source. See the activity log.</span>
-        <button className="btn btn-subtle btn-sm on-blue" onClick={() => setLog(true)}>
+        <button className="btn btn-subtle" onClick={() => setLog(true)}>
           Activity log
         </button>
       </div>
@@ -820,7 +819,7 @@ export function Billing() {
             <Row key={inv.date} title={inv.date} sub="Studio · 5 seats">
               <span className="invoice-amt">{inv.amount}</span>
               <Tag hue="green">Paid</Tag>
-              <button className="btn btn-subtle btn-sm" onClick={() => pdf(inv)} aria-label={`Download invoice for ${inv.date} as PDF`}>
+              <button className="btn btn-subtle" onClick={() => pdf(inv)} aria-label={`Download invoice for ${inv.date} as PDF`}>
                 PDF
               </button>
             </Row>

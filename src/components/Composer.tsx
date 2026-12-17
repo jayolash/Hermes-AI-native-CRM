@@ -13,7 +13,8 @@ import {
   Cancel01Icon,
   Tick02Icon,
   ArrowDown01Icon,
-  ArrowUp02Icon,
+  SentIcon,
+  GlobeIcon,
   Building03Icon,
   DashboardSquare01Icon,
   DatabaseSync01Icon,
@@ -60,8 +61,8 @@ function SourcesPicker({ sources, setSources }: { sources: string[]; setSources:
   const label = sources.length === SOURCES.length ? "All sources" : sources.length === 0 ? "No sources" : sources.length === 1 ? sources[0] : `${sources.length} sources`;
   return (
     <span className="pop-anchor" {...pop.anchor}>
-      <button className="chip" aria-expanded={pop.open} onClick={() => pop.setOpen(!pop.open)}>
-        <Icon icon={DatabaseSync01Icon} size={12} /> {label} <Icon icon={ArrowDown01Icon} size={12} />
+      <button className="sources-chip" aria-expanded={pop.open} onClick={() => pop.setOpen(!pop.open)}>
+        <Icon icon={GlobeIcon} /> {label} <Icon icon={ArrowDown01Icon} />
       </button>
       {pop.open && (
         <div className="menu" role="menu" style={{ bottom: 30, left: 0, width: 220 }}>
@@ -82,7 +83,7 @@ function ModelPicker({ model, setModel }: { model: string; setModel: (m: string)
   const pop = usePopover();
   return (
     <span className="pop-anchor" {...pop.anchor}>
-      <button className="btn btn-ghost" style={{ gap: 6 }} aria-expanded={pop.open} onClick={() => pop.setOpen(!pop.open)}>
+      <button className="model-picker" aria-expanded={pop.open} onClick={() => pop.setOpen(!pop.open)}>
         <ModelGlyph /> {model} <Icon icon={ArrowDown01Icon} color="var(--crm-icon-muted)" />
       </button>
       {pop.open && (
@@ -148,7 +149,7 @@ export function Composer({
         <textarea
           ref={ref}
           className="composer-input"
-          rows={compact ? 2 : 2}
+          rows={1}
           value={text}
           placeholder={placeholder}
           aria-label="Message Hermes"
@@ -174,7 +175,7 @@ export function Composer({
           </div>
         )}
         <div className="composer-toolbar">
-          <label className="icon-btn icon-btn-sm" aria-label="Attach" title="Attach a file">
+          <label className="icon-btn" aria-label="Attach" title="Attach a file">
             <Icon icon={Add01Icon} />
             <input type="file" multiple hidden onChange={(e) => setFiles([...files, ...Array.from(e.target.files ?? []).map((f) => f.name)])} />
           </label>
@@ -182,7 +183,7 @@ export function Composer({
           <span style={{ flex: 1 }} />
           {!compact && <ModelPicker model={model} setModel={setModel} />}
           <button className="send-btn" aria-label="Send" disabled={!text.trim()} onClick={send}>
-            <Icon icon={ArrowUp02Icon} color="var(--crm-icon-on-accent)" />
+            <Icon icon={SentIcon} color="var(--crm-icon-on-accent)" />
           </button>
         </div>
       </div>
@@ -234,21 +235,8 @@ export function Composer({
   );
 }
 
+/* The model mark exported from Figma ("Model icon", 16px, full colour). */
 function ModelGlyph() {
-  return (
-    <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden>
-      {Array.from({ length: 8 }, (_, i) => (
-        <line
-          key={i}
-          x1="7"
-          y1="7"
-          x2={7 + 6 * Math.cos((i * Math.PI) / 4)}
-          y2={7 + 6 * Math.sin((i * Math.PI) / 4)}
-          stroke="#D97757"
-          strokeWidth="1.6"
-          strokeLinecap="round"
-        />
-      ))}
-    </svg>
-  );
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src="/icons/model.svg" alt="" width={16} height={16} />;
 }

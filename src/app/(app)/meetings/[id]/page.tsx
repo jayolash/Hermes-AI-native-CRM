@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { meetings, meetingDocs } from "@/lib/data/meetings";
 import { MeetingDocView } from "./MeetingDocView";
@@ -11,8 +12,17 @@ export async function generateMetadata({ params }: PageProps<"/meetings/[id]">) 
   return { title: `${meetings.find((m) => m.id === id)?.title ?? "Meeting"} · Hermes` };
 }
 
-// M02 prep / M03 notes: a document layout with a 340px rail.
-export default async function MeetingPage({ params }: PageProps<"/meetings/[id]">) {
+// M02 prep / M03 notes: a document layout with a 340px rail. The id is read
+// inside Suspense so every meeting link can share one prefetched shell.
+export default function MeetingPage({ params }: PageProps<"/meetings/[id]">) {
+  return (
+    <Suspense>
+      <Meeting params={params} />
+    </Suspense>
+  );
+}
+
+async function Meeting({ params }: { params: PageProps<"/meetings/[id]">["params"] }) {
   const { id } = await params;
   const meeting = meetings.find((m) => m.id === id);
   if (!meeting) notFound();
