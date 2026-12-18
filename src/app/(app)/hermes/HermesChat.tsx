@@ -10,10 +10,13 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
   Add01Icon,
+  Alert02Icon,
+  Calendar03Icon,
   CheckmarkCircle02Icon,
   Copy01Icon,
   Delete02Icon,
   MoreHorizontalIcon,
+  NoteIcon,
   RepeatIcon,
   SentIcon,
 } from "@hugeicons/core-free-icons";
@@ -23,7 +26,12 @@ import { usePopover } from "@/components/Overlay";
 import { CompanyLogo, HermesLogo, Icon, Tag } from "@/components/ui";
 import { accounts } from "@/lib/data/accounts";
 
-const suggestions = ["Prep me for today", "Who needs attention?", "Draft my weekly report"];
+// H01 suggestion cards: icon, title, one line on what Hermes will do.
+const suggestions = [
+  { icon: Calendar03Icon, title: "Prep me for today", sub: "Meetings, approvals and who to reply to first" },
+  { icon: Alert02Icon, title: "Who needs attention?", sub: "Clients and deals that have gone quiet" },
+  { icon: NoteIcon, title: "Draft my weekly report", sub: "A client-ready summary of this week’s work" },
+];
 
 const plan = [
   { label: "Searched Gmail", meta: "38 threads from the last 7 days" },
@@ -119,10 +127,14 @@ export function HermesChat() {
               <p className="t-secondary">I’ve read 38 emails and 4 meeting notes this morning. 2 things need your approval.</p>
             </div>
             <Composer onSend={ask} />
-            <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+            <div className="suggestion-cards">
               {suggestions.map((s) => (
-                <button key={s} className="suggestion-pill" onClick={() => ask(s)}>
-                  {s}
+                <button key={s.title} className="suggestion-card" onClick={() => ask(s.title)}>
+                  <Icon icon={s.icon} size={18} />
+                  <span className="text">
+                    <span className="title">{s.title}</span>
+                    <span className="sub">{s.sub}</span>
+                  </span>
                 </button>
               ))}
             </div>

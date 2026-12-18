@@ -1,8 +1,11 @@
 "use client";
 
 import { useEffect, type ReactNode } from "react";
+import { Cancel01Icon, CheckmarkCircle02Icon } from "@hugeicons/core-free-icons";
+import { Icon } from "./ui";
 
-/** Bottom-centre toast with an optional Undo or other action. Disappears after 5 seconds. */
+/** Bottom-centre toast (Figma "Toast" 3654:14173): a check, the message, an
+ * optional blue text action (usually Undo) and a close ×. Disappears after 5 seconds. */
 export function Toast({
   message,
   onUndo,
@@ -23,11 +26,11 @@ export function Toast({
   const act = action ?? (onUndo ? { label: "Undo", run: onUndo } : undefined);
   return (
     <div className="toast" role="status">
-      {icon}
-      <span>{message}</span>
+      {icon ?? <Icon icon={CheckmarkCircle02Icon} color="var(--crm-icon-on-inverse)" />}
+      <span className="toast-msg">{message}</span>
       {act && (
         <button
-          className="btn"
+          className="toast-action"
           onClick={() => {
             act.run();
             onClose();
@@ -36,6 +39,9 @@ export function Toast({
           {act.label}
         </button>
       )}
+      <button className="toast-close" aria-label="Dismiss" onClick={onClose}>
+        <Icon icon={Cancel01Icon} color="var(--crm-icon-on-inverse)" />
+      </button>
     </div>
   );
 }

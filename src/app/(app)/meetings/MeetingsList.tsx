@@ -39,7 +39,6 @@ export function MeetingsList() {
           return (
             <section key={day} className="mt-day">
               <div className="mt-day-head">
-                <Icon icon={PlusSignIcon} />
                 <h2>{day}</h2>
                 <span className="count">{rows.length}</span>
               </div>

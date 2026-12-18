@@ -41,10 +41,9 @@ const records: Item[] = [
   { href: "/deals", label: "Deals", icon: "deals" },
 ];
 const build: Item[] = [
-  { href: "/agents", label: "Agents", icon: "agents" },
+  { href: "/workflows", label: "Workflows", icon: "workflows", badge: true },
   { href: "/knowledge", label: "Knowledge", icon: "knowledge" },
   { href: "/skills", label: "Skills", icon: "skills" },
-  { href: "/workflows", label: "Workflows", icon: "workflows", badge: true },
 ];
 const bottom: Item[] = [
   { href: "/settings", label: "Settings", icon: "settings", dot: true },

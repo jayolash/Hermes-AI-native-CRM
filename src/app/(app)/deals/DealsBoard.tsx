@@ -4,11 +4,11 @@
  * Deals pipeline (C03-C07).
  * - Board of stage columns; drag a card to move it (C05).
  * - Hermes suggests stage moves inline (C04): "Move to Won" / "Not yet".
- * - At-risk deals get a red left edge, alert icon and red day count.
+ * - At-risk deals sit in a rose frame headed "This deal is at risk", with a red day count.
  * - Search, Sort, cascading Filters (Hermes signals + Deal fields) and a Board / List toggle.
  * - New deal, Import CSV, per-stage menus and Add stage.
  */
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, type DragEvent } from "react";
 import Link from "next/link";
 import type { IconSvgElement } from "@hugeicons/react";
 import {
@@ -582,19 +582,23 @@ function DealCard({
   const pop = usePopover();
   const acc = accountIdFor(d.account);
   const suggest = showSuggestion && d.suggestion;
-  return (
+  // At-risk deals sit inside a rose frame with a "This deal is at risk" strip
+  // on top (C03); the frame is then what gets dragged.
+  const drag = {
+    draggable: true,
+    onDragStart: (e: DragEvent) => {
+      e.dataTransfer.effectAllowed = "move";
+      onDragStart();
+    },
+    onDragEnd,
+  };
+  const card = (
     <article
-      className={`deal-card ${d.atRisk ? "at-risk" : ""} ${suggest ? "suggested" : ""} ${dragging ? "dragging" : ""}`}
-      draggable
-      onDragStart={(e) => {
-        e.dataTransfer.effectAllowed = "move";
-        onDragStart();
-      }}
-      onDragEnd={onDragEnd}
+      className={`deal-card ${suggest ? "suggested" : ""} ${dragging && !d.atRisk ? "dragging" : ""}`}
+      {...(d.atRisk ? {} : drag)}
       aria-label={`${d.title}, ${d.account}, ${fullMoney(d.value)}`}
     >
       <div className="title">
-        {d.atRisk && <Icon icon={Alert02Icon} color="var(--crm-text-danger)" />}
         <span className="truncate" style={{ flex: 1 }}>
           {d.title}
         </span>
@@ -671,6 +675,16 @@ function DealCard({
         )}
       </div>
     </article>
+  );
+  if (!d.atRisk) return card;
+  return (
+    <div className={`deal-risk ${dragging ? "dragging" : ""}`} {...drag}>
+      <div className="deal-risk-head">
+        <Icon icon={Alert02Icon} color="var(--crm-text-danger)" />
+        <span className="truncate">This deal is at risk</span>
+      </div>
+      {card}
+    </div>
   );
 }
 

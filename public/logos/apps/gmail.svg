@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"><defs><clipPath id="box"><rect width="24" height="24"/></clipPath></defs><g clip-path="url(#box)"><svg x="0.000" y="2.500" width="24.000" height="19.080" viewBox="0 0 24 19.08" overflow="visible" preserveAspectRatio="none">
+<g id="p1_Google Mail.svg" clip-path="url(#p1_clip0_0_171)">
+<path id="p1_path1" d="M18.8187 2.45083H24.0005V17.4422C24.0005 18.3454 23.2678 19.0777 22.3641 19.0777H19.6368C19.5294 19.0777 19.423 19.0565 19.3237 19.0154C19.2245 18.9743 19.1343 18.9141 19.0583 18.8382C18.9823 18.7622 18.9221 18.6721 18.8809 18.5729C18.8398 18.4737 18.8187 18.3673 18.8187 18.2599V2.45083Z" fill="url(#p1_paint0_linear_0_171)"/>
+<path id="p1_path2" d="M5.1819 2.45083H0.000100136V17.4422C0.000100136 18.3454 0.73278 19.0777 1.63646 19.0777H4.36372C4.47117 19.0777 4.57756 19.0565 4.67683 19.0154C4.77609 18.9743 4.86629 18.9141 4.94227 18.8382C5.01824 18.7622 5.07851 18.6721 5.11962 18.5729C5.16074 18.4737 5.1819 18.3673 5.1819 18.2599V2.45083Z" fill="#FC413D"/>
+<path id="p1_path3" d="M4.25821 0.606387C3.1628 -0.313812 1.52849 -0.172348 0.607761 0.922433C-0.312964 2.01708 -0.171419 3.65046 0.923987 4.5708L11.2982 13.2861C11.4948 13.4513 11.7434 13.5418 12.0002 13.5418C12.257 13.5418 12.5055 13.4513 12.7021 13.2861L23.0763 4.57066C24.1716 3.65046 24.3132 2.01708 23.3924 0.922297C22.4717 -0.172348 20.8374 -0.313812 19.7421 0.606387L12.0001 7.11047L4.25821 0.606387Z" fill="url(#p1_paint1_linear_0_171)"/>
+</g>
+<defs>
+<linearGradient id="p1_paint0_linear_0_171" x1="21.4096" y1="2.45083" x2="21.4096" y2="19.0777" gradientUnits="userSpaceOnUse">
+<stop stop-color="#60D673"/>
+<stop offset="0.17" stop-color="#42C868"/>
+<stop offset="0.39" stop-color="#0EBC5F"/>
+<stop offset="0.62" stop-color="#00A9BB"/>
+<stop offset="0.86" stop-color="#3C90FF"/>
+<stop offset="1" stop-color="#3186FF"/>
+</linearGradient>
+<linearGradient id="p1_paint1_linear_0_171" x1="0.000125841" y1="2.74253" x2="24.0001" y2="2.74253" gradientUnits="userSpaceOnUse">
+<stop offset="0.08" stop-color="#FF63A0"/>
+<stop offset="0.3" stop-color="#FC413D"/>
+<stop offset="0.5" stop-color="#FC413D"/>
+<stop offset="0.65" stop-color="#FC413D"/>
+<stop offset="0.72" stop-color="#FC5C30"/>
+<stop offset="0.86" stop-color="#FEB10C"/>
+<stop offset="0.91" stop-color="#FEC700"/>
+<stop offset="0.96" stop-color="#FFDB0F"/>
+</linearGradient>
+<clipPath id="p1_clip0_0_171">
+<rect width="24" height="19.08" fill="white"/>
+</clipPath>
+</defs>
+</svg></g></svg>
