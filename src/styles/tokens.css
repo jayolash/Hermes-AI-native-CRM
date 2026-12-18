@@ -94,6 +94,7 @@
   --crm-bg-composer-tray: #f3f3f3;
   --crm-bg-accent: var(--p-blue-400);
   --crm-bg-overlay: rgb(0 0 0 / 0.3);
+  --crm-bg-scrim-light: rgb(0 0 0 / 0.15); /* K01: dims the page behind ⌘K */
   --crm-bg-row-selected: var(--p-neutral-100);
   --crm-bg-menu-hover: var(--p-neutral-100);
   --crm-bg-danger: #fef2f2;
@@ -180,6 +181,7 @@
   --crm-bg-composer-tray: #202020;
   --crm-bg-accent: var(--p-blue-400);
   --crm-bg-overlay: rgb(0 0 0 / 0.6);
+  --crm-bg-scrim-light: rgb(0 0 0 / 0.4);
   --crm-bg-row-selected: var(--p-neutral-900);
   --crm-bg-menu-hover: var(--p-neutral-825);
   --crm-bg-danger: #2a1212;

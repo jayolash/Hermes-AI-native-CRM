@@ -1,4 +1,5 @@
 import { Sidebar } from "@/components/Sidebar";
+import { CommandMenu } from "@/components/CommandMenu";
 import { AccountsProvider } from "@/lib/store/accounts";
 
 // Every signed-in screen shares this shell: side nav on the left, the main
@@ -12,6 +13,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         <Sidebar />
         <main className="main-panel">{children}</main>
       </div>
+      <CommandMenu />
     </AccountsProvider>
   );
 }

@@ -149,7 +149,7 @@ const VIEWS = [
   { id: "won", label: "Won", test: (d: Deal) => d.stage === "Won" },
 ];
 
-export function DealsBoard() {
+export function DealsBoard({ initialOpen, initialNew }: { initialOpen?: string; initialNew?: boolean } = {}) {
   const [deals, setDeals] = useState(initialDeals);
   const [cols, setCols] = useState<string[]>([...stages]);
   const [query, setQuery] = useState("");
@@ -159,7 +159,7 @@ export function DealsBoard() {
   const [filters, setFilters] = useState<Filter[]>([]);
   const [sorts, setSorts] = useState<Sort[]>([]);
   const [viewId, setViewId] = useState("all");
-  const [modal, setModal] = useState<{ kind: "new"; stage: string } | { kind: "import" } | null>(null);
+  const [modal, setModal] = useState<{ kind: "new"; stage: string } | { kind: "import" } | null>(initialNew ? { kind: "new", stage: stages[0] } : null);
   const [addingStage, setAddingStage] = useState<string | null>(null);
   const [toast, setToast] = useState<{ message: string; undo?: () => void } | null>(null);
   const [cardSize, setCardSize] = useState<"full" | "compact">("full");
@@ -169,7 +169,7 @@ export function DealsBoard() {
   const [stageOpts, setStageOpts] = useState<Record<string, StageOpts>>({});
   const [renaming, setRenaming] = useState<string | null>(null);
   const [settingsFor, setSettingsFor] = useState<string | null>(null);
-  const [openId, setOpenId] = useState<string | null>(null);
+  const [openId, setOpenId] = useState<string | null>(initialOpen ?? null);
   const [dealTasks, setDealTasks] = useState<Record<string, DealTask[]>>(() => Object.fromEntries(Object.entries(dealDetails).map(([id, x]) => [id, x.tasks])));
 
   const optsFor = (stage: string) => stageOpts[stage] ?? stageDefaults(cols.indexOf(stage));

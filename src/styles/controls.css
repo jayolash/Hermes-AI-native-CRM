@@ -2284,3 +2284,139 @@
 .skills-empty { display: flex; flex-direction: column; position: relative; }
 /* Figma centres E08 in the whole panel, so the title sits above the flow. */
 .skills-empty > .wfl-head { position: absolute; top: 0; left: 0; right: 0; }
+
+/* ================= ⌘K command menu (K01, K02) ================= */
+.cmd-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  background: var(--crm-bg-scrim-light);
+}
+.cmd {
+  position: absolute;
+  top: 150px;
+  left: 50%;
+  width: 640px;
+  max-width: calc(100vw - 40px);
+  max-height: calc(100vh - 200px);
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--crm-border-default);
+  border-radius: var(--crm-radius-xl);
+  background: var(--crm-bg-surface);
+  box-shadow: var(--crm-shadow-panel);
+}
+.cmd-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--crm-border-default);
+}
+.cmd-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  padding: 0;
+  background: none;
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--crm-text-primary);
+}
+.cmd-search input::placeholder {
+  color: var(--crm-text-placeholder);
+}
+.cmd-chip {
+  flex: none;
+  padding: 2px 6px;
+  border-radius: var(--crm-radius-sm);
+  font-size: 12px;
+  line-height: 1.5;
+  text-box: trim-both cap alphabetic;
+  white-space: nowrap;
+  color: var(--crm-text-secondary);
+  background: var(--crm-bg-control-subtle);
+}
+.cmd-chip.esc {
+  color: var(--crm-text-tertiary);
+  background: none;
+  border: 1px solid var(--crm-border-default);
+  cursor: pointer;
+}
+.cmd-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px;
+  overflow-y: auto;
+}
+.cmd-group {
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--crm-text-tertiary);
+}
+.cmd-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: var(--crm-radius-md);
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: left;
+  color: var(--crm-text-primary);
+  cursor: pointer;
+}
+.cmd-item.active {
+  background: var(--crm-bg-menu-hover);
+}
+.cmd-item > .label {
+  white-space: nowrap;
+}
+.cmd-item > .sub {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--crm-text-tertiary);
+}
+.cmd-item > .spacer {
+  flex: 1;
+}
+.cmd-item > .sub + .spacer {
+  display: none;
+}
+.cmd-item .hermes-logo {
+  border-radius: 3.84px;
+}
+.cmd-empty {
+  padding: 8px 10px;
+  font-size: 13px;
+  color: var(--crm-text-tertiary);
+}
+.cmd-foot {
+  display: flex;
+  gap: 16px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--crm-border-default);
+  background: var(--crm-bg-surface-header);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--crm-text-tertiary);
+}
+.cmd-foot span {
+  text-box: trim-both cap alphabetic;
+}

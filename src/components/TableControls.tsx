@@ -214,6 +214,12 @@ export function FilterButton<T>({
                   if (shown[0]) addField(shown[0]);
                   else describe();
                 }
+                // ⌘K here means "Describe a filter to Hermes" (the hint below), not the app-wide menu.
+                if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+                  e.preventDefault();
+                  e.nativeEvent.stopImmediatePropagation();
+                  describe();
+                }
               }}
             />
           </div>

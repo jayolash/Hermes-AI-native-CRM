@@ -136,7 +136,7 @@ function toCsv(list: Account[]) {
     .join("\n");
 }
 
-export function AccountsView() {
+export function AccountsView({ initialNew }: { initialNew?: boolean } = {}) {
   const router = useRouter();
   const store = useAccounts();
   const { accounts } = store;
@@ -162,7 +162,7 @@ export function AccountsView() {
     | { kind: "merge"; a: Account }
     | { kind: "views" }
     | null
-  >(null);
+  >(initialNew ? { kind: "new" } : null);
   const [toast, setToast] = useState<{ msg: string; action?: { label: string; run: () => void } } | null>(null);
   const [hoverId, setHoverId] = useState<string | null>(null);
   const closeToast = useCallback(() => setToast(null), []);
