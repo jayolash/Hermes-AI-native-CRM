@@ -133,6 +133,7 @@
   --crm-status-indicator: var(--p-blue-400);
   --crm-badge-new-bg: var(--p-red-50);
   --crm-badge-new-fg: var(--p-red-500);
+  --crm-chart-over: var(--p-red-500);
 
   /* Category tags (design.md 6.6) */
   --crm-tag-amber-bg: #fff2df;
@@ -219,6 +220,7 @@
   --crm-status-indicator: var(--p-blue-400);
   --crm-badge-new-bg: var(--p-red-950);
   --crm-badge-new-fg: var(--p-red-400-dark);
+  --crm-chart-over: var(--p-red-400-dark);
 
   /* Dark tags drop the pastel and keep a tinted label */
   --crm-tag-amber-bg: var(--p-neutral-875);

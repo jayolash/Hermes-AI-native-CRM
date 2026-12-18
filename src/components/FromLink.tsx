@@ -2,7 +2,7 @@
 
 /*
  * Lets a link open a record or a "new" form on a list page, e.g.
- * /deals?open=d5 or /contacts?new. The ⌘K menu uses these links.
+ * /deals?open=d5 or /contacts?new. The ⌘K menu and Hermes use these links.
  * useSearchParams has to sit inside <Suspense>, so each page renders
  * <Suspense fallback={<Page />}><FromLink … /></Suspense>.
  */
@@ -28,5 +28,7 @@ export function ContactsFromLink() {
 }
 export function AccountsFromLink() {
   const l = useLink();
-  return <AccountsView key={l.key} initialNew={l.isNew} />;
+  // ?ids=a,b,c shows just those accounts (Hermes "Open as a view").
+  const ids = useSearchParams().get("ids") ?? "";
+  return <AccountsView key={l.key + ids} initialNew={l.isNew} initialIds={ids ? ids.split(",") : undefined} />;
 }

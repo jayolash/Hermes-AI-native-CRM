@@ -136,7 +136,7 @@ function toCsv(list: Account[]) {
     .join("\n");
 }
 
-export function AccountsView({ initialNew }: { initialNew?: boolean } = {}) {
+export function AccountsView({ initialNew, initialIds }: { initialNew?: boolean; initialIds?: string[] } = {}) {
   const router = useRouter();
   const store = useAccounts();
   const { accounts } = store;
@@ -147,7 +147,7 @@ export function AccountsView({ initialNew }: { initialNew?: boolean } = {}) {
   const [filters, setFilters] = useState<Filter[]>([]);
   const [sorts, setSorts] = useState<Sort[]>([]);
   const [editing, setEditing] = useState<string | null>(null);
-  const [hermesIds, setHermesIds] = useState<string[] | null>(null);
+  const [hermesIds, setHermesIds] = useState<string[] | null>(initialIds ?? null);
   const [shown, setShown] = useState<string[]>(SHOWN_DEFAULT);
   const [customCols, setCustomCols] = useState<{ key: string; label: string }[]>([]);
   const [extra, setExtra] = useState<Record<string, Record<string, string>>>({});

@@ -704,6 +704,9 @@ body:not(:has(.sidenav)) .toast { left: 50%; }
   field-sizing: content;
   color: var(--crm-text-primary);
 }
+.composer-input:focus-visible {
+  outline: none;
+}
 .composer-input::placeholder {
   color: var(--crm-text-placeholder);
 }
@@ -761,10 +764,54 @@ body:not(:has(.sidenav)) .toast { left: 50%; }
   opacity: 0.3;
   cursor: default;
 }
+/* H02/H03: the @ and / menus open over the input, under what you typed. */
 .composer-menu {
-  top: calc(100% + 6px);
-  left: 0;
+  top: 68px;
   width: 320px;
+}
+.composer-menu.up {
+  top: auto;
+  bottom: calc(100% + 6px);
+}
+.composer-menu .menu-item {
+  gap: 8px;
+  padding: 5px 8px;
+  line-height: 20px;
+}
+.composer-menu .menu-item .label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.composer-menu .menu-item .hint {
+  color: var(--crm-text-tertiary);
+}
+.composer-tray:focus-within .composer-card {
+  border-color: var(--crm-border-focus);
+}
+/* H11: a grey tray above the input holds what Hermes is missing. */
+.composer-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 16px;
+  line-height: 1.5;
+  color: var(--crm-text-primary);
+}
+.composer-banner .text {
+  flex: 1;
+  min-width: 0;
+}
+.composer-tray.has-banner .composer-card {
+  margin: 0 -1px -1px;
+}
+.stop-glyph {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--crm-icon-on-accent);
 }
 
 /* ================= Hermes chat (12.2, 14.9) ================= */

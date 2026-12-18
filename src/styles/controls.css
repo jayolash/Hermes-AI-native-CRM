@@ -2516,3 +2516,749 @@
   height: 1px;
   background: var(--crm-border-default);
 }
+
+/* ================= Hermes chat H02–H11 ================= */
+.hermes-page {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+.chat-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+/* H09: the toast sits over the chat column, just above the composer. */
+.chat-main .toast {
+  position: absolute;
+  left: 50%;
+  bottom: 139px;
+}
+.chat-thread {
+  padding: 32px 45px 12px;
+  container-type: size;
+}
+.chat-thread > .chat-column {
+  gap: 24px;
+  height: max-content;
+}
+.chat-turn {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+/* The newest question can scroll to the top of the thread (H07). */
+.chat-turn:last-child {
+  min-height: 100cqh;
+}
+.chat-turn .bubble-user {
+  max-width: 80%;
+  padding: 9px 14px;
+  border-radius: 12px;
+  line-height: 21px;
+}
+.chat-footer {
+  padding: 0 45px 16px;
+  gap: 12px;
+}
+.chat-footer-inner {
+  width: 100%;
+  max-width: 720px;
+}
+.chat-footer > .t-caption {
+  font-size: 12px;
+  text-box: trim-both cap alphabetic;
+}
+
+/* Chats list (H05) */
+.chat-history {
+  width: 248px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px 12px;
+  border-right: 1px solid var(--crm-border-default);
+  overflow-y: auto;
+}
+.ch-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 0 8px 6px;
+}
+.ch-head > span {
+  flex: 1;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--crm-text-heading);
+}
+.ch-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ch-label {
+  padding: 14px 0 4px 10px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  color: var(--crm-text-secondary);
+}
+.ch-item {
+  display: block;
+  width: 100%;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  font: inherit;
+  line-height: 21px;
+  text-align: left;
+  color: var(--crm-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.ch-item:hover {
+  background: var(--crm-bg-row-hover);
+}
+.ch-item[aria-current="page"] {
+  background: var(--crm-bg-control-subtle);
+  color: var(--crm-text-primary);
+}
+
+/* A Hermes message: name, then the answer, 12px apart. */
+.hm-message {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  line-height: 21px;
+  color: var(--crm-text-primary);
+}
+.hm-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+  line-height: 21px;
+  color: var(--crm-text-primary);
+}
+
+/* H04 steps */
+.hm-steps {
+  display: flex;
+  flex-direction: column;
+}
+.hm-step {
+  display: flex;
+  gap: 8px;
+  padding-bottom: 12px;
+}
+.hm-step:last-child {
+  padding-bottom: 0;
+}
+.hm-step .rail {
+  position: relative;
+  width: 14px;
+  flex-shrink: 0;
+}
+.hm-step .dot {
+  position: absolute;
+  top: 3.5px;
+  left: 0;
+  display: flex;
+}
+.hm-step:not(:last-child) .rail::after {
+  content: "";
+  position: absolute;
+  left: 6.5px;
+  top: 21px;
+  height: 8px;
+  width: 1px;
+  background: var(--crm-border-default);
+}
+.hm-step.running .dot {
+  animation: spin 1s linear infinite;
+}
+.hm-step .text {
+  display: flex;
+  gap: 8px;
+  line-height: 21px;
+}
+.hm-step .label {
+  color: var(--crm-text-secondary);
+}
+.hm-step.running .label {
+  color: var(--crm-text-primary);
+}
+.hm-step .meta {
+  color: var(--crm-text-placeholder);
+}
+.hm-stopped {
+  display: flex;
+  gap: 8px;
+  color: var(--crm-text-secondary);
+}
+
+/* H05 answer */
+.hm-worked {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  color: var(--crm-text-secondary);
+  cursor: pointer;
+}
+.hm-records {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--crm-border-default);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.hm-record {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+}
+.hm-record + .hm-record {
+  border-top: 1px solid var(--crm-border-default);
+}
+.hm-record .logo,
+.hm-record > img,
+.hm-record > span:first-child {
+  flex-shrink: 0;
+}
+.hm-record .body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.hm-record .top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.hm-record .name {
+  font-weight: 500;
+  line-height: 21px;
+  color: var(--crm-text-primary);
+}
+.hm-record .body:hover .name {
+  text-decoration: underline;
+}
+.hm-record .note {
+  line-height: 21px;
+  color: var(--crm-text-secondary);
+}
+.hm-record .refs {
+  display: flex;
+  gap: 4px;
+}
+.hm-record .ref {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 1px solid var(--crm-border-default);
+  border-radius: 50%;
+  background: var(--crm-bg-control-subtle);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  color: var(--crm-text-secondary);
+  cursor: pointer;
+}
+.hm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.hm-sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.source-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px 3px 4px;
+  border: 1px solid var(--crm-border-default);
+  border-radius: 999px;
+  background: var(--crm-bg-control-subtle);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  color: var(--crm-text-secondary);
+  cursor: pointer;
+}
+.source-chip:hover {
+  background: var(--crm-bg-control-hover);
+}
+.source-chip .idx {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--crm-bg-surface);
+  font-size: 12px;
+  line-height: 18px;
+}
+.hm-tools {
+  display: flex;
+  gap: 2px;
+}
+
+/* H06 canvas card and follow-up pills */
+.canvas-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--crm-border-default);
+  border-radius: 10px;
+  background: var(--crm-bg-surface);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.canvas-card:hover {
+  background: var(--crm-bg-row-hover);
+}
+.canvas-card.open {
+  border-color: var(--crm-border-focus);
+  background: var(--crm-bg-control-subtle);
+}
+.canvas-card .text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.canvas-card .title {
+  font-weight: 500;
+  line-height: 21px;
+  color: var(--crm-text-primary);
+}
+.canvas-card .sub {
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--crm-text-secondary);
+  text-box: trim-both cap alphabetic;
+}
+.hm-pills {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 12px;
+}
+.hm-pill {
+  padding: 5px 10px;
+  border: 1px solid var(--crm-border-default);
+  border-radius: 999px;
+  background: none;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--crm-text-secondary);
+  cursor: pointer;
+}
+.hm-pill:hover {
+  background: var(--crm-bg-control-hover);
+}
+
+/* H07 / H09 approval card */
+.approval-card {
+  border: 1px solid var(--crm-border-default);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.ac-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  background: var(--crm-bg-control-subtle);
+  font-weight: 500;
+  line-height: 21px;
+}
+.ac-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--crm-border-default);
+}
+.ac-row > svg {
+  flex-shrink: 0;
+}
+.ac-row .text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.ac-row .title {
+  font-weight: 500;
+  line-height: 21px;
+}
+.ac-row .sub {
+  line-height: 21px;
+  color: var(--crm-text-secondary);
+}
+.ac-row.muted .title,
+.ac-row.muted .sub {
+  color: var(--crm-text-tertiary);
+}
+.ac-row .link-btn {
+  font: inherit;
+  font-weight: 500;
+  line-height: 21px;
+}
+.ac-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--crm-border-default);
+}
+.ac-foot > span {
+  flex: 1;
+  font-size: 12px;
+  color: var(--crm-text-secondary);
+}
+/* H08: the card shrinks to one row per draft while one is open. */
+.ac-compact {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ac-mini {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border: 1px solid var(--crm-border-default);
+  border-radius: 8px;
+  background: var(--crm-bg-surface);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.ac-mini:hover {
+  background: var(--crm-bg-row-hover);
+}
+.ac-mini.on {
+  border-color: var(--crm-border-focus);
+  background: var(--crm-bg-control-subtle);
+}
+.ac-mini .title {
+  flex: 1;
+  min-width: 0;
+  font-weight: 500;
+  line-height: 21px;
+  color: var(--crm-text-primary);
+}
+
+/* H06 / H08 side panels (620 wide) */
+.chat-side {
+  width: 620px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid var(--crm-border-default);
+  min-height: 0;
+}
+.cs-head {
+  height: 51px;
+  min-height: 51px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--crm-border-default);
+}
+.cs-head.canvas-head {
+  padding-left: 20px;
+}
+.cs-title {
+  font-weight: 500;
+  line-height: 21px;
+  color: var(--crm-text-heading);
+}
+.rv-fields {
+  padding: 0 24px;
+}
+.rv-field {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--crm-border-default);
+  line-height: 21px;
+}
+.rv-field .k {
+  width: 60px;
+  flex-shrink: 0;
+  color: var(--crm-text-secondary);
+}
+.rv-field .subject {
+  font-weight: 500;
+}
+.rv-body {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px 24px;
+  line-height: 22px;
+  white-space: pre-line;
+}
+.rv-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--crm-tag-blue-bg);
+  color: var(--crm-tag-blue-fg);
+  font-size: 12px;
+  line-height: 18px;
+  white-space: normal;
+}
+.rv-note img {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.rv-foot {
+  min-height: 125px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px;
+  border-top: 1px solid var(--crm-border-default);
+}
+
+/* H06 canvas document */
+.chat-side .doc {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 32px 40px;
+  line-height: 21px;
+}
+.chat-side .doc h2 {
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 33px;
+  color: var(--crm-text-heading);
+}
+.chat-side .doc h3 {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 23px;
+  color: var(--crm-text-heading);
+}
+.chat-side .doc .meta {
+  color: var(--crm-text-secondary);
+}
+.doc-alert {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--crm-tag-rose-bg);
+  color: var(--crm-tag-rose-fg);
+}
+.doc-chart {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.bar-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.bar-row .name {
+  width: 70px;
+  color: var(--crm-text-secondary);
+}
+.bar-row .track {
+  position: relative;
+  width: 360px;
+  height: 10px;
+  border-radius: 5px;
+  background: var(--crm-bg-control-subtle);
+}
+.bar-row .fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 5px;
+  overflow: hidden;
+}
+/* The shader adds the stripes where the browser supports it; the plain
+   fill underneath is what other browsers show. */
+.bar-shader,
+.bar-row .fill i {
+  display: block;
+  width: 100%;
+  height: 10px;
+}
+.bar-row .fill i {
+  background: var(--crm-text-link);
+}
+.bar-row .fill i.over {
+  background: var(--crm-chart-over);
+}
+.bar-row .limit {
+  position: absolute;
+  top: 0;
+  width: 2px;
+  height: 10px;
+  border-radius: 1px;
+  background: var(--crm-text-primary);
+}
+.bar-row .limit.over {
+  width: 4px;
+  border-radius: 0;
+  border-left: 1px solid var(--crm-bg-surface);
+  border-right: 1px solid var(--crm-bg-surface);
+}
+.bar-row .val.over {
+  color: var(--crm-chart-over);
+}
+.doc-section {
+  display: contents;
+}
+.doc .bullet {
+  display: flex;
+  gap: 8px;
+}
+.doc .bullet > span:first-child {
+  color: var(--crm-text-secondary);
+}
+
+/* H10 search chats */
+.search-chats {
+  background: var(--crm-bg-surface-raised);
+  box-shadow: var(--crm-shadow-popover);
+}
+.sc-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 12px 14px 16px;
+  border-bottom: 1px solid var(--crm-border-default);
+}
+.sc-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--crm-text-primary);
+}
+.sc-esc {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  color: var(--crm-text-placeholder);
+  cursor: pointer;
+}
+.sc-list {
+  max-height: 420px;
+  overflow-y: auto;
+  padding: 6px;
+}
+.sc-label {
+  padding: 8px 10px 4px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  color: var(--crm-text-secondary);
+}
+.sc-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.sc-row.active {
+  background: var(--crm-bg-menu-hover);
+}
+.sc-row > img,
+.sc-row > svg {
+  flex-shrink: 0;
+  margin-top: 2.5px;
+}
+.sc-row .text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.sc-row .title {
+  font-weight: 500;
+  line-height: 21px;
+  color: var(--crm-text-primary);
+}
+.sc-row .sub,
+.sc-row .date {
+  font-size: 12px;
+  line-height: 18px;
+  text-box: trim-both cap alphabetic;
+}
+.sc-row .sub {
+  color: var(--crm-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sc-row .date {
+  flex-shrink: 0;
+  color: var(--crm-text-placeholder);
+  margin-top: 0;
+}
