@@ -212,3 +212,8 @@ export function EmptyState({
     </div>
   );
 }
+
+/* ---------- Toggle (Figma Toggle 3849:130271): square 28×16 switch ---------- */
+export function Toggle({ label, on, onChange }: { label: string; on: boolean; onChange: (v: boolean) => void }) {
+  return <button className="toggle" role="switch" aria-checked={on} aria-label={label} onClick={() => onChange(!on)} />;
+}

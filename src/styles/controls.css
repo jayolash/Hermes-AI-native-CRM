@@ -1347,7 +1347,7 @@
   color: var(--crm-text-secondary);
 }
 .add-stage.form {
-  width: 200px;
+  flex: 0 0 200px;
   justify-content: flex-start;
   padding: 10px;
   gap: 8px;
@@ -1782,3 +1782,283 @@
 .header-bar:has(.view-toggle) {
   padding-block: 8px;
 }
+
+/* ================= Deals: Card settings (C08) ================= */
+.menu.card-settings {
+  width: 280px;
+  padding: 6px 0;
+  border-radius: 12px;
+  background: var(--crm-bg-surface);
+}
+.cs-label {
+  padding: 8px 12px 4px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  color: var(--crm-text-tertiary);
+}
+.cs-size {
+  padding: 0 12px 6px;
+}
+.cs-size .segmented {
+  display: flex;
+  width: 100%;
+}
+.cs-size .segmented button {
+  flex: 1;
+  justify-content: center;
+}
+.cs-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  font-size: 13px;
+  line-height: 19px;
+  color: var(--crm-text-primary);
+}
+.cs-row > span {
+  flex: 1;
+  min-width: 0;
+}
+.cs-row.flush {
+  padding: 4px 0;
+}
+.cs-foot {
+  padding: 8px 12px 4px;
+  border-top: 1px solid var(--crm-border-default);
+}
+
+/* ================= Deals: stage menu (C09) ================= */
+.menu.stage-menu {
+  width: 232px;
+  padding: 6px;
+  border-radius: 10px;
+  background: var(--crm-bg-surface);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.04), 0 8px 24px rgb(0 0 0 / 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.menu.stage-menu .menu-item {
+  gap: 8px;
+  font-size: 13px;
+  line-height: 20px;
+}
+.menu.stage-menu .menu-divider {
+  margin: 0;
+}
+.menu.stage-menu .grow {
+  flex: 1;
+  min-width: 0;
+}
+.menu.stage-menu .hint {
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--crm-text-tertiary);
+}
+.menu.stage-menu.sub {
+  top: 68px;
+  left: calc(100% + 4px);
+  width: 180px;
+}
+
+/* Collapsed stage (C08 "Stage · Won (collapsed)"): 44px, name on its side */
+.board-col.collapsed {
+  width: 44px;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 6px 6px;
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+}
+.board-col.collapsed:hover {
+  background: var(--crm-bg-row-hover);
+}
+.board-col.collapsed .name,
+.board-col.collapsed .total {
+  writing-mode: vertical-rl;
+  white-space: nowrap;
+}
+.board-col.collapsed .name {
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 500;
+  color: var(--crm-text-primary);
+}
+.board-col.collapsed .total {
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--crm-text-tertiary);
+}
+.stage-rename {
+  width: 90px;
+  min-width: 0;
+  height: 22px;
+  padding: 0 4px;
+  border: 1px solid var(--crm-border-focus);
+  border-radius: 4px;
+  background: var(--crm-bg-control);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--crm-text-primary);
+  outline: 0;
+}
+
+/* Collapsed card (C08 "Deal card · PayPal (collapsed)") */
+.deal-card.collapsed {
+  gap: 4px;
+}
+.deal-card.collapsed .account-line {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 500;
+  color: var(--crm-text-tertiary);
+}
+.card-chevron {
+  display: grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+/* ================= Deals: record panel (C06) ================= */
+.deal-card { cursor: pointer; }
+.deal-card.selected {
+  border-color: var(--crm-border-focus);
+  box-shadow: 0 0 0 0.5px var(--crm-border-focus);
+}
+.deal-card:focus-visible { outline: 2px solid var(--crm-border-focus); outline-offset: 1px; }
+.record-kind {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--crm-text-secondary);
+}
+.record-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px;
+}
+.record-head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.record-account {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  line-height: 1.5;
+  font-weight: 500;
+  color: var(--crm-text-secondary);
+}
+.record-head h2 {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.5;
+  font-weight: 600;
+  color: var(--crm-text-heading);
+}
+.stage-track {
+  display: flex;
+  gap: 4px;
+  align-items: flex-start;
+}
+.stage-track .seg {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+.stage-track .seg i {
+  display: block;
+  width: 100%;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--crm-border-default);
+}
+.stage-track .seg.on i { background: var(--crm-bg-inverse); }
+.stage-track .seg span {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--crm-text-tertiary);
+  text-box: trim-both cap alphabetic;
+}
+.stage-track .seg.current span {
+  font-weight: 500;
+  color: var(--crm-text-primary);
+  text-box: none;
+}
+.stage-track .seg:hover span { color: var(--crm-text-primary); }
+.record-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 16px;
+  background: var(--crm-bg-panel-section);
+}
+.record-section.props { gap: 0; }
+.record-section h3 {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  font-weight: 600;
+  color: var(--crm-text-primary);
+}
+.record-insight {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 8px;
+  background: var(--crm-tag-blue-bg);
+  color: var(--crm-tag-blue-fg);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.record-insight p { margin: 0; flex: 1; min-width: 0; }
+.record-actions {
+  display: flex;
+  gap: 8px;
+}
+.record-divider {
+  height: 1px;
+  flex-shrink: 0;
+  background: var(--crm-border-default);
+}
+.record-prop {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.record-prop .k {
+  width: 120px;
+  flex-shrink: 0;
+  color: var(--crm-text-secondary);
+}
+.record-prop .v { display: flex; color: var(--crm-text-primary); }

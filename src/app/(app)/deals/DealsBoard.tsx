@@ -7,6 +7,12 @@
  * - At-risk deals sit in a rose frame headed "This deal is at risk", with a red day count.
  * - Search, Sort, cascading Filters (Hermes signals + Deal fields) and a Board / List toggle.
  * - New deal, Import CSV, per-stage menus and Add stage.
+ * - Card settings (C08): Full or Compact cards and which fields show.
+ *   Any card can be collapsed to its account and title, and opened again.
+ * - Click a card to open its record (C06) over the right of the board.
+ * - Stage menu (C09): add deal, collapse, sort cards, collapse when empty,
+ *   show the total, rename, settings, delete. A collapsed stage is a narrow
+ *   column with its name on its side; click it to open it again.
  */
 import { useCallback, useEffect, useMemo, useState, type DragEvent } from "react";
 import Link from "next/link";
@@ -15,6 +21,7 @@ import {
   Add01Icon,
   Alert02Icon,
   ArrowDown01Icon,
+  ArrowRight01Icon,
   ArrowDown03Icon,
   Building03Icon,
   Calendar01Icon,
@@ -31,12 +38,16 @@ import {
   LeftToRightListBulletIcon,
   ListViewIcon,
   Menu06Icon,
+  MinusSignIcon,
   MoreHorizontalIcon,
+  PaintBrush01Icon,
   Search02Icon,
+  Settings01Icon,
   SparklesIcon,
+  Tick02Icon,
   UserIcon,
 } from "@hugeicons/core-free-icons";
-import { AskHermesButton, Avatar, Breadcrumb, CompanyLogo, HermesLogo, Icon, PersonPill, Tag } from "@/components/ui";
+import { AskHermesButton, Avatar, Breadcrumb, CompanyLogo, HermesLogo, Icon, PersonPill, Tag, Toggle } from "@/components/ui";
 import { Toast } from "@/components/Toast";
 import { Modal, usePopover } from "@/components/Overlay";
 import { CascadeFilterButton, SortButton, applyFilters, applySorts, type Field, type Filter, type Sort } from "@/components/TableControls";
@@ -46,7 +57,8 @@ import { OWNERS } from "../accounts/AccountParts";
 import { download, parseCsv } from "../accounts/AccountModals";
 
 const accountIdFor = (name: string) => initialAccounts.find((a) => a.name === name)?.id;
-import { fullMoney, initialDeals, priorityHue, shortMoney, stages, type Deal, type Priority, type Stage } from "@/lib/data/deals";
+import { dealDetails, fullMoney, initialDeals, priorityHue, shortMoney, stages, type Deal, type DealTask, type Priority, type Stage } from "@/lib/data/deals";
+import { DealRecord } from "./DealRecord";
 
 /* Fields used by Sort and the cascading Filters menu (C07). */
 const health = (d: Deal) => (d.atRisk ? "At risk" : d.days >= 30 ? "Stalled" : "Healthy");
@@ -92,6 +104,44 @@ const SORT_FIELDS: Field<Deal>[] = [
   { key: "account", label: "Account", icon: Building03Icon, type: "text", get: (d) => d.account },
 ];
 
+/* Card settings (C08). Everything shows by default, as on the C03 board. */
+const CARD_FIELDS = [
+  { key: "account", label: "Account" },
+  { key: "value", label: "Deal value" },
+  { key: "priority", label: "Priority" },
+  { key: "close", label: "Close date" },
+  { key: "next", label: "Hermes next step" },
+  { key: "owner", label: "Owner" },
+  { key: "days", label: "Days in stage" },
+] as const;
+type CardField = (typeof CARD_FIELDS)[number]["key"];
+type CardShow = Record<CardField, boolean>;
+const DEFAULT_SHOW: CardShow = { account: true, value: true, priority: true, close: true, next: true, owner: true, days: true };
+
+/* "Sort cards by" in the stage menu (C09). Close date runs soonest first,
+ * except in Won, where the latest win comes first. */
+const STAGE_SORTS = [
+  { key: "close", label: "Close date" },
+  { key: "value", label: "Deal value" },
+  { key: "priority", label: "Priority" },
+  { key: "days", label: "Days in stage" },
+  { key: "title", label: "Deal name" },
+] as const;
+type StageSort = (typeof STAGE_SORTS)[number]["key"];
+type StageOpts = { collapsed: boolean; sort: StageSort; whenEmpty: boolean; showTotal: boolean; probability: number };
+const DEFAULT_PROBABILITY = [10, 25, 50, 75, 100];
+const stageDefaults = (i: number): StageOpts => ({ collapsed: false, sort: "close", whenEmpty: false, showTotal: true, probability: DEFAULT_PROBABILITY[i] ?? 50 });
+function sortStage(list: Deal[], key: StageSort, won: boolean) {
+  const by: Record<StageSort, (a: Deal, b: Deal) => number> = {
+    close: (a, b) => (won ? closeOrder(b) - closeOrder(a) : closeOrder(a) - closeOrder(b)),
+    value: (a, b) => b.value - a.value,
+    priority: (a, b) => PRIORITY_RANK[b.priority] - PRIORITY_RANK[a.priority],
+    days: (a, b) => b.days - a.days,
+    title: (a, b) => a.title.localeCompare(b.title),
+  };
+  return [...list].sort(by[key]);
+}
+
 const VIEWS = [
   { id: "all", label: "Pipeline", test: () => true },
   { id: "mine", label: "My deals", test: (d: Deal) => d.owner === currentUser },
@@ -112,6 +162,47 @@ export function DealsBoard() {
   const [modal, setModal] = useState<{ kind: "new"; stage: string } | { kind: "import" } | null>(null);
   const [addingStage, setAddingStage] = useState<string | null>(null);
   const [toast, setToast] = useState<{ message: string; undo?: () => void } | null>(null);
+  const [cardSize, setCardSize] = useState<"full" | "compact">("full");
+  const [show, setShow] = useState<CardShow>(DEFAULT_SHOW);
+  // Cards opened or closed by hand; the rest follow the card size.
+  const [cardOpen, setCardOpen] = useState<Record<string, boolean>>({});
+  const [stageOpts, setStageOpts] = useState<Record<string, StageOpts>>({});
+  const [renaming, setRenaming] = useState<string | null>(null);
+  const [settingsFor, setSettingsFor] = useState<string | null>(null);
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [dealTasks, setDealTasks] = useState<Record<string, DealTask[]>>(() => Object.fromEntries(Object.entries(dealDetails).map(([id, x]) => [id, x.tasks])));
+
+  const optsFor = (stage: string) => stageOpts[stage] ?? stageDefaults(cols.indexOf(stage));
+  const setOpts = (stage: string, patch: Partial<StageOpts>) => setStageOpts((all) => ({ ...all, [stage]: { ...(all[stage] ?? stageDefaults(cols.indexOf(stage))), ...patch } }));
+  const isCollapsed = (id: string) => !(cardOpen[id] ?? cardSize === "full");
+
+  const renameStage = (from: string, to: string) => {
+    const name = to.trim();
+    setRenaming(null);
+    if (!name || name === from || cols.includes(name)) return;
+    setCols(cols.map((c) => (c === from ? name : c)));
+    setDeals(deals.map((d) => (d.stage === from ? { ...d, stage: name as Stage } : d)));
+    setStageOpts((all) => {
+      const { [from]: o, ...rest } = all;
+      return o ? { ...rest, [name]: o } : rest;
+    });
+  };
+  // Deleting a stage moves its deals to the stage before it (or after, for the first).
+  const deleteStage = (stage: string) => {
+    const before = { cols, deals };
+    const i = cols.indexOf(stage);
+    const to = cols[i - 1] ?? cols[i + 1];
+    const moved = deals.filter((d) => d.stage === stage).length;
+    setCols(cols.filter((c) => c !== stage));
+    setDeals(deals.map((d) => (d.stage === stage ? { ...d, stage: to as Stage } : d)));
+    setToast({
+      message: moved ? `Deleted ${stage}; ${moved} deal${moved === 1 ? "" : "s"} moved to ${to}` : `Deleted ${stage}`,
+      undo: () => {
+        setCols(before.cols);
+        setDeals(before.deals);
+      },
+    });
+  };
 
   const closeToast = useCallback(() => setToast(null), []);
   const pipeline = VIEWS.find((v) => v.id === viewId)!;
@@ -136,6 +227,15 @@ export function DealsBoard() {
     setToast({ message: `Deleted “${d.title}”`, undo: () => setDeals(before) });
   };
 
+  useEffect(() => {
+    if (!openId) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !document.querySelector(".menu, .modal")) setOpenId(null);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [openId]);
+
   // C03 is the board at rest; C04 shows Hermes noticing a signed SOW. The
   // suggestion arrives a moment after the board opens, so both frames hold.
   const [suggestReady, setSuggestReady] = useState(false);
@@ -147,6 +247,17 @@ export function DealsBoard() {
   // Figma C03: "$369k open · 10 deals" totals every deal on the board.
   const openValue = deals.reduce((s, d) => s + d.value, 0);
   const narrowed = query || filters.length > 0 || viewId !== "all";
+
+  const columns = cols.map((stage, i) => {
+    const o = optsFor(stage);
+    const matched = visible.filter((d) => d.stage === stage);
+    // The toolbar Sort wins; otherwise each stage keeps its own order.
+    const inStage = sorts.length ? matched : sortStage(matched, o.sort, i === cols.length - 1);
+    return { stage, i, o, inStage, total: inStage.reduce((s, d) => s + d.value, 0) };
+  });
+  const ordered = columns.flatMap((c) => c.inStage);
+  const openDeal = deals.find((d) => d.id === openId);
+  const openIdx = openDeal ? ordered.findIndex((d) => d.id === openDeal.id) : -1;
 
   return (
     <>
@@ -205,6 +316,20 @@ export function DealsBoard() {
           </label>
           <SortButton fields={SORT_FIELDS} sorts={sorts} onChange={setSorts} />
           <CascadeFilterButton fields={DEAL_FIELDS} rows={deals} filters={filters} onChange={setFilters} />
+          <CardSettings
+            size={cardSize}
+            show={show}
+            onSize={(v) => {
+              setCardSize(v);
+              setCardOpen({});
+            }}
+            onShow={setShow}
+            onReset={() => {
+              setCardSize("full");
+              setShow(DEFAULT_SHOW);
+              setCardOpen({});
+            }}
+          />
           {narrowed && (
             <span className="t-secondary t-caption">
               {visible.length} of {deals.length} deals
@@ -223,39 +348,76 @@ export function DealsBoard() {
 
       {view === "board" ? (
         <div className="board">
-          {cols.map((stage, i) => {
-            const inStage = visible.filter((d) => d.stage === stage);
-            const total = inStage.reduce((s, d) => s + d.value, 0);
-            return (
-              <div
-                key={stage}
-                className={`board-col ${overStage === stage && dragId ? "drop-target" : ""}`}
-                onDragOver={(e) => {
-                  e.preventDefault();
-                  setOverStage(stage);
-                }}
-                onDragLeave={() => setOverStage((s) => (s === stage ? null : s))}
-                onDrop={(e) => {
-                  e.preventDefault();
-                  if (dragId) move(dragId, stage);
-                  setDragId(null);
-                  setOverStage(null);
-                }}
-              >
-                <div className="board-col-header">
-                  <StageGlyph index={Math.min(i, stages.length - 1)} />
+          {columns.map(({ stage, i, o, inStage, total }) => {
+            const glyph = <StageGlyph index={i === cols.length - 1 ? stages.length - 1 : Math.min(i, stages.length - 2)} />;
+            const drop = {
+              onDragOver: (e: DragEvent) => {
+                e.preventDefault();
+                setOverStage(stage);
+              },
+              onDragLeave: () => setOverStage((s) => (s === stage ? null : s)),
+              onDrop: (e: DragEvent) => {
+                e.preventDefault();
+                if (dragId) move(dragId, stage);
+                setDragId(null);
+                setOverStage(null);
+              },
+            };
+            if (o.collapsed || (o.whenEmpty && inStage.length === 0))
+              return (
+                <button
+                  key={stage}
+                  className={`board-col collapsed ${overStage === stage && dragId ? "drop-target" : ""}`}
+                  aria-label={`Open ${stage} (${inStage.length} deals)`}
+                  title={o.collapsed ? `Open ${stage}` : `${stage} is empty`}
+                  onClick={() => setOpts(stage, { collapsed: false, whenEmpty: o.collapsed ? o.whenEmpty : false })}
+                  {...drop}
+                >
+                  {glyph}
                   <span className="name">{stage}</span>
                   <span className="count-chip">{inStage.length}</span>
-                  <span className="total">{shortMoney(total)}</span>
+                  {o.showTotal && <span className="total">{shortMoney(total)}</span>}
+                </button>
+              );
+            return (
+              <div key={stage} className={`board-col ${overStage === stage && dragId ? "drop-target" : ""}`} {...drop}>
+                <div className="board-col-header">
+                  {glyph}
+                  {renaming === stage ? (
+                    <input
+                      className="stage-rename"
+                      defaultValue={stage}
+                      aria-label="Stage name"
+                      autoFocus
+                      onFocus={(e) => e.currentTarget.select()}
+                      onBlur={(e) => renameStage(stage, e.currentTarget.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") renameStage(stage, e.currentTarget.value);
+                        if (e.key === "Escape") setRenaming(null);
+                      }}
+                    />
+                  ) : (
+                    <span className="name">{stage}</span>
+                  )}
+                  <span className="count-chip">{inStage.length}</span>
+                  <span className="total">{o.showTotal ? shortMoney(total) : ""}</span>
                   <button className="icon-btn icon-btn-sm" aria-label={`Add deal to ${stage}`} onClick={() => setModal({ kind: "new", stage })}>
                     <Icon icon={Add01Icon} color="var(--crm-icon-muted)" />
                   </button>
                   <StageMenu
                     stage={stage}
-                    removable={!stages.includes(stage as Stage) && inStage.length === 0}
+                    opts={o}
                     onAdd={() => setModal({ kind: "new", stage })}
-                    onSort={() => setSorts([{ key: "value", dir: "desc" }])}
-                    onRemove={() => setCols(cols.filter((c) => c !== stage))}
+                    onCollapse={() => setOpts(stage, { collapsed: true })}
+                    onSort={(sort) => {
+                      setOpts(stage, { sort });
+                      setSorts([]);
+                    }}
+                    onWhenEmpty={(whenEmpty) => setOpts(stage, { whenEmpty })}
+                    onShowTotal={(showTotal) => setOpts(stage, { showTotal })}
+                    onRename={() => setRenaming(stage)}
+                    onSettings={() => setSettingsFor(stage)}
+                    onDelete={cols.length > 1 ? () => deleteStage(stage) : undefined}
                   />
                 </div>
                 <div className="board-cards">
@@ -264,6 +426,11 @@ export function DealsBoard() {
                       key={d.id}
                       deal={d}
                       stages={cols}
+                      show={show}
+                      selected={openId === d.id}
+                      onOpen={() => setOpenId(d.id)}
+                      collapsed={isCollapsed(d.id)}
+                      onToggleCollapse={() => setCardOpen((all) => ({ ...all, [d.id]: isCollapsed(d.id) }))}
                       dragging={dragId === d.id}
                       onDragStart={() => setDragId(d.id)}
                       onDragEnd={() => {
@@ -332,8 +499,102 @@ export function DealsBoard() {
         />
       )}
 
+      {openDeal && view === "board" && (
+        <DealRecord
+          deal={openDeal}
+          stages={cols}
+          tasks={dealTasks[openDeal.id] ?? []}
+          index={openIdx}
+          count={ordered.length}
+          onPrev={() => openIdx > 0 && setOpenId(ordered[openIdx - 1].id)}
+          onNext={() => openIdx < ordered.length - 1 && setOpenId(ordered[openIdx + 1].id)}
+          onClose={() => setOpenId(null)}
+          onMove={(to) => move(openDeal.id, to)}
+          onDraft={(a) => {
+            const id = openDeal.id;
+            const before = dealTasks;
+            const label = a.label.replace(/^Draft /, "Review ") + " draft";
+            setDealTasks({ ...dealTasks, [id]: [...(dealTasks[id] ?? []), { id: `t${(dealTasks[id]?.length ?? 0) + 1}-${a.label}`, label: label[0].toUpperCase() + label.slice(1), due: "Today", done: false }] });
+            setToast({ message: `Hermes drafted it. Added a task to review the ${a.label.replace(/^Draft /, "")}`, undo: () => setDealTasks(before) });
+          }}
+          onToggleTask={(tid) => setDealTasks({ ...dealTasks, [openDeal.id]: (dealTasks[openDeal.id] ?? []).map((t) => (t.id === tid ? { ...t, done: !t.done, due: !t.done ? "Done" : "Today" } : t)) })}
+          onCopyLink={() => {
+            navigator.clipboard?.writeText(`${location.origin}/deals?deal=${openDeal.id}`);
+            setToast({ message: "Link copied" });
+          }}
+          onDelete={() => {
+            setOpenId(null);
+            remove(openDeal.id);
+          }}
+        />
+      )}
+
+      {settingsFor && (
+        <StageSettingsModal
+          stage={settingsFor}
+          opts={optsFor(settingsFor)}
+          onClose={() => setSettingsFor(null)}
+          onSave={(name, patch) => {
+            setOpts(settingsFor, patch);
+            if (name !== settingsFor) renameStage(settingsFor, name);
+            setSettingsFor(null);
+          }}
+        />
+      )}
+
       {toast && <Toast message={toast.message} onUndo={toast.undo} onClose={closeToast} />}
     </>
+  );
+}
+
+/** C08 "Card settings": Full or Compact cards and which fields they show. */
+function CardSettings({
+  size,
+  show,
+  onSize,
+  onShow,
+  onReset,
+}: {
+  size: "full" | "compact";
+  show: CardShow;
+  onSize: (v: "full" | "compact") => void;
+  onShow: (v: CardShow) => void;
+  onReset: () => void;
+}) {
+  const pop = usePopover();
+  return (
+    <div className="pop-anchor" {...pop.anchor}>
+      <button className="btn btn-secondary" aria-expanded={pop.open} onClick={() => pop.setOpen(!pop.open)}>
+        <Icon icon={Menu06Icon} /> Card settings
+      </button>
+      {pop.open && (
+        <div className="menu card-settings" role="dialog" aria-label="Card settings" style={{ top: 33, left: 0 }}>
+          <div className="cs-label">Card settings</div>
+          <div className="cs-size">
+            <div className="segmented view-toggle" role="group" aria-label="Card size">
+              <button aria-pressed={size === "full"} onClick={() => onSize("full")}>
+                <Icon icon={Layout3ColumnIcon} /> Full
+              </button>
+              <button aria-pressed={size === "compact"} onClick={() => onSize("compact")}>
+                <Icon icon={ListViewIcon} /> Compact
+              </button>
+            </div>
+          </div>
+          <div className="cs-label">Show on cards</div>
+          {CARD_FIELDS.map((f) => (
+            <div key={f.key} className="cs-row">
+              <span>{f.label}</span>
+              <Toggle label={`Show ${f.label}`} on={show[f.key]} onChange={(v) => onShow({ ...show, [f.key]: v })} />
+            </div>
+          ))}
+          <div className="cs-foot">
+            <button className="btn-link" onClick={onReset}>
+              Reset to default
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -353,33 +614,144 @@ function MenuButton({ icon, label, children }: { icon: IconSvgElement | string; 
   );
 }
 
-function StageMenu({ stage, removable, onAdd, onSort, onRemove }: { stage: string; removable: boolean; onAdd: () => void; onSort: () => void; onRemove: () => void }) {
+/** C09 stage menu. */
+function StageMenu({
+  stage,
+  opts,
+  onAdd,
+  onCollapse,
+  onSort,
+  onWhenEmpty,
+  onShowTotal,
+  onRename,
+  onSettings,
+  onDelete,
+}: {
+  stage: string;
+  opts: StageOpts;
+  onAdd: () => void;
+  onCollapse: () => void;
+  onSort: (s: StageSort) => void;
+  onWhenEmpty: (v: boolean) => void;
+  onShowTotal: (v: boolean) => void;
+  onRename: () => void;
+  onSettings: () => void;
+  onDelete?: () => void;
+}) {
   const pop = usePopover();
-  const run = (f: () => void) => () => (f(), pop.setOpen(false));
+  const [sub, setSub] = useState(false);
+  const run = (f: () => void) => () => {
+    f();
+    pop.setOpen(false);
+    setSub(false);
+  };
   return (
     <span className="pop-anchor" {...pop.anchor}>
-      <button className={`icon-btn icon-btn-sm ${pop.open ? "is-on" : ""}`} aria-label={`${stage} options`} onClick={() => pop.setOpen(!pop.open)}>
+      <button
+        className={`icon-btn icon-btn-sm ${pop.open ? "is-on" : ""}`}
+        aria-label={`${stage} options`}
+        aria-expanded={pop.open}
+        onClick={() => {
+          pop.setOpen(!pop.open);
+          setSub(false);
+        }}
+      >
         <Icon icon={MoreHorizontalIcon} color="var(--crm-icon-muted)" />
       </button>
       {pop.open && (
-        <div className="menu" role="menu" style={{ top: 26, right: 0, width: 200 }}>
+        <div className="menu stage-menu" role="menu" style={{ top: 22, right: -4 }}>
           <button className="menu-item" role="menuitem" onClick={run(onAdd)}>
             <Icon icon={Add01Icon} /> Add deal
           </button>
-          <button className="menu-item" role="menuitem" onClick={run(onSort)}>
-            <Icon icon={Dollar01Icon} /> Sort by deal value
+          <button className="menu-item" role="menuitem" onClick={run(onCollapse)}>
+            <Icon icon={MinusSignIcon} /> Collapse stage
           </button>
-          {removable && (
+          <button className="menu-item" role="menuitem" aria-haspopup="menu" aria-expanded={sub} data-active={sub} onClick={() => setSub(!sub)}>
+            <Icon icon={ListViewIcon} /> <span className="grow">Sort cards by</span>
+            <span className="hint">{STAGE_SORTS.find((x) => x.key === opts.sort)?.label}</span>
+            <Icon icon={ArrowRight01Icon} size={10} color="var(--crm-icon-muted)" />
+          </button>
+          {sub && (
+            <div className="menu stage-menu sub" role="menu" aria-label="Sort cards by">
+              {STAGE_SORTS.map((x) => (
+                <button key={x.key} className="menu-item" role="menuitemradio" aria-checked={x.key === opts.sort} data-active={x.key === opts.sort} onClick={run(() => onSort(x.key))}>
+                  <span className="grow">{x.label}</span>
+                  {x.key === opts.sort && <Icon icon={Tick02Icon} />}
+                </button>
+              ))}
+            </div>
+          )}
+          <div className="menu-item static">
+            <Icon icon={Layout3ColumnIcon} /> <span className="grow">Collapse when empty</span>
+            <Toggle label="Collapse when empty" on={opts.whenEmpty} onChange={onWhenEmpty} />
+          </div>
+          <div className="menu-item static">
+            <Icon icon={DollarCircleIcon} /> <span className="grow">Show stage total</span>
+            <Toggle label="Show stage total" on={opts.showTotal} onChange={onShowTotal} />
+          </div>
+          <div className="menu-divider" />
+          <button className="menu-item" role="menuitem" onClick={run(onRename)}>
+            <Icon icon={PaintBrush01Icon} /> Rename stage
+          </button>
+          <button className="menu-item" role="menuitem" onClick={run(onSettings)}>
+            <Icon icon={Settings01Icon} /> Stage settings
+          </button>
+          {onDelete && (
             <>
               <div className="menu-divider" />
-              <button className="menu-item danger" role="menuitem" onClick={run(onRemove)}>
-                <Icon icon={Delete02Icon} color="var(--crm-text-danger)" /> Remove stage
+              <button className="menu-item danger" role="menuitem" onClick={run(onDelete)}>
+                <Icon icon={Delete02Icon} color="var(--crm-text-danger)" /> Delete stage
               </button>
             </>
           )}
         </div>
       )}
     </span>
+  );
+}
+
+/** "Stage settings" has no Figma screen: the smallest version, in the
+ * modal style. Name, chance of winning, and the two display switches. */
+function StageSettingsModal({ stage, opts, onClose, onSave }: { stage: string; opts: StageOpts; onClose: () => void; onSave: (name: string, patch: Partial<StageOpts>) => void }) {
+  const [name, setName] = useState(stage);
+  const [probability, setProbability] = useState(String(opts.probability));
+  const [whenEmpty, setWhenEmpty] = useState(opts.whenEmpty);
+  const [showTotal, setShowTotal] = useState(opts.showTotal);
+  const save = () => onSave(name.trim() || stage, { probability: Math.max(0, Math.min(100, Number(probability) || 0)), whenEmpty, showTotal });
+  return (
+    <Modal
+      title="Stage settings"
+      sub={`How ${stage} works on the board.`}
+      onClose={onClose}
+      width={440}
+      footer={
+        <>
+          <button className="btn btn-secondary" onClick={onClose}>
+            Cancel
+          </button>
+          <button className="btn btn-primary" onClick={save}>
+            Save
+          </button>
+        </>
+      }
+    >
+      <label className="field">
+          <span className="label-sm">Name</span>
+          <input className="input" value={name} onChange={(e) => setName(e.target.value)} />
+        </label>
+        <label className="field">
+          <span className="label-sm">Chance of winning (%)</span>
+          <input className="input" inputMode="numeric" value={probability} onChange={(e) => setProbability(e.target.value.replace(/[^0-9]/g, ""))} />
+        </label>
+        <div className="cs-row flush">
+          <span>Collapse when empty</span>
+          <Toggle label="Collapse when empty" on={whenEmpty} onChange={setWhenEmpty} />
+        </div>
+        <div className="cs-row flush">
+          <span>Show stage total</span>
+          <Toggle label="Show stage total" on={showTotal} onChange={setShowTotal} />
+        </div>
+    </Modal>
   );
 }
 
@@ -560,6 +932,11 @@ function ImportDealsModal({ onClose, onImport }: { onClose: () => void; onImport
 
 function DealCard({
   deal: d,
+  selected,
+  onOpen,
+  show,
+  collapsed,
+  onToggleCollapse,
   dragging,
   onDragStart,
   onDragEnd,
@@ -570,6 +947,11 @@ function DealCard({
   onDelete,
 }: {
   deal: Deal;
+  selected: boolean;
+  onOpen: () => void;
+  show: CardShow;
+  collapsed: boolean;
+  onToggleCollapse: () => void;
   dragging: boolean;
   onDragStart: () => void;
   onDragEnd: () => void;
@@ -592,16 +974,7 @@ function DealCard({
     },
     onDragEnd,
   };
-  const card = (
-    <article
-      className={`deal-card ${suggest ? "suggested" : ""} ${dragging && !d.atRisk ? "dragging" : ""}`}
-      {...(d.atRisk ? {} : drag)}
-      aria-label={`${d.title}, ${d.account}, ${fullMoney(d.value)}`}
-    >
-      <div className="title">
-        <span className="truncate" style={{ flex: 1 }}>
-          {d.title}
-        </span>
+  const more = (
         <span className="pop-anchor" {...pop.anchor}>
           <button className={`icon-btn icon-btn-xs ${pop.open ? "is-on" : ""}`} aria-label={`More for ${d.title}`} onClick={() => pop.setOpen(!pop.open)}>
             <Icon icon={MoreHorizontalIcon} color="var(--crm-icon-muted)" />
@@ -621,6 +994,16 @@ function DealCard({
                     {c}
                   </button>
                 ))}
+              <button
+                className="menu-item"
+                role="menuitem"
+                onClick={() => {
+                  onToggleCollapse();
+                  pop.setOpen(false);
+                }}
+              >
+                <Icon icon={collapsed ? ArrowDown01Icon : MinusSignIcon} /> {collapsed ? "Expand card" : "Collapse card"}
+              </button>
               <div className="menu-divider" />
               <button className="menu-item danger" role="menuitem" onClick={() => (onDelete(), pop.setOpen(false))}>
                 <Icon icon={Delete02Icon} color="var(--crm-text-danger)" /> Delete deal
@@ -628,29 +1011,87 @@ function DealCard({
             </div>
           )}
         </span>
+  );
+  const anyProp = show.account || show.value || show.priority || show.close;
+  // Click or Enter opens the record (C06); clicks on the card's own buttons don't.
+  const open = {
+    tabIndex: 0,
+    onClick: (e: React.MouseEvent) => {
+      if (!(e.target as HTMLElement).closest("button, a, .menu")) onOpen();
+    },
+    onKeyDown: (e: React.KeyboardEvent) => {
+      if (e.key === "Enter" && e.target === e.currentTarget) onOpen();
+    },
+  };
+  const card = collapsed ? (
+    // C08 "Deal card · PayPal (collapsed)": account above, chevron + title.
+    <article
+      className={`deal-card collapsed ${selected ? "selected" : ""} ${dragging && !d.atRisk ? "dragging" : ""}`}
+      {...(d.atRisk ? {} : drag)}
+      {...open}
+      aria-label={`${d.title}, ${d.account}, ${fullMoney(d.value)}`}
+    >
+      <div className="account-line">
+        <CompanyLogo name={d.account} colour={d.logo} />
+        {d.account}
       </div>
-      <div className="deal-props">
-        <div className="deal-prop">
-          <span className="k"><Icon icon={Building03Icon} size={12} color="var(--crm-icon-muted)" /> Account</span>
-          <span className="v account"><CompanyLogo name={d.account} colour={d.logo} /> {d.account}</span>
-        </div>
-        <div className="deal-prop">
-          <span className="k"><Icon icon={DollarCircleIcon} size={12} color="var(--crm-icon-muted)" /> Deal value</span>
-          <Tag hue="green">{fullMoney(d.value)}</Tag>
-        </div>
-        <div className="deal-prop">
-          <span className="k"><Icon icon={Flag02Icon} size={12} color="var(--crm-icon-muted)" /> Priority</span>
-          <Tag hue={priorityHue[d.priority]}>{d.priority}</Tag>
-        </div>
-        <div className="deal-prop">
-          <span className="k"><Icon icon={Calendar03Icon} size={12} color="var(--crm-icon-muted)" /> Close date</span>
-          <span className="v date-chip">{d.close}</span>
-        </div>
+      <div className="title">
+        <button className="card-chevron" aria-label={`Expand ${d.title}`} aria-expanded={false} onClick={onToggleCollapse}>
+          <Icon icon={ArrowRight01Icon} />
+        </button>
+        <span className="truncate" style={{ flex: 1 }}>
+          {d.title}
+        </span>
+        {more}
       </div>
-      <div className={`next-step ${d.atRisk ? "risk" : ""}`}>
-        <Icon icon={SparklesIcon} size={12} color={d.atRisk ? "var(--crm-tag-rose-fg)" : "var(--crm-icon-muted)"} />
-        <span className="truncate">{d.next}</span>
+    </article>
+  ) : (
+    <article
+      className={`deal-card ${suggest ? "suggested" : ""} ${selected ? "selected" : ""} ${dragging && !d.atRisk ? "dragging" : ""}`}
+      {...(d.atRisk ? {} : drag)}
+      {...open}
+      aria-label={`${d.title}, ${d.account}, ${fullMoney(d.value)}`}
+    >
+      <div className="title">
+        <span className="truncate" style={{ flex: 1 }}>
+          {d.title}
+        </span>
+        {more}
       </div>
+      {anyProp && (
+        <div className="deal-props">
+          {show.account && (
+            <div className="deal-prop">
+              <span className="k"><Icon icon={Building03Icon} size={12} color="var(--crm-icon-muted)" /> Account</span>
+              <span className="v account"><CompanyLogo name={d.account} colour={d.logo} /> {d.account}</span>
+            </div>
+          )}
+          {show.value && (
+            <div className="deal-prop">
+              <span className="k"><Icon icon={DollarCircleIcon} size={12} color="var(--crm-icon-muted)" /> Deal value</span>
+              <Tag hue="green">{fullMoney(d.value)}</Tag>
+            </div>
+          )}
+          {show.priority && (
+            <div className="deal-prop">
+              <span className="k"><Icon icon={Flag02Icon} size={12} color="var(--crm-icon-muted)" /> Priority</span>
+              <Tag hue={priorityHue[d.priority]}>{d.priority}</Tag>
+            </div>
+          )}
+          {show.close && (
+            <div className="deal-prop">
+              <span className="k"><Icon icon={Calendar03Icon} size={12} color="var(--crm-icon-muted)" /> Close date</span>
+              <span className="v date-chip">{d.close}</span>
+            </div>
+          )}
+        </div>
+      )}
+      {show.next && (
+        <div className={`next-step ${d.atRisk ? "risk" : ""}`}>
+          <Icon icon={SparklesIcon} size={12} color={d.atRisk ? "var(--crm-tag-rose-fg)" : "var(--crm-icon-muted)"} />
+          <span className="truncate">{d.next}</span>
+        </div>
+      )}
       {suggest && d.suggestion && (
         <div className="suggest-box">
           <p>
@@ -664,16 +1105,22 @@ function DealCard({
           </button>
         </div>
       )}
+      {(show.owner || (show.days && d.days > 0)) && (
       <div className="deal-owner">
-        <Avatar name={d.owner} />
-        {d.owner}
-        {d.days > 0 && (
+        {show.owner && (
+          <>
+            <Avatar name={d.owner} />
+            {d.owner}
+          </>
+        )}
+        {show.days && d.days > 0 && (
           <span className={`days ${d.atRisk ? "risk" : ""}`}>
             <Icon icon={Clock01Icon} size={12} color={d.atRisk ? "var(--crm-text-danger)" : "var(--crm-icon-muted)"} />
             {d.days}d
           </span>
         )}
       </div>
+      )}
     </article>
   );
   if (!d.atRisk) return card;

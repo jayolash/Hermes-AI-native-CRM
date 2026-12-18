@@ -1597,9 +1597,10 @@ body:not(:has(.sidenav)) .toast { left: 50%; }
   font-size: 12px;
   cursor: pointer;
 }
+/* 212px like a stage when there is room (C08), down to 88px (C03). */
 .add-stage {
-  width: 88px;
-  flex-shrink: 0;
+  flex: 0 1 212px;
+  min-width: 88px;
   border: 1px dashed var(--crm-border-default);
   border-radius: 12px;
   background: none;

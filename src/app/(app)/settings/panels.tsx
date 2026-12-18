@@ -16,7 +16,7 @@ import {
   Plug01Icon,
   Search01Icon,
 } from "@hugeicons/core-free-icons";
-import { Avatar, HermesLogo, Icon, Tag } from "@/components/ui";
+import { Avatar, HermesLogo, Icon, Tag, Toggle } from "@/components/ui";
 import { Toast } from "@/components/Toast";
 import { Modal, usePopover } from "@/components/Overlay";
 import { ShaderEffect } from "@figma/expressive-components";
@@ -29,10 +29,6 @@ function useToast() {
   const close = useCallback(() => setMsg(null), []);
   const node = msg ? <Toast message={msg.message} onUndo={msg.undo} onClose={close} /> : null;
   return { say: (message: string, undo?: () => void) => setMsg({ message, undo }), node };
-}
-
-function Toggle({ label, on, onChange }: { label: string; on: boolean; onChange: (v: boolean) => void }) {
-  return <button className="toggle" role="switch" aria-checked={on} aria-label={label} onClick={() => onChange(!on)} />;
 }
 
 function Row({ title, sub, children }: { title: React.ReactNode; sub?: React.ReactNode; children?: React.ReactNode }) {
