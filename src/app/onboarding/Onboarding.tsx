@@ -290,7 +290,7 @@ export function Onboarding() {
                 </form>
                 <div className="source-list">
                   <div className="source-row">
-                    <Avatar name="Joseph Maiwada" size={24} />
+                    <Avatar name="Joseph Ade" size={24} />
                     <div className="text">joseph@acme.co (you)</div>
                     <span className="t-secondary">Owner</span>
                   </div>
@@ -471,7 +471,7 @@ function Preview({
         {step === 5 && (
           <div style={{ padding: 16, display: "flex", gap: 6, alignItems: "center" }} className="t-secondary">
             {Array.from({ length: invites + 1 }, (_, i) => (
-              <Avatar key={i} name={["Joseph Maiwada", "Ada Nwosu", "Sam Lee", "Kemi Ola", "Tom Hart"][i % 5]} size={22} />
+              <Avatar key={i} name={["Joseph Ade", "Ada Nwosu", "Sam Lee", "Kemi Ola", "Tom Hart"][i % 5]} size={22} />
             ))}
             <span className="t-caption">{invites + 1} people in this workspace</span>
           </div>

@@ -16,7 +16,7 @@ import {
   Cancel01Icon,
   Delete02Icon,
   DragDropVerticalIcon,
-  FilterHorizontalIcon,
+  Menu06Icon,
   Search01Icon,
 } from "@hugeicons/core-free-icons";
 import { HermesLogo, Icon } from "./ui";
@@ -198,7 +198,7 @@ export function FilterButton<T>({
   return (
     <div className="pop-anchor" {...pop.anchor}>
       <button className="btn btn-secondary" aria-expanded={pop.open} onClick={() => pop.setOpen(!pop.open)}>
-        <Icon icon={FilterHorizontalIcon} /> Filters
+        <Icon icon={Menu06Icon} /> Filters
       </button>
       {pop.open && (
         <div className="popover filter-pop" role="dialog" aria-label="Filter by">
@@ -213,6 +213,12 @@ export function FilterButton<T>({
                 if (e.key === "Enter") {
                   if (shown[0]) addField(shown[0]);
                   else describe();
+                }
+                // ⌘K here means "Describe a filter to Hermes" (the hint below), not the app-wide menu.
+                if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+                  e.preventDefault();
+                  e.nativeEvent.stopImmediatePropagation();
+                  describe();
                 }
               }}
             />
@@ -423,7 +429,7 @@ export function CascadeFilterButton<T>({
   return (
     <div className="pop-anchor" {...pop.anchor}>
       <button className={`btn btn-secondary ${count ? "is-on" : ""}`} aria-expanded={pop.open} onClick={() => (pop.setOpen(!pop.open), setActive(null))}>
-        <Icon icon={FilterHorizontalIcon} /> Filters
+        <Icon icon={Menu06Icon} /> Filters
         {count > 0 && <span className="btn-count">{count}</span>}
       </button>
       {pop.open && (

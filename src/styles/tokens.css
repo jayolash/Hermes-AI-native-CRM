@@ -94,6 +94,7 @@
   --crm-bg-composer-tray: #f3f3f3;
   --crm-bg-accent: var(--p-blue-400);
   --crm-bg-overlay: rgb(0 0 0 / 0.3);
+  --crm-bg-scrim-light: rgb(0 0 0 / 0.15); /* K01: dims the page behind ⌘K */
   --crm-bg-row-selected: var(--p-neutral-100);
   --crm-bg-menu-hover: var(--p-neutral-100);
   --crm-bg-danger: #fef2f2;
@@ -132,6 +133,7 @@
   --crm-status-indicator: var(--p-blue-400);
   --crm-badge-new-bg: var(--p-red-50);
   --crm-badge-new-fg: var(--p-red-500);
+  --crm-chart-over: var(--p-red-500);
 
   /* Category tags (design.md 6.6) */
   --crm-tag-amber-bg: #fff2df;
@@ -180,6 +182,7 @@
   --crm-bg-composer-tray: #202020;
   --crm-bg-accent: var(--p-blue-400);
   --crm-bg-overlay: rgb(0 0 0 / 0.6);
+  --crm-bg-scrim-light: rgb(0 0 0 / 0.4);
   --crm-bg-row-selected: var(--p-neutral-900);
   --crm-bg-menu-hover: var(--p-neutral-825);
   --crm-bg-danger: #2a1212;
@@ -217,6 +220,7 @@
   --crm-status-indicator: var(--p-blue-400);
   --crm-badge-new-bg: var(--p-red-950);
   --crm-badge-new-fg: var(--p-red-400-dark);
+  --crm-chart-over: var(--p-red-400-dark);
 
   /* Dark tags drop the pastel and keep a tinted label */
   --crm-tag-amber-bg: var(--p-neutral-875);

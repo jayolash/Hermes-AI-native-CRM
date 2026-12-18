@@ -12,20 +12,14 @@ export function SettingsNav() {
     <nav className="settings-nav" aria-label="Settings">
       <h1 className="settings-title">Settings</h1>
       {settingsTabs.map((g) => (
-        <div key={g.group} className="nav-group">
-          <span className="t-overline" style={{ paddingLeft: 8 }}>
-            {g.group}
-          </span>
-          <ul className="nav-list">
-            {g.items.map((i) => (
-              <li key={i.slug}>
-                <Link href={`/settings/${i.slug}`} className="nav-item" aria-current={pathname === `/settings/${i.slug}` ? "page" : undefined}>
-                  <Icon icon={i.icon} />
-                  {i.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
+        <div key={g.group} className="settings-group">
+          <span className="settings-group-label">{g.group}</span>
+          {g.items.map((i) => (
+            <Link key={i.slug} href={`/settings/${i.slug}`} className="settings-nav-item" aria-current={pathname === `/settings/${i.slug}` ? "page" : undefined}>
+              <Icon icon={i.icon} />
+              {i.label}
+            </Link>
+          ))}
         </div>
       ))}
     </nav>

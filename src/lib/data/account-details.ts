@@ -55,12 +55,12 @@ export function accountDetails(a: Account): AccountDetails {
         updated: "Updated 2d ago via Slack",
       },
       tasks: [
-        { id: "t1", label: "Send pricing deck to procurement", due: "1w ago", done: true, who: "Joseph Maiwada" },
-        { id: "t2", label: "Send SOC 2 pack to Joseph", due: "Fri", done: false, who: "Joseph Maiwada" },
-        { id: "t3", label: "Prepare EMEA pilot pricing", due: "Next week", done: false, who: "Joseph Maiwada" },
+        { id: "t1", label: "Send pricing deck to procurement", due: "1w ago", done: true, who: "Joseph Ade" },
+        { id: "t2", label: "Send SOC 2 pack to Joseph", due: "Fri", done: false, who: "Joseph Ade" },
+        { id: "t3", label: "Prepare EMEA pilot pricing", due: "Next week", done: false, who: "Joseph Ade" },
       ],
       people: [
-        { name: "Joseph Maiwada", title: "VP Procurement", role: "Decision maker" },
+        { name: "Joseph Ade", title: "VP Procurement", role: "Decision maker" },
         { name: "Ada Nwosu", title: "Head of Regional Sales", role: "Champion" },
         { name: "Tom Briggs", title: "Security lead" },
         { name: "Lena Ortiz", title: "EMEA programme lead" },
@@ -75,7 +75,7 @@ export function accountDetails(a: Account): AccountDetails {
           day: "Today",
           items: [
             { kind: "hermes", who: "Hermes", text: "drafted a follow-up to Joseph", sub: "Waiting for your approval", when: "09:12" },
-            { kind: "email", who: "Joseph Maiwada", text: "emailed “Security documentation”", sub: "“Procurement needs the SOC 2 report before we sign…”", when: "08:40" },
+            { kind: "email", who: "Joseph Ade", text: "emailed “Security documentation”", sub: "“Procurement needs the SOC 2 report before we sign…”", when: "08:40" },
           ],
         },
         {
@@ -89,12 +89,12 @@ export function accountDetails(a: Account): AccountDetails {
           day: "Last week",
           items: [
             { kind: "deal", who: "Deal", text: "EMEA rollout moved to Proposal", sub: "$840K", when: "Mon" },
-            { kind: "note", who: "You", text: "changed the owner to Joseph Maiwada", when: "Mon" },
+            { kind: "note", who: "You", text: "changed the owner to Joseph Ade", when: "Mon" },
           ],
         },
       ],
       files: [
-        { name: "EMEA rollout proposal.pdf", kind: "pdf", size: "2.4 MB", when: "Tue", from: "Joseph Maiwada" },
+        { name: "EMEA rollout proposal.pdf", kind: "pdf", size: "2.4 MB", when: "Tue", from: "Joseph Ade" },
         { name: "Pilot pricing v3.xlsx", kind: "sheet", size: "180 KB", when: "Mon", from: "You" },
         { name: "Security questionnaire.docx", kind: "doc", size: "96 KB", when: "Last week", from: "Tom Briggs" },
         { name: "QBR deck, Q4.pptx", kind: "deck", size: "8.1 MB", when: "3 Dec", from: "Ada Nwosu" },

@@ -8,34 +8,21 @@
 import Link from "next/link";
 import { useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import type { IconSvgElement } from "@hugeicons/react";
 import {
   ArrowDown01Icon,
-  Building03Icon,
-  Calendar03Icon,
-  Clock01Icon,
-  Book02Icon,
-  HelpCircleIcon,
-  Megaphone01Icon,
-  Notification01Icon,
   Setting07Icon,
-  SidebarLeftIcon,
-  SparklesIcon,
-  UserGroupIcon,
-  DashboardSquare01Icon,
-  Layers01Icon,
-  WorkflowSquare03Icon,
   Tick02Icon,
   UserAdd01Icon,
   Logout01Icon,
 } from "@hugeicons/core-free-icons";
 import { usePopover } from "./Overlay";
-import { HermesLogo, Icon, NewBadge, WorkspaceLogo } from "./ui";
+import { HermesLogo, Icon, MaskIcon, NewBadge, WorkspaceLogo } from "./ui";
 
 type Item = {
   href: string;
   label: string;
-  icon?: IconSvgElement;
+  /** Icon file in public/icons, exported from the Figma side nav. */
+  icon?: string;
   hermes?: boolean;
   count?: number;
   badge?: boolean;
@@ -44,32 +31,31 @@ type Item = {
 
 const top: Item[] = [
   { href: "/hermes", label: "Hermes", hermes: true },
-  { href: "/daily-brief", label: "Daily Brief", icon: Clock01Icon },
-  { href: "/notifications", label: "Notifications", icon: Notification01Icon, count: 3 },
-  { href: "/meetings", label: "Meetings", icon: Calendar03Icon },
+  { href: "/daily-brief", label: "Daily Brief", icon: "daily-brief" },
+  { href: "/notifications", label: "Notifications", icon: "notifications", count: 3 },
+  { href: "/meetings", label: "Meetings", icon: "meetings" },
 ];
 const records: Item[] = [
-  { href: "/accounts", label: "Accounts", icon: Building03Icon },
-  { href: "/contacts", label: "Contacts", icon: UserGroupIcon },
-  { href: "/deals", label: "Deals", icon: DashboardSquare01Icon },
+  { href: "/accounts", label: "Accounts", icon: "accounts" },
+  { href: "/contacts", label: "Contacts", icon: "contacts" },
+  { href: "/deals", label: "Deals", icon: "deals" },
 ];
 const build: Item[] = [
-  { href: "/agents", label: "Agents", icon: SparklesIcon },
-  { href: "/knowledge", label: "Knowledge", icon: Book02Icon },
-  { href: "/skills", label: "Skills", icon: Layers01Icon },
-  { href: "/workflows", label: "Workflows", icon: WorkflowSquare03Icon, badge: true },
+  { href: "/workflows", label: "Workflows", icon: "workflows", badge: true },
+  { href: "/knowledge", label: "Knowledge", icon: "knowledge" },
+  { href: "/skills", label: "Skills", icon: "skills" },
 ];
 const bottom: Item[] = [
-  { href: "/settings", label: "Settings", icon: Setting07Icon, dot: true },
-  { href: "/whats-new", label: "What’s new", icon: Megaphone01Icon },
-  { href: "/help", label: "Help", icon: HelpCircleIcon },
+  { href: "/settings", label: "Settings", icon: "settings", dot: true },
+  { href: "/whats-new", label: "What’s new", icon: "whats-new" },
+  { href: "/help", label: "Help", icon: "help" },
 ];
 
 function NavItem({ item, active }: { item: Item; active: boolean }) {
   return (
     <Link href={item.href} className="nav-item" aria-current={active ? "page" : undefined} title={item.label}>
       <span className="nav-icon">
-        {item.hermes ? <HermesLogo size={14} /> : item.icon && <Icon icon={item.icon} />}
+        {item.hermes ? <HermesLogo size={14} /> : item.icon && <MaskIcon name={item.icon} />}
         {item.dot && <span className="nav-dot" />}
       </span>
       <span className="nav-label">{item.label}</span>
@@ -137,7 +123,7 @@ export function Sidebar() {
         <div className="sidenav-top">
           <WorkspaceMenu />
           <button className="icon-btn icon-btn-sm" aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"} aria-expanded={!collapsed} onClick={() => setCollapsed(!collapsed)}>
-            <Icon icon={SidebarLeftIcon} size={16} />
+            <MaskIcon name="sidebar-left" size={16} />
           </button>
         </div>
         <div className="nav-groups">

@@ -10,12 +10,17 @@ export type Block = {
   missingField?: string; // name of a required field that is empty
 };
 
+/** A step in the B05 list sentence; icon names map to HugeIcons in the page. */
+export type Chip = { label: string; icon: "won" | "slack" | "mail" | "calendar" | "clock" | "dollar" | "approval" | "send" | "hermes" | "deal" | "task" };
+
 export type Workflow = {
   id: string;
   name: string;
   status: "Live" | "Draft" | "Paused";
+  /** When it runs, in plain words (B05 subtitle). */
   trigger: string;
-  steps: string[];
+  chips: Chip[];
+  /** Runs this month. */
   runs: number;
   blocks: Block[];
   /** The blank template "New workflow" opens; not listed. */
@@ -37,17 +42,42 @@ export const workflows: Workflow[] = [
     name: "Untitled workflow",
     status: "Draft",
     trigger: "Choose a trigger",
-    steps: [],
+    chips: [],
     runs: 0,
     template: true,
     blocks: [{ id: "new-trigger", kind: "Trigger", title: "Choose a trigger", desc: "When should Hermes start this workflow?", missingField: "Trigger" }],
   },
   {
+    id: "new-client-onboarding",
+    name: "New client onboarding",
+    status: "Live",
+    trigger: "When a deal moves to Won",
+    chips: [
+      { label: "Won", icon: "won" },
+      { label: "Create Slack channel", icon: "slack" },
+      { label: "Send welcome email", icon: "mail" },
+      { label: "Book kickoff", icon: "calendar" },
+    ],
+    runs: 2,
+    blocks: [
+      { id: "b1", kind: "Trigger", title: "Deal moves to Won", desc: "Any pipeline", value: "Deals · Stage is Won" },
+      { id: "b2", kind: "Action", title: "Create Slack channel", desc: "Named after the account, with the account team", value: "Slack · #client-name" },
+      { id: "b3", kind: "Hermes step", title: "Send welcome email", desc: "Drafted from the signed SOW", value: "Skill: Welcome a new client" },
+      { id: "b4", kind: "Approval", title: "Approve the welcome email", desc: "In Daily Brief", needsApproval: true },
+      { id: "b5", kind: "Action", title: "Book kickoff", desc: "Google Calendar, with the primary contact", value: "Within 5 working days" },
+    ],
+  },
+  {
     id: "retainer-overage",
     name: "Retainer overage",
     status: "Live",
-    trigger: "Retainer hours pass 90%",
-    steps: ["Draft overage invoice", "Ask the account owner", "Send invoice"],
+    trigger: "When hours pass 90% of retainer",
+    chips: [
+      { label: "Hours > 90%", icon: "clock" },
+      { label: "Draft overage invoice", icon: "dollar" },
+      { label: "Approval", icon: "approval" },
+      { label: "Send", icon: "send" },
+    ],
     runs: 3,
     blocks: [
       { id: "b1", kind: "Trigger", title: "Retainer hours pass 90%", desc: "Checked daily from time tracking", value: "Every day at 8:00 · Harvest" },
@@ -58,31 +88,39 @@ export const workflows: Workflow[] = [
     ],
   },
   {
-    id: "new-inbound-lead",
-    name: "New inbound lead",
+    id: "inbound-lead",
+    name: "Inbound lead",
     status: "Live",
-    trigger: "Form submitted on website",
-    steps: ["Enrich the company", "Create a deal in Lead", "Draft a reply"],
-    runs: 14,
+    trigger: "When the website form is submitted",
+    chips: [
+      { label: "Form", icon: "mail" },
+      { label: "Enrich and score", icon: "hermes" },
+      { label: "Create deal", icon: "deal" },
+      { label: "Draft reply", icon: "send" },
+    ],
+    runs: 9,
     blocks: [
       { id: "b1", kind: "Trigger", title: "Form submitted on website", desc: "Webflow contact form", value: "Webflow · Contact us" },
-      { id: "b2", kind: "Hermes step", title: "Enrich the company", desc: "Find size, funding and the right contact", value: "Skill: Research an account" },
+      { id: "b2", kind: "Hermes step", title: "Enrich and score", desc: "Find size, funding and the right contact", value: "Skill: Research an account" },
       { id: "b3", kind: "Action", title: "Create a deal in Lead", desc: "Owner: whoever is on intake this week", value: "Pipeline · Lead" },
       { id: "b4", kind: "Approval", title: "Approve the reply", desc: "In Daily Brief", needsApproval: true },
     ],
   },
   {
-    id: "weekly-report",
-    name: "Weekly client report",
+    id: "renewal-reminder",
+    name: "Renewal reminder",
     status: "Draft",
-    trigger: "Every Friday at 16:00",
-    steps: ["Summarise the week", "Ask the account owner", "Email each client"],
+    trigger: "60 days before contract end",
+    chips: [
+      { label: "60 days", icon: "calendar" },
+      { label: "Prep renewal summary", icon: "hermes" },
+      { label: "Task for owner", icon: "task" },
+    ],
     runs: 0,
     blocks: [
-      { id: "b1", kind: "Trigger", title: "Every Friday at 16:00", desc: "Schedule", value: "Fridays · 16:00" },
-      { id: "b2", kind: "Hermes step", title: "Summarise the week", desc: "Hours, highlights and next week’s plan", value: "Skill: Weekly client report" },
-      { id: "b3", kind: "Approval", title: "Ask the account owner", desc: "In Daily Brief", needsApproval: true },
-      { id: "b4", kind: "Action", title: "Email each client", desc: "Gmail", value: "To: primary contact" },
+      { id: "b1", kind: "Trigger", title: "60 days before contract end", desc: "Schedule", value: "Accounts · Contract end" },
+      { id: "b2", kind: "Hermes step", title: "Prep renewal summary", desc: "Usage, health and open issues", value: "Skill: Renewal summary" },
+      { id: "b3", kind: "Action", title: "Task for owner", desc: "Assigned to the account manager", value: "Due in 7 days" },
     ],
   },
 ];
