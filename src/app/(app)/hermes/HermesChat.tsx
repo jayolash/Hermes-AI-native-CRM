@@ -45,8 +45,9 @@ function greeting() {
   return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
 }
 
-export function HermesChat() {
-  const [question, setQuestion] = useState<string | null>(null);
+/** `initialQuestion` starts the chat already asked, e.g. "Try it" on a skill (/hermes?ask=…). */
+export function HermesChat({ initialQuestion }: { initialQuestion?: string } = {}) {
+  const [question, setQuestion] = useState<string | null>(initialQuestion ?? null);
   const [step, setStep] = useState(0);
   // Rendered on the client only, so the server and browser clocks can't disagree.
   const [hello, setHello] = useState("Hello");

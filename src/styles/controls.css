@@ -2062,3 +2062,225 @@
   color: var(--crm-text-secondary);
 }
 .record-prop .v { display: flex; color: var(--crm-text-primary); }
+
+/* ================= Knowledge (B03) ================= */
+.kn-body {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 0 48px 40px;
+}
+.kn-profile {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--crm-border-default);
+  border-radius: 10px;
+  background: var(--crm-bg-surface);
+}
+.kn-profile-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.kn-profile-head .name {
+  font-size: 14px;
+  line-height: 1.5;
+  font-weight: 500;
+  color: var(--crm-text-primary);
+}
+.kn-profile-fields {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+}
+.kn-field {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  line-height: 1.5;
+}
+.kn-field .k {
+  font-size: 12px;
+  color: var(--crm-text-tertiary);
+  text-box: trim-both cap alphabetic;
+}
+.kn-field .v {
+  font-size: 14px;
+  color: var(--crm-text-primary);
+}
+.kn-body .section-header {
+  margin: 0;
+}
+.kn-list {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--crm-border-default);
+  border-radius: 10px;
+  background: var(--crm-bg-surface);
+  overflow: hidden;
+}
+.kn-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--crm-border-table);
+}
+.kn-row:last-child { border-bottom: 0; }
+.kn-row img { flex-shrink: 0; }
+.kn-row .text,
+.skill-row .text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  line-height: 1.5;
+  white-space: nowrap;
+  text-align: left;
+}
+.kn-row .title,
+.skill-row .title {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--crm-text-primary);
+}
+.kn-row .sub,
+.skill-row .sub {
+  font-size: 12px;
+  color: var(--crm-text-secondary);
+  text-box: trim-both cap alphabetic;
+}
+.kn-empty {
+  padding: 16px;
+  color: var(--crm-text-secondary);
+}
+
+/* ================= Skills (B04, E08) ================= */
+.skills {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+.skills-list {
+  flex: 1;
+  min-width: 0;
+}
+.skills-list .wfl-head {
+  padding-right: 48px;
+}
+.skills-rows {
+  margin: 0 48px 40px;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--crm-border-default);
+  border-radius: 10px;
+  background: var(--crm-bg-surface);
+  overflow: hidden;
+}
+.skill-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border: 0;
+  border-bottom: 1px solid var(--crm-border-table);
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+.skill-row:last-child { border-bottom: 0; }
+.skill-row:hover { background: var(--crm-bg-row-hover); }
+.skill-row[aria-pressed="true"] { background: var(--crm-bg-row-selected); }
+.skill-icon {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--crm-bg-control-subtle);
+}
+.skill-row .meta,
+.skill-row .owner {
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: nowrap;
+  text-box: trim-both cap alphabetic;
+}
+.skill-row .meta { color: var(--crm-text-secondary); }
+.skill-row .owner { color: var(--crm-text-tertiary); }
+.skill-detail {
+  width: 460px;
+  flex-shrink: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 28px 24px;
+  border-left: 1px solid var(--crm-border-default);
+  line-height: 1.5;
+}
+.skill-detail .head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.skill-detail h2 {
+  flex: 1;
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--crm-text-heading);
+}
+.skill-detail h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--crm-text-primary);
+}
+.skill-detail .when {
+  margin: 0;
+  font-size: 14px;
+  color: var(--crm-text-secondary);
+}
+.skill-detail .steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.skill-detail .steps li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--crm-text-primary);
+}
+.skill-detail .steps .n {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--crm-bg-control-subtle);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--crm-text-secondary);
+}
+.skill-detail .chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.skill-detail .prop-chip { background: var(--crm-bg-surface); color: var(--crm-text-primary); }
+.skills-empty { display: flex; flex-direction: column; position: relative; }
+/* Figma centres E08 in the whole panel, so the title sits above the flow. */
+.skills-empty > .wfl-head { position: absolute; top: 0; left: 0; right: 0; }

@@ -9,8 +9,6 @@ import type { IllustrationName } from "@/components/illustrations-data";
  */
 const sections: Record<string, { title: string; illustration: IllustrationName; text: string }> = {
   agents: { title: "Agents", illustration: "agents", text: "Agents that run on a trigger and ask before they act." },
-  knowledge: { title: "Knowledge", illustration: "knowledge", text: "What Hermes knows about your agency and where it learned it." },
-  skills: { title: "Skills", illustration: "knowledge", text: "Reusable instructions Hermes can follow." },
   "whats-new": { title: "What’s new", illustration: "notifications", text: "Product updates." },
   help: { title: "Help", illustration: "knowledge", text: "Guides and support." },
 };
