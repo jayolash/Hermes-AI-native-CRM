@@ -11,9 +11,11 @@ import type { IconSvgElement } from "@hugeicons/react";
 import {
   Add01Icon,
   ArrowDown01Icon,
+  ArrowDown03Icon,
   ArrowExpand01Icon,
   Calendar03Icon,
   Cancel01Icon,
+  ChartIncreaseIcon,
   CheckmarkCircle02Icon,
   Clock01Icon,
   Database01Icon,
@@ -22,9 +24,11 @@ import {
   Download01Icon,
   DragDropVerticalIcon,
   Globe02Icon,
-  Link01Icon,
   LeftToRightListBulletIcon,
+  Link01Icon,
+  Menu06Icon,
   MoreHorizontalIcon,
+  Note01Icon,
   Search01Icon,
   Settings01Icon,
   Tag01Icon,
@@ -32,8 +36,6 @@ import {
   UserGroupIcon,
   UserIcon,
   ViewIcon,
-  ChartIncreaseIcon,
-  Note01Icon,
 } from "@hugeicons/core-free-icons";
 import { AskHermesButton, Breadcrumb, CompanyLogo, EmptyState, HermesLogo, Icon, PersonPill, Tag } from "@/components/ui";
 import { Toast } from "@/components/Toast";
@@ -117,9 +119,9 @@ const BASE_COLS: Col[] = [
 const SHOWN_DEFAULT = ["category", "description", "domain", "headcount", "revenue", "funding", "contact"];
 
 /* ---------------- Views ---------------- */
-type View = { id: string; name: string; icon: IconSvgElement | "hermes"; test?: (a: Account) => boolean; filters?: Filter[]; sorts?: Sort[]; ids?: string[]; custom?: boolean };
+type View = { id: string; name: string; icon: IconSvgElement | string; /* "hermes" draws the Hermes mark */ test?: (a: Account) => boolean; filters?: Filter[]; sorts?: Sort[]; ids?: string[]; custom?: boolean };
 const BUILT_IN: View[] = [
-  { id: "all", name: "All Accounts", icon: Database01Icon },
+  { id: "all", name: "All Accounts", icon: "accounts" },
   { id: "mine", name: "My accounts", icon: UserIcon, test: (a) => a.owner === currentUser },
   { id: "active", name: "Active clients", icon: CheckmarkCircle02Icon, test: (a) => a.status === "Active client" },
   { id: "prospects", name: "Prospects", icon: ViewIcon, test: (a) => a.status === "Prospect" },
@@ -134,7 +136,7 @@ function toCsv(list: Account[]) {
     .join("\n");
 }
 
-export function AccountsView() {
+export function AccountsView({ initialNew, initialIds }: { initialNew?: boolean; initialIds?: string[] } = {}) {
   const router = useRouter();
   const store = useAccounts();
   const { accounts } = store;
@@ -145,7 +147,7 @@ export function AccountsView() {
   const [filters, setFilters] = useState<Filter[]>([]);
   const [sorts, setSorts] = useState<Sort[]>([]);
   const [editing, setEditing] = useState<string | null>(null);
-  const [hermesIds, setHermesIds] = useState<string[] | null>(null);
+  const [hermesIds, setHermesIds] = useState<string[] | null>(initialIds ?? null);
   const [shown, setShown] = useState<string[]>(SHOWN_DEFAULT);
   const [customCols, setCustomCols] = useState<{ key: string; label: string }[]>([]);
   const [extra, setExtra] = useState<Record<string, Record<string, string>>>({});
@@ -160,7 +162,7 @@ export function AccountsView() {
     | { kind: "merge"; a: Account }
     | { kind: "views" }
     | null
-  >(null);
+  >(initialNew ? { kind: "new" } : null);
   const [toast, setToast] = useState<{ msg: string; action?: { label: string; run: () => void } } | null>(null);
   const [hoverId, setHoverId] = useState<string | null>(null);
   const closeToast = useCallback(() => setToast(null), []);
@@ -283,7 +285,7 @@ export function AccountsView() {
           </div>
           <div className="header-group tight">
             <button className="btn btn-secondary" onClick={() => setModal({ kind: "import" })}>
-              <Icon icon={Download01Icon} /> Import
+              <Icon icon={ArrowDown03Icon} /> Import
             </button>
             <button className="btn btn-primary" onClick={() => setModal({ kind: "new" })}>
               <Icon icon={Add01Icon} color="var(--crm-icon-on-inverse)" /> New Account
@@ -340,7 +342,7 @@ export function AccountsView() {
             actions={
               <>
                 <button className="btn btn-secondary" onClick={() => setModal({ kind: "import" })}>
-                  <Icon icon={Download01Icon} /> Import
+                  <Icon icon={ArrowDown03Icon} /> Import
                 </button>
                 <button className="btn btn-primary" onClick={() => setModal({ kind: "new" })}>
                   <Icon icon={Add01Icon} color="var(--crm-icon-on-inverse)" /> New Account
@@ -355,13 +357,16 @@ export function AccountsView() {
                 <tr>
                   <th style={{ width: 180, minWidth: 180 }}>
                     <div className="cell-account">
-                      <input
-                        type="checkbox"
-                        className="checkbox row-check"
-                        aria-label="Select all accounts"
-                        checked={allSelected}
-                        onChange={() => setSelected(allSelected ? new Set() : new Set(rows.map((a) => a.id)))}
-                      />
+                      {/* Figma's header has no checkbox at rest; select-all appears once rows are selected (03 bulk). */}
+                      {selected.size > 0 && (
+                        <input
+                          type="checkbox"
+                          className="checkbox"
+                          aria-label="Select all accounts"
+                          checked={allSelected}
+                          onChange={() => setSelected(allSelected ? new Set() : new Set(rows.map((a) => a.id)))}
+                        />
+                      )}
                       <span style={{ flex: 1 }}>Account</span>
                       <AddColumnButton
                         hidden={BASE_COLS.filter((c) => !shown.includes(c.key))}
@@ -793,7 +798,7 @@ function ColumnSettings({
   return (
     <div className="pop-anchor" {...pop.anchor}>
       <button className="btn btn-secondary" aria-expanded={pop.open} onClick={() => pop.setOpen(!pop.open)}>
-        <Icon icon={LeftToRightListBulletIcon} /> Column settings <Icon icon={ArrowDown01Icon} />
+        <Icon icon={Menu06Icon} /> Column settings <Icon icon={ArrowDown01Icon} />
       </button>
       {pop.open && (
         <div className="popover columns-pop" role="dialog" aria-label="Column settings">
@@ -876,7 +881,7 @@ function AddColumnButton({ hidden, onAdd }: { hidden: Col[]; onAdd: (k: string) 
   return (
     <span className="pop-anchor" {...pop.anchor}>
       <button className="icon-btn icon-btn-xs" aria-label="Add a column" onClick={() => pop.setOpen(!pop.open)}>
-        <Icon icon={Add01Icon} color="var(--crm-icon-muted)" />
+        <Icon icon={Add01Icon} />
       </button>
       {pop.open && (
         <div className="menu" role="menu" style={{ top: 26, left: 0, fontWeight: 400 }}>

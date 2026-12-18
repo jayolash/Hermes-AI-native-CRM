@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { Appearance } from "../Appearance";
 import { settingsTabs } from "../tabs";
-import { Billing, Connections, General, HermesPermissions, Members, Notifications, Profile } from "../panels";
+import { Billing, Connections, General, HermesPermissions, Members, Notifications, Profile, Security } from "../panels";
 
 const all = settingsTabs.flatMap((g) => g.items);
 
@@ -19,6 +19,7 @@ const PANELS: Record<string, () => React.ReactNode> = {
   profile: () => <Profile />,
   notifications: () => <Notifications />,
   appearance: () => <Appearance />,
+  security: () => <Security />,
   general: () => <General />,
   members: () => <Members />,
   // Connections reads ?connect=Slack (sent from Import), so it needs a Suspense boundary.
@@ -31,7 +32,16 @@ const PANELS: Record<string, () => React.ReactNode> = {
   billing: () => <Billing />,
 };
 
-export default async function SettingsTab({ params }: PageProps<"/settings/[tab]">) {
+// The tab is read inside Suspense so every settings link shares one prefetched shell.
+export default function SettingsTab({ params }: PageProps<"/settings/[tab]">) {
+  return (
+    <Suspense>
+      <Tab params={params} />
+    </Suspense>
+  );
+}
+
+async function Tab({ params }: { params: PageProps<"/settings/[tab]">["params"] }) {
   const { tab } = await params;
   const meta = all.find((t) => t.slug === tab);
   if (!meta) notFound();

@@ -201,7 +201,7 @@ It only sees what is on screen, so open panels and menus first to check what's i
 5. **Empty states E02–E04** for Contacts, Deals and Meetings when there is no data. Accounts already has E01.
 6. **Dark samples (D04, M04, H12, S06, 22):** compare the dark screens against these and fix any token mismatches.
 7. **Settings → Notifications and General have no Figma screens.** They were built in the S01 style. Confirm with the owner, or wait for designs.
-8. **Open question for the owner:** the current user is named **"Joseph Maiwada"** on the Accounts screens but **"Joseph Ade"** on Settings and Contacts in Figma. The app follows each screen as drawn (`currentUser = "Joseph Maiwada"` in `src/lib/data/accounts.ts`). Ask which name is right, then make it consistent.
+8. **Settled:** the current user is **"Joseph Ade"** everywhere (the owner chose it on 17 Dec 2026). `currentUser` in `src/lib/data/accounts.ts` is "Joseph Ade", and every "Joseph Maiwada" was renamed.
 9. **ESLint 10 peer warning** (§5).
 10. **Later: persistence.** Everything resets on reload. A backend, or at least `localStorage` for the stores, is a separate decision for the owner.
 

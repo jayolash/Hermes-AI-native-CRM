@@ -198,7 +198,7 @@ export function OwnerPicker({ owner, onPick }: { owner: string; onPick: (o: stri
   );
 }
 
-export const OWNERS = ["Joseph Maiwada", "Ada Nwosu", "Tom Briggs"];
+export const OWNERS = ["Joseph Ade", "Ada Nwosu", "Tom Briggs"];
 
 export function DetailList({ rows }: { rows: Row[] }) {
   return (

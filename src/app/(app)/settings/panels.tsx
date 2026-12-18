@@ -2,7 +2,7 @@
 
 /*
  * Settings panels (S01 Profile, S02 Members, S03 Connections, S04 Hermes and
- * permissions, S05 Billing, plus Notifications and General). Rows sit in
+ * permissions, S05 Billing, S07 Security, plus Notifications and General). Rows sit in
  * bordered blocks split by table lines. Every control here does something:
  * edits save on blur with a toast, toggles flip, menus act.
  */
@@ -11,23 +11,16 @@ import { useSearchParams } from "next/navigation";
 import {
   Add01Icon,
   ArrowDown01Icon,
-  Calendar03Icon,
   Cancel01Icon,
-  Clock01Icon,
   CreditCardIcon,
-  DollarCircleIcon,
-  GoogleDriveIcon,
-  Mail01Icon,
-  NotionIcon,
-  PencilEdit02Icon,
   Plug01Icon,
   Search01Icon,
-  SlackIcon,
 } from "@hugeicons/core-free-icons";
-import type { IconSvgElement } from "@hugeicons/react";
-import { Avatar, HermesLogo, Icon, Tag } from "@/components/ui";
+import { Avatar, HermesLogo, Icon, Tag, Toggle } from "@/components/ui";
 import { Toast } from "@/components/Toast";
 import { Modal, usePopover } from "@/components/Overlay";
+import { ShaderEffect } from "@figma/expressive-components";
+import * as stripes from "@/lib/custom-effects/thin-diagonal-lines";
 
 /* ---------------- Shared bits ---------------- */
 
@@ -38,10 +31,6 @@ function useToast() {
   return { say: (message: string, undo?: () => void) => setMsg({ message, undo }), node };
 }
 
-function Toggle({ label, on, onChange }: { label: string; on: boolean; onChange: (v: boolean) => void }) {
-  return <button className="toggle" role="switch" aria-checked={on} aria-label={label} onClick={() => onChange(!on)} />;
-}
-
 function Row({ title, sub, children }: { title: React.ReactNode; sub?: React.ReactNode; children?: React.ReactNode }) {
   return (
     <div className="settings-row">
@@ -50,6 +39,52 @@ function Row({ title, sub, children }: { title: React.ReactNode; sub?: React.Rea
         {sub && <div className="sub">{sub}</div>}
       </div>
       {children}
+    </div>
+  );
+}
+
+/** A row with an Edit button that opens an inline editor (S01 Writing style). */
+function EditRow({ title, value, shown, multiline, onSave }: { title: string; value: string; shown?: string; multiline?: boolean; onSave: (v: string) => void }) {
+  const [draft, setDraft] = useState<string | null>(null);
+  const save = () => {
+    if (draft == null) return;
+    if (draft.trim() && draft.trim() !== value) onSave(draft.trim());
+    setDraft(null);
+  };
+  if (draft == null)
+    return (
+      <Row title={title} sub={shown ?? value}>
+        <button className="btn btn-subtle" onClick={() => setDraft(value)}>
+          <Icon icon="edit" /> Edit
+        </button>
+      </Row>
+    );
+  return (
+    <div className="settings-row column">
+      <div>{title}</div>
+      {multiline ? (
+        <textarea autoFocus className="textarea" rows={3} aria-label={title} value={draft} onChange={(e) => setDraft(e.target.value)} />
+      ) : (
+        <input
+          autoFocus
+          className="input"
+          aria-label={title}
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") save();
+            if (e.key === "Escape") setDraft(null);
+          }}
+        />
+      )}
+      <div className="row-end">
+        <button className="btn btn-secondary" onClick={() => setDraft(null)}>
+          Cancel
+        </button>
+        <button className="btn btn-primary" onClick={save}>
+          Save
+        </button>
+      </div>
     </div>
   );
 }
@@ -79,7 +114,7 @@ export function Profile() {
   const [form, setForm] = useState({ name: "Joseph Ade", title: "Founder, Acme", email: "joseph@acme.co", tz: TIME_ZONES[0] });
   const [saved, setSaved] = useState(form);
   const [signature, setSignature] = useState("Best, Joseph · Acme");
-  const [editingSig, setEditingSig] = useState<string | null>(null);
+  const [callMe, setCallMe] = useState("Joseph");
   const [learn, setLearn] = useState(true);
   const [lang, setLang] = useState("English (UK)");
 
@@ -103,7 +138,7 @@ export function Profile() {
 
   return (
     <>
-      <div className="row-inline" style={{ gap: 12 }}>
+      <div className="row-inline" style={{ gap: 16 }}>
         {photo ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img className="profile-photo" src={photo} alt="Your photo" />
@@ -163,33 +198,24 @@ export function Profile() {
       <section>
         <h2>Writing style</h2>
         <div className="settings-block">
-          <Row title="Email signature" sub={editingSig == null ? signature : undefined}>
-            {editingSig == null && (
-              <button className="btn btn-subtle" onClick={() => setEditingSig(signature)}>
-                <Icon icon={PencilEdit02Icon} /> Edit
-              </button>
-            )}
-          </Row>
-          {editingSig != null && (
-            <div className="settings-row column">
-              <textarea autoFocus className="textarea" rows={3} value={editingSig} onChange={(e) => setEditingSig(e.target.value)} />
-              <div className="row-end">
-                <button className="btn btn-secondary" onClick={() => setEditingSig(null)}>
-                  Cancel
-                </button>
-                <button
-                  className="btn btn-primary"
-                  onClick={() => {
-                    setSignature(editingSig.trim() || signature);
-                    setEditingSig(null);
-                    say("Signature saved");
-                  }}
-                >
-                  Save
-                </button>
-              </div>
-            </div>
-          )}
+          <EditRow
+            title="What Hermes calls you"
+            value={callMe}
+            shown={`${callMe} · used in briefs, chats and drafts`}
+            onSave={(v) => {
+              setCallMe(v);
+              say(`Hermes will call you ${v}`);
+            }}
+          />
+          <EditRow
+            title="Email signature"
+            value={signature}
+            multiline
+            onSave={(v) => {
+              setSignature(v);
+              say("Signature saved");
+            }}
+          />
           <Row title="Let Hermes learn my tone" sub="From emails I send. Used for drafts written as me.">
             <Toggle
               label="Let Hermes learn my tone"
@@ -215,6 +241,182 @@ export function Profile() {
       </section>
       {node}
     </>
+  );
+}
+
+/* ---------------- S07 Security ---------------- */
+
+type Device = { id: string; name: string; where: string; current?: boolean };
+const DEVICES: Device[] = [
+  { id: "mac", name: "Chrome on Mac · This device", where: "Lagos, NG · Active now", current: true },
+  { id: "iphone", name: "Safari on iPhone", where: "Lagos, NG · Last active 2 hours ago" },
+  { id: "windows", name: "Chrome on Windows", where: "Ibadan, NG · Last active 3 days ago" },
+];
+
+export function Security() {
+  const { say, node } = useToast();
+  const [twoStep, setTwoStep] = useState(false);
+  const [settingUp, setSettingUp] = useState(false);
+  const [email, setEmail] = useState("joseph@acme.co");
+  const [changing, setChanging] = useState(false);
+  const [devices, setDevices] = useState(DEVICES);
+  const others = devices.filter((d) => !d.current);
+
+  const signOut = (ids: string[], message: string) => {
+    const before = devices;
+    setDevices(devices.filter((d) => !ids.includes(d.id)));
+    say(message, () => setDevices(before));
+  };
+
+  return (
+    <>
+      <section>
+        <h2>Sign-in</h2>
+        <div className="settings-block">
+          <Row
+            title="Two-step verification"
+            sub={twoStep ? "On · a code from your authenticator app is asked for at sign-in" : "Off · Hermes can send email for you, so we recommend turning this on"}
+          >
+            {twoStep ? (
+              <button
+                className="btn btn-secondary"
+                onClick={() => {
+                  setTwoStep(false);
+                  say("Two-step verification turned off", () => setTwoStep(true));
+                }}
+              >
+                Turn off
+              </button>
+            ) : (
+              <button className="btn btn-secondary" onClick={() => setSettingUp(true)}>
+                Set up
+              </button>
+            )}
+          </Row>
+          <Row title="Google account" sub={`${email} · used to sign in`}>
+            <button className="btn btn-subtle" onClick={() => setChanging(true)}>
+              Change
+            </button>
+          </Row>
+        </div>
+      </section>
+
+      <section>
+        <h2>Where you are signed in</h2>
+        <div className="settings-block">
+          {devices.map((d) => (
+            <Row key={d.id} title={d.name} sub={d.where}>
+              {!d.current && (
+                <button className="btn-link" onClick={() => signOut([d.id], `Signed out of ${d.name}`)}>
+                  Sign out
+                </button>
+              )}
+            </Row>
+          ))}
+        </div>
+      </section>
+
+      <button
+        className="btn btn-secondary btn-md"
+        style={{ alignSelf: "flex-start" }}
+        disabled={others.length === 0}
+        onClick={() => signOut(others.map((d) => d.id), `Signed out of ${others.length} other ${others.length === 1 ? "device" : "devices"}`)}
+      >
+        Sign out of all other devices
+      </button>
+
+      {settingUp && (
+        <TwoStepModal
+          onClose={() => setSettingUp(false)}
+          onDone={() => {
+            setSettingUp(false);
+            setTwoStep(true);
+            say("Two-step verification is on");
+          }}
+        />
+      )}
+      {changing && (
+        <ChangeEmailModal
+          current={email}
+          onClose={() => setChanging(false)}
+          onSave={(v) => {
+            setChanging(false);
+            setEmail(v);
+            say(`You now sign in with ${v}`);
+          }}
+        />
+      )}
+      {node}
+    </>
+  );
+}
+
+/** No Figma screen: the smallest set-up flow, an authenticator key and a 6-digit check. */
+function TwoStepModal({ onClose, onDone }: { onClose: () => void; onDone: () => void }) {
+  const [code, setCode] = useState("");
+  return (
+    <Modal
+      title="Set up two-step verification"
+      sub="Add Hermes to an authenticator app, then enter the 6-digit code it shows."
+      onClose={onClose}
+      width={440}
+      footer={
+        <>
+          <button className="btn btn-secondary" onClick={onClose}>
+            Cancel
+          </button>
+          <button className="btn btn-primary" disabled={code.length !== 6} onClick={onDone}>
+            Turn on
+          </button>
+        </>
+      }
+    >
+      <label className="field">
+        <span className="label-sm">Set-up key</span>
+        <input className="input" readOnly value="HRMS 7Q4K 2WXA 9PLM" onFocus={(e) => e.target.select()} />
+      </label>
+      <label className="field">
+        <span className="label-sm">6-digit code</span>
+        <input
+          autoFocus
+          className="input"
+          inputMode="numeric"
+          autoComplete="one-time-code"
+          placeholder="123456"
+          value={code}
+          onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+        />
+      </label>
+    </Modal>
+  );
+}
+
+/** No Figma screen: switch the Google account used to sign in. */
+function ChangeEmailModal({ current, onClose, onSave }: { current: string; onClose: () => void; onSave: (v: string) => void }) {
+  const [v, setV] = useState("");
+  const ok = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v) && v !== current;
+  return (
+    <Modal
+      title="Change sign-in account"
+      sub={`You sign in with ${current}. Hermes keeps your workspace and connections.`}
+      onClose={onClose}
+      width={440}
+      footer={
+        <>
+          <button className="btn btn-secondary" onClick={onClose}>
+            Cancel
+          </button>
+          <button className="btn btn-primary" disabled={!ok} onClick={() => onSave(v)}>
+            Continue with Google
+          </button>
+        </>
+      }
+    >
+      <label className="field">
+        <span className="label-sm">Google account</span>
+        <input autoFocus className="input" type="email" placeholder="you@company.com" value={v} onChange={(e) => setV(e.target.value)} />
+      </label>
+    </Modal>
   );
 }
 
@@ -334,7 +536,7 @@ export function Members() {
         {shown.length === 0 && <Row title={<span className="t-secondary">No one matches “{q}”.</span>} />}
         {shown.map((p) => (
           <div key={p.email} className="settings-row">
-            <Avatar name={p.name || p.email} size={20} />
+            <Avatar name={p.name || p.email} size={28} />
             <div className="text">
               <div>{p.name || p.email}</div>
               <div className="sub">{p.status === "Pending" ? "Invite sent 2 days ago" : p.email}</div>
@@ -469,15 +671,16 @@ function InviteModal({ onClose, existing, onInvite }: { onClose: () => void; exi
 
 /* ---------------- S03 Connections ---------------- */
 
-type Conn = { name: string; icon: IconSvgElement; sub: string; on: boolean; offSub?: string };
+// S03: each connection shows its 24px brand logo (exported from Figma to public/logos/apps).
+type Conn = { name: string; logo?: string; sub: string; on: boolean; offSub?: string };
 const INITIAL_CONNS: Conn[] = [
-  { name: "Gmail", icon: Mail01Icon, sub: "3 of 4 members connected · read, draft, send with approval", on: true },
-  { name: "Google Calendar", icon: Calendar03Icon, sub: "Read events and attendees · create events with approval", on: true },
-  { name: "Slack", icon: SlackIcon, sub: "14 client channels · read only", on: true },
-  { name: "Notion", icon: NotionIcon, sub: "Acme wiki · read only", on: true },
-  { name: "Google Drive", icon: GoogleDriveIcon, sub: "Clients folder · read only", on: true },
-  { name: "Xero", icon: DollarCircleIcon, sub: "Invoices · read, draft with approval", offSub: "Invoices · not connected", on: false },
-  { name: "Harvest", icon: Clock01Icon, sub: "Time tracking · read only", offSub: "Time tracking · needed for overage alerts", on: false },
+  { name: "Gmail", logo: "gmail.svg", sub: "3 of 4 members connected · read, draft, send with approval", on: true },
+  { name: "Google Calendar", logo: "google-calendar.svg", sub: "Read events and attendees · create events with approval", on: true },
+  { name: "Slack", logo: "slack.svg", sub: "14 client channels · read only", on: true },
+  { name: "Notion", logo: "notion.svg", sub: "Acme wiki · read only", on: true },
+  { name: "Google Drive", logo: "google-drive.svg", sub: "Clients folder · read only", on: true },
+  { name: "Xero", logo: "xero.png", sub: "Invoices · read, draft with approval", offSub: "Invoices · not connected", on: false },
+  { name: "Harvest", logo: "harvest.svg", sub: "Time tracking · read only", offSub: "Time tracking · needed for overage alerts", on: false },
 ];
 
 export function Connections() {
@@ -486,7 +689,7 @@ export function Connections() {
   const asked = params.get("connect");
   const [conns, setConns] = useState(() =>
     asked && !INITIAL_CONNS.some((c) => c.name.toLowerCase() === asked.toLowerCase())
-      ? [...INITIAL_CONNS, { name: asked, icon: Plug01Icon, sub: "Accounts and contacts · read only", offSub: "Import accounts and contacts", on: false }]
+      ? [...INITIAL_CONNS, { name: asked, sub: "Accounts and contacts · read only", offSub: "Import accounts and contacts", on: false }]
       : INITIAL_CONNS,
   );
   const [domains, setDomains] = useState(["gmail.com", "family.co"]);
@@ -510,7 +713,12 @@ export function Connections() {
         {conns.map((c) => (
           <div key={c.name} className={`settings-row ${asked && c.name.toLowerCase() === asked.toLowerCase() ? "flash" : ""}`}>
             <span className="conn-icon">
-              <Icon icon={c.icon} />
+              {c.logo ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={`/logos/apps/${c.logo}`} alt="" width={24} height={24} />
+              ) : (
+                <Icon icon={Plug01Icon} size={16} />
+              )}
             </span>
             <div className="text">
               <div>{c.name}</div>
@@ -562,11 +770,11 @@ function ManageMenu({ name, onSync, onDisconnect }: { name: string; onSync: () =
   const pop = usePopover();
   return (
     <span className="pop-anchor" {...pop.anchor}>
-      <button className="btn btn-subtle btn-sm" aria-expanded={pop.open} onClick={() => pop.setOpen(!pop.open)}>
+      <button className="btn btn-subtle" aria-expanded={pop.open} onClick={() => pop.setOpen(!pop.open)}>
         Manage
       </button>
       {pop.open && (
-        <div className="menu" role="menu" style={{ top: 30, right: 0, width: 190 }}>
+        <div className="menu" role="menu" style={{ top: 34, right: 0, width: 190 }}>
           <button className="menu-item" role="menuitem" onClick={() => (onSync(), pop.setOpen(false))}>
             Sync now
           </button>
@@ -613,7 +821,7 @@ function ChipRow({
           </span>
         )}
         <button className="btn btn-subtle" onClick={onEdit}>
-          <Icon icon={PencilEdit02Icon} /> {editing ? "Done" : "Edit"}
+          <Icon icon="edit" /> {editing ? "Done" : "Edit"}
         </button>
       </Row>
       {editing && (
@@ -668,7 +876,7 @@ export function HermesPermissions() {
     <>
       <section>
         <h2>Default level</h2>
-        <div className="segmented" role="radiogroup" aria-label="Default level">
+        <div className="segmented level-switch" role="radiogroup" aria-label="Default level">
           {["Read and suggest", "Draft for approval", "Act on routine work"].map((l) => (
             <button
               key={l}
@@ -717,7 +925,7 @@ export function HermesPermissions() {
       <div className="hermes-brief log-banner">
         <HermesLogo />
         <span style={{ flex: 1 }}>Every action Hermes takes is logged with its source. See the activity log.</span>
-        <button className="btn btn-subtle btn-sm on-blue" onClick={() => setLog(true)}>
+        <button className="btn btn-subtle" onClick={() => setLog(true)}>
           Activity log
         </button>
       </div>
@@ -774,8 +982,12 @@ export function Billing() {
   const { say, node } = useToast();
   const [plan, setPlan] = useState("Studio");
   const [choosing, setChoosing] = useState(false);
-  const [card, setCard] = useState({ brand: "Visa", last4: "4242", exp: "08/28" });
-  const [updating, setUpdating] = useState(false);
+  const [card, setCard] = useState<Card>({ brand: "Mastercard", last4: "4242", exp: "08/28" });
+  const [backup, setBackup] = useState<Card | null>(null);
+  const [cardModal, setCardModal] = useState<"main" | "backup" | null>(null);
+  const [balance, setBalance] = useState(0);
+  const [buying, setBuying] = useState(false);
+  const [topUp, setTopUp] = useState(false);
   const p = PLANS.find((x) => x.name === plan)!;
 
   const pdf = (inv: (typeof INVOICES)[number]) => {
@@ -792,9 +1004,7 @@ export function Billing() {
       <div className="settings-block plan-card">
         <div className="text">
           <div className="row-inline" style={{ gap: 8 }}>
-            <span className="t-label" style={{ fontSize: 15 }}>
-              {plan} plan
-            </span>
+            <span>{plan} plan</span>
             <Tag hue="green">Active</Tag>
           </div>
           <div className="sub">${p.price} per seat a month · 5 seats · renews 1 Jan 2027</div>
@@ -814,26 +1024,78 @@ export function Billing() {
       </section>
 
       <section>
+        <h2>Extra Hermes actions</h2>
+        <div className="settings-block">
+          <Row title={`Balance: ${balance.toLocaleString("en-GB")} actions`} sub="Used only after your plan’s 20,000 actions run out. Your spend limit still applies.">
+            <button className="btn btn-secondary" onClick={() => setBuying(true)}>
+              Buy actions
+            </button>
+          </Row>
+          <Row title="Auto top-up" sub="Buy 5,000 more actions when fewer than 500 are left">
+            <Toggle
+              label="Auto top-up"
+              on={topUp}
+              onChange={(v) => {
+                setTopUp(v);
+                say(v ? "Auto top-up is on" : "Auto top-up is off");
+              }}
+            />
+          </Row>
+        </div>
+      </section>
+
+      <section>
         <h2>Invoices</h2>
         <div className="settings-block">
           {INVOICES.map((inv) => (
             <Row key={inv.date} title={inv.date} sub="Studio · 5 seats">
               <span className="invoice-amt">{inv.amount}</span>
               <Tag hue="green">Paid</Tag>
-              <button className="btn btn-subtle btn-sm" onClick={() => pdf(inv)} aria-label={`Download invoice for ${inv.date} as PDF`}>
-                PDF
+              <button className="btn-link" onClick={() => pdf(inv)} aria-label={`Download invoice for ${inv.date} as PDF`}>
+                Download PDF
               </button>
             </Row>
           ))}
         </div>
       </section>
 
-      <div className="settings-block">
-        <Row title="Payment method" sub={`${card.brand} ending ${card.last4} · expires ${card.exp}`}>
-          <button className="btn btn-subtle" onClick={() => setUpdating(true)}>
-            <Icon icon={CreditCardIcon} /> Update
+      <div className="payment">
+        <div className="settings-block">
+          <div className="settings-row">
+            <CardLogo brand={card.brand} />
+            <div className="text">
+              <div>Payment method</div>
+              <div className="sub">{`${card.brand} ending ${card.last4} · expires ${card.exp}`}</div>
+            </div>
+            <button className="btn btn-subtle" onClick={() => setCardModal("main")}>
+              Update
+            </button>
+          </div>
+          {backup && (
+            <div className="settings-row">
+              <CardLogo brand={backup.brand} />
+              <div className="text">
+                <div>Backup card</div>
+                <div className="sub">{`${backup.brand} ending ${backup.last4} · expires ${backup.exp}`}</div>
+              </div>
+              <button
+                className="btn btn-subtle"
+                onClick={() => {
+                  const before = backup;
+                  setBackup(null);
+                  say("Backup card removed", () => setBackup(before));
+                }}
+              >
+                Remove
+              </button>
+            </div>
+          )}
+        </div>
+        {!backup && (
+          <button className="btn-link" onClick={() => setCardModal("backup")}>
+            <Icon icon={Add01Icon} size={16} color="var(--crm-text-accent)" /> Add a backup card
           </button>
-        </Row>
+        )}
       </div>
 
       {choosing && (
@@ -860,12 +1122,38 @@ export function Billing() {
           </div>
         </Modal>
       )}
-      {updating && (
+      {buying && (
+        <Modal title="Buy Hermes actions" sub="Charged to your payment method now. Extra actions never expire." onClose={() => setBuying(false)} width={520}>
+          <div className="plan-options" role="radiogroup" aria-label="Pack">
+            {PACKS.map((x) => (
+              <button
+                key={x.n}
+                role="radio"
+                aria-checked={false}
+                className="theme-option"
+                onClick={() => {
+                  setBalance(balance + x.n);
+                  setBuying(false);
+                  say(`${x.n.toLocaleString("en-GB")} actions added for $${x.price}`, () => setBalance(balance));
+                }}
+              >
+                <span className="t-label">{x.n.toLocaleString("en-GB")} actions</span>
+                <span style={{ fontSize: 18, fontWeight: 600 }}>${x.price}</span>
+                <span className="t-secondary t-caption">{x.sub}</span>
+              </button>
+            ))}
+          </div>
+        </Modal>
+      )}
+      {cardModal && (
         <CardModal
-          onClose={() => setUpdating(false)}
+          title={cardModal === "main" ? "Update payment method" : "Add a backup card"}
+          sub={cardModal === "main" ? "Charged on the 1st of each month." : "Used only if your main card is declined."}
+          onClose={() => setCardModal(null)}
           onSave={(c) => {
-            setCard(c);
-            setUpdating(false);
+            if (cardModal === "main") setCard(c);
+            else setBackup(c);
+            setCardModal(null);
             say(`${c.brand} ending ${c.last4} saved`);
           }}
         />
@@ -875,20 +1163,48 @@ export function Billing() {
   );
 }
 
+type Card = { brand: string; last4: string; exp: string };
+const PACKS = [
+  { n: 5000, price: 25, sub: "About a week of busy use" },
+  { n: 20000, price: 90, sub: "Saves 10%" },
+  { n: 50000, price: 200, sub: "Saves 20%" },
+];
+
+/** The 40×24 card mark: Figma's Mastercard logo, or a card icon for other brands. */
+function CardLogo({ brand }: { brand: string }) {
+  return (
+    <span className="card-logo">
+      {brand === "Mastercard" ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src="/logos/apps/mastercard.svg" alt="Mastercard" width={39.111} height={24} />
+      ) : (
+        <Icon icon={CreditCardIcon} size={20} />
+      )}
+    </span>
+  );
+}
+
+// S05 meters: the fill carries Figma's "Thin diagonal lines" shader (white, 40%, 45°, every 5px).
+const STRIPES = [{ setup: stripes.setup, render: stripes.render, manifest: stripes.manifest, params: { thickness: 1, angle: 45, spacing: 5, lineOpacity: 0.4000000059604645, lineColor: { r: 1, g: 1, b: 1, a: 1 } } }];
+
 function Usage({ label, value, pct, sub, full }: { label: string; value: string; pct: number; sub: string; full?: boolean }) {
   return (
     <div className="usage">
-      <span className="t-secondary t-caption">{label}</span>
-      <span className="t-label">{value}</span>
-      <span className={`usage-bar ${full ? "full" : ""}`} role="meter" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={label}>
-        <i style={{ width: `${pct}%` }} />
+      <span className="usage-label">{label}</span>
+      <span className="usage-value">{value}</span>
+      <span className="usage-bar" role="meter" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={label}>
+        <span className="usage-fill" style={{ width: `${pct}%` }}>
+          <ShaderEffect className="usage-shader" shaders={STRIPES}>
+            <i className={full ? "full" : undefined} />
+          </ShaderEffect>
+        </span>
       </span>
-      <span className="t-secondary t-caption">{sub}</span>
+      <span className="usage-sub">{sub}</span>
     </div>
   );
 }
 
-function CardModal({ onClose, onSave }: { onClose: () => void; onSave: (c: { brand: string; last4: string; exp: string }) => void }) {
+function CardModal({ title, sub, onClose, onSave }: { title: string; sub: string; onClose: () => void; onSave: (c: Card) => void }) {
   const [num, setNum] = useState("");
   const [exp, setExp] = useState("");
   const digits = num.replace(/\D/g, "");
@@ -896,8 +1212,8 @@ function CardModal({ onClose, onSave }: { onClose: () => void; onSave: (c: { bra
   const ok = digits.length >= 12 && /^(0[1-9]|1[0-2])\/\d\d$/.test(exp);
   return (
     <Modal
-      title="Update payment method"
-      sub="Charged on the 1st of each month."
+      title={title}
+      sub={sub}
       onClose={onClose}
       width={440}
       footer={
