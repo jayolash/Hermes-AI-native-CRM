@@ -7,6 +7,7 @@
  * the command menu (H03).
  */
 import { useRef, useState } from "react";
+import Link from "next/link";
 import {
   Add01Icon,
   Attachment01Icon,
@@ -23,6 +24,10 @@ import {
   Calendar03Icon,
   TaskDone01Icon,
   UserIcon,
+  GoogleIcon,
+  SlackIcon,
+  NoteIcon,
+  Settings01Icon,
 } from "@hugeicons/core-free-icons";
 import { Avatar, CompanyLogo, Icon } from "./ui";
 import { usePopover } from "./Overlay";
@@ -49,7 +54,16 @@ const mentionGroups = [
   { group: "Deals", icon: DashboardSquare01Icon, items: [{ label: "Launch page · Notion" }, { label: "2026 renewal · Asana" }] },
 ];
 
-const SOURCES = ["Gmail", "Google Calendar", "Slack", "Notion", "Google Drive", "Records"];
+// H01b: what Hermes can search. Web is off until you turn it on.
+const SOURCES = [
+  { name: "Gmail", icon: GoogleIcon, meta: "38 new" },
+  { name: "Google Calendar", icon: Calendar03Icon, meta: "4 today" },
+  { name: "Slack", icon: SlackIcon, meta: "#client channels" },
+  { name: "Records", icon: Building03Icon, meta: "Accounts, contacts, deals" },
+  { name: "Knowledge", icon: NoteIcon, meta: "12 docs" },
+  { name: "Web", icon: GlobeIcon, meta: "Off by default" },
+];
+const DEFAULT_SOURCES = SOURCES.filter((s) => s.name !== "Web").map((s) => s.name);
 const MODELS = [
   { name: "Sonnet 5", sub: "Fast and capable. Best for most work." },
   { name: "Opus 5", sub: "Deepest reasoning for long, hard questions." },
@@ -58,21 +72,46 @@ const MODELS = [
 
 function SourcesPicker({ sources, setSources }: { sources: string[]; setSources: (s: string[]) => void }) {
   const pop = usePopover();
-  const label = sources.length === SOURCES.length ? "All sources" : sources.length === 0 ? "No sources" : sources.length === 1 ? sources[0] : `${sources.length} sources`;
+  // Opens below the chip (H01b), or above it when there is no room below.
+  const [up, setUp] = useState(false);
+  // H01 calls the default set (everything but Web) "All sources".
+  const isDefault = sources.length === DEFAULT_SOURCES.length && DEFAULT_SOURCES.every((s) => sources.includes(s));
+  const label = isDefault || sources.length === SOURCES.length ? "All sources" : sources.length === 0 ? "No sources" : sources.length === 1 ? sources[0] : `${sources.length} sources`;
+  const toggle = (name: string) => setSources(sources.includes(name) ? sources.filter((x) => x !== name) : [...sources, name]);
   return (
     <span className="pop-anchor" {...pop.anchor}>
-      <button className="sources-chip" aria-expanded={pop.open} onClick={() => pop.setOpen(!pop.open)}>
+      <button
+        className="sources-chip"
+        aria-expanded={pop.open}
+        onClick={(e) => {
+          setUp(e.currentTarget.getBoundingClientRect().bottom + 320 > window.innerHeight);
+          pop.setOpen(!pop.open);
+        }}
+      >
         <Icon icon={GlobeIcon} /> {label} <Icon icon={ArrowDown01Icon} />
       </button>
       {pop.open && (
-        <div className="menu" role="menu" style={{ bottom: 30, left: 0, width: 220 }}>
-          <div className="menu-label">Hermes may read</div>
-          {SOURCES.map((s) => (
-            <label key={s} className="menu-item">
-              <input type="checkbox" className="checkbox" checked={sources.includes(s)} onChange={() => setSources(sources.includes(s) ? sources.filter((x) => x !== s) : [...sources, s])} />
-              {s}
-            </label>
-          ))}
+        <div className={`sources-pop${up ? " up" : ""}`} role="menu" aria-label="Sources">
+          <div className="sources-head">
+            <span>Hermes can search</span>
+            <button onClick={() => setSources([])}>Clear</button>
+          </div>
+          {SOURCES.map((s) => {
+            const on = sources.includes(s.name);
+            return (
+              <button key={s.name} className="sources-row" role="menuitemcheckbox" aria-checked={on} onClick={() => toggle(s.name)}>
+                <span className={`src-check${on ? " on" : ""}`}>{on && <Icon icon={Tick02Icon} size={10} color="var(--crm-icon-on-inverse)" />}</span>
+                <Icon icon={s.icon} size={16} />
+                <span className="name">{s.name}</span>
+                <span className="meta">{s.meta}</span>
+              </button>
+            );
+          })}
+          <div className="sources-divider" />
+          <Link href="/settings/connections" className="sources-row foot" role="menuitem" onClick={() => pop.setOpen(false)}>
+            <Icon icon={Settings01Icon} color="var(--crm-icon-muted)" />
+            <span className="name">Manage connected sources</span>
+          </Link>
         </div>
       )}
     </span>
@@ -117,7 +156,7 @@ export function Composer({
   const [text, setText] = useState("");
   const [menu, setMenu] = useState<MenuKind>(null);
   const [files, setFiles] = useState<string[]>([]);
-  const [sources, setSources] = useState<string[]>(SOURCES);
+  const [sources, setSources] = useState<string[]>(DEFAULT_SOURCES);
   const [model, setModel] = useState(MODELS[0].name);
   const ref = useRef<HTMLTextAreaElement>(null);
 
