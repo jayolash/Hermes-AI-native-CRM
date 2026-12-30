@@ -1107,6 +1107,32 @@ body:not(:has(.sidenav)) .toast { left: 50%; }
 .approval-row.selected {
   background: var(--crm-bg-row-selected);
 }
+/* Figma D01 v2 "Approval card": the brief's approvals sit in one bordered card. */
+.approval-card {
+  margin-top: 12px;
+  border: 1px solid var(--crm-border-default);
+  border-radius: 10px;
+  background: var(--crm-bg-surface);
+  overflow: hidden;
+}
+.approval-card .approval-row {
+  padding: 12px 16px;
+}
+.approval-card .approval-row:last-child {
+  border-bottom: 0;
+}
+.approval-card .icon-tile {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 5px;
+  background: var(--crm-bg-control-subtle);
+}
+.approval-card .approval-row.selected .icon-tile {
+  background: var(--crm-bg-surface);
+}
 .approval-row .text {
   flex: 1;
   min-width: 0;
@@ -1777,6 +1803,11 @@ body:not(:has(.sidenav)) .toast { left: 50%; }
 .suggest-box .btn {
   width: 100%;
   justify-content: flex-start;
+  gap: 8px;
+  font-size: 13px;
+}
+.suggest-box .btn svg {
+  flex-shrink: 0;
 }
 
 /* ================= Workflow editor (14.6) ================= */

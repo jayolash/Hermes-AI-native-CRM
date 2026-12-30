@@ -144,7 +144,7 @@ To regenerate the illustrations after a design change: `node scripts/build-illus
   - Full page at `/accounts/[id]` (06 v2).
   - Saved views, column settings (drag, show/hide, Hermes column), sort, filters (chips, condition editor, "describe a filter to Hermes"), bulk bar, new account with Hermes lookup, CSV import (3 steps), delete and merge modals, the Ask Hermes panel, empty and no-results states.
 - **Contacts (C01/C02):** Figma people, record panel (brief, details, activity, schedule, add note), views, columns, sort, filters, new contact, CSV import.
-- **Deals (C03–C05, C07):** board and list views, drag between stages, Hermes stage suggestion, sort, the C07 cascading filter menu, new deal, CSV import, stage menus, add stage, card menu (open account, move, delete).
+- **Deals (C03–C05, C07):** board and list views, drag between stages, Hermes stage suggestion, sort, the C07 cascading filter menu, new deal, CSV import, stage menus, add stage, card menu (open account, move, delete). Deal data follows C04 as updated on 30 Dec; C03, C05, C06 and C07 in Figma still show the older data.
 - **Hermes v2 (30 Dec):** thinking line with app logos, approval card with "Who gets it" and "Undo", 10 second undo on sent emails, import with merges, small changes done with Undo. Links to try: `/hermes?ask=Import these leads and assign them to the sales team` (opens with a sample file) and `/hermes?ask=Remind me to call Nan Yu on Thursday at 10`.
 - **Hermes (H01–H12, PR 5):** chat start screen, @mention and /command menus, a scripted answer flow, attach, sources and model pickers, share and more menus.
 - **Daily Brief (D01–D03, D05)**, plus a day-one variant (O07).

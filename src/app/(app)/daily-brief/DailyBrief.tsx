@@ -308,19 +308,21 @@ export function DailyBrief() {
                   ))}
               </>
             ) : (
-              approvals.map((a) => (
-                <div key={a.id} className={`approval-row ${reviewing === a.id ? "selected" : ""}`}>
-                  <Icon icon={a.icon} />
-                  <div className="text">
-                    <div className="title">{a.title}</div>
-                    <div className="sub truncate">{a.sub}</div>
+              <div className="approval-card">
+                {approvals.map((a) => (
+                  <div key={a.id} className={`approval-row ${reviewing === a.id ? "selected" : ""}`}>
+                    <span className="icon-tile"><Icon icon={a.icon} /></span>
+                    <div className="text">
+                      <div className="title">{a.title}</div>
+                      <div className="sub truncate">{a.sub}</div>
+                    </div>
+                    <span className="undo-note">{a.undoNote}</span>
+                    <button className="btn btn-subtle" onClick={() => setReviewing(a.id)}>
+                      Review
+                    </button>
                   </div>
-                  <span className="undo-note">{a.undoNote}</span>
-                  <button className="btn btn-subtle" onClick={() => setReviewing(a.id)}>
-                    Review
-                  </button>
-                </div>
-              ))
+                ))}
+              </div>
             )}
           </section>
 

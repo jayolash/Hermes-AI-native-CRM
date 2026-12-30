@@ -54,13 +54,12 @@ const accName = (c: Contact) => accOf(c.account)?.name ?? c.account;
 
 const OPEN_DEALS: Record<string, string> = {
   notion: "Launch page · $30,000",
-  framer: "Q1 retainer · $24,000",
+  framer: "Onboarding videos · $22,000",
   stripe: "Docs redesign · $80,000",
   asana: "2026 renewal · $48,000",
-  perplexity: "Brand refresh · $18,000",
+  perplexity: "Brand refresh · $24,000",
   zoom: "Case study series · $12,000",
   anthropic: "Pitch deck and site · $35,000",
-  slack: "Onboarding videos · $22,000",
   paypal: "Config microsite · $60,000",
 };
 

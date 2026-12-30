@@ -22,6 +22,7 @@ import {
   Alert02Icon,
   ArrowDown01Icon,
   ArrowRight01Icon,
+  ArrowRight02Icon,
   ArrowDown03Icon,
   Building03Icon,
   Calendar01Icon,
@@ -964,6 +965,9 @@ function DealCard({
   const pop = usePopover();
   const acc = accountIdFor(d.account);
   const suggest = showSuggestion && d.suggestion;
+  // Figma C04: the banner marks any deal at risk; only a long silence turns the
+  // next step and the day count red (Asana at 37d, not Notion at 2d).
+  const overdue = d.atRisk && d.days >= 30;
   // At-risk deals sit inside a rose frame with a "This deal is at risk" strip
   // on top (C03); the frame is then what gets dragged.
   const drag = {
@@ -1087,8 +1091,8 @@ function DealCard({
         </div>
       )}
       {show.next && (
-        <div className={`next-step ${d.atRisk ? "risk" : ""}`}>
-          <Icon icon={SparklesIcon} size={12} color={d.atRisk ? "var(--crm-tag-rose-fg)" : "var(--crm-icon-muted)"} />
+        <div className={`next-step ${overdue ? "risk" : ""}`}>
+          <Icon icon={SparklesIcon} size={12} color={overdue ? "var(--crm-tag-rose-fg)" : "var(--crm-icon-muted)"} />
           <span className="truncate">{d.next}</span>
         </div>
       )}
@@ -1101,7 +1105,7 @@ function DealCard({
             </span>
           </p>
           <button className="btn btn-primary" onClick={onAccept}>
-            Move to {d.suggestion.to}
+            Move to next stage <Icon icon={ArrowRight02Icon} color="var(--crm-icon-on-inverse)" />
           </button>
         </div>
       )}
@@ -1114,8 +1118,8 @@ function DealCard({
           </>
         )}
         {show.days && d.days > 0 && (
-          <span className={`days ${d.atRisk ? "risk" : ""}`}>
-            <Icon icon={Clock01Icon} size={12} color={d.atRisk ? "var(--crm-text-danger)" : "var(--crm-icon-muted)"} />
+          <span className={`days ${overdue ? "risk" : ""}`}>
+            <Icon icon={Clock01Icon} size={12} color={overdue ? "var(--crm-text-danger)" : "var(--crm-icon-muted)"} />
             {d.days}d
           </span>
         )}
