@@ -499,7 +499,7 @@ Screens 04 v2, 05 v2 and 06 v2 restyle the account panel and page. Use this styl
 - C01 Contacts list: Accounts table pattern; columns Name (Person), Account (logo cell cloned from Accounts table), Title, Email, Relationship (Tag: Champion green, Decision maker/Exec sponsor purple, At risk amber, Cold rose, New blue), Last touch, Next step.
 - C02 Contact record: 560px side panel (arrows, open full, more, close), 40px avatar header, quick actions, Hermes brief (tag/blue), properties, Recent activity (24px round icon tiles).
 - C03 Deals pipeline: board of stage columns (bg/surface-header, radius 10) with count and value; deal cards (logo + account, title, value, owner avatar, Hermes next step with sparkles icon above a border/table divider).
-- C04 Hermes stage suggestion: border/focus 1.5 on the card + inline tag/blue suggestion with one button, "Move to next stage →". Updated 30 Dec 2026: Q1 retainer is now a Notion deal in Lead with the "This deal is at risk" banner. The banner marks any at-risk deal; the red next step and red day count only show after 30 days of silence.
+- C04 Hermes stage suggestion: border/focus 1.5 on the card + inline tag/blue suggestion with one button, "Move to next stage →" (the text above it names the stage, here Negotiation). Updated 30 Dec 2026: Q1 retainer is now a Notion deal in Lead with the "This deal is at risk" banner. The banner marks any at-risk deal; the red next step and red day count only show after 30 days of silence.
 - C05 Drag: dashed placeholder at source, border/focus column and a bg/accent drop line at the target, ghost card rotated -3° with panel shadow.
 - C06 Deal record: panel with a 5-segment stage track, Hermes explanation + next actions, properties, tasks.
 

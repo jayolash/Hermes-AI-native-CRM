@@ -3,7 +3,7 @@
 /*
  * Deals pipeline (C03-C07).
  * - Board of stage columns; drag a card to move it (C05).
- * - Hermes suggests stage moves inline (C04): "Move to Won" / "Not yet".
+ * - Hermes suggests stage moves inline (C04): "Move to next stage".
  * - At-risk deals sit in a rose frame headed "This deal is at risk", with a red day count.
  * - Search, Sort, cascading Filters (Hermes signals + Deal fields) and a Board / List toggle.
  * - New deal, Import CSV, per-stage menus and Add stage.

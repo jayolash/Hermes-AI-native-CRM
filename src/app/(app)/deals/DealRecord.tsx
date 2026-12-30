@@ -4,7 +4,7 @@
  * C06 deal record. Opens over the right of the board when a card is clicked.
  * - Arrows step through the deals in board order; ↗ opens the account.
  * - The stage track is clickable: click a stage to move the deal there.
- * - Hermes's note offers the next move (e.g. "Move to Won") and a draft.
+ * - Hermes's note offers the next move (e.g. "Move to Negotiation") and a draft.
  * - Tasks tick off in place.
  */
 import Link from "next/link";
