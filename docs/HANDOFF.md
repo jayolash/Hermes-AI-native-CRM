@@ -199,7 +199,7 @@ It only sees what is on screen, so open panels and menus first to check what's i
 1. **Done in PR 5 and earlier:** deal record (C06), command menu (K01/K02), Knowledge (B03), Skills (B04), Hermes H06–H12. Agents (B01/B02) are out of v1.
 2. **Notifications N01** still says "Approve and send" and has no Undo. Ask the owner whether it should follow the v2 approval rules.
 3. **Import review panel and import receipt** have no Figma screen; they follow H08 v2 and H09 v2. Confirm with the owner.
-4. **Meetings follow-up draft and "Send to clients" on a report** still use the old send flow without the 10 second hold.
+4. **"Send to clients" on a report (H06)** still sends straight away with the normal 5 second Undo message, not the v2 approval card.
 5. **Empty states E02–E04** for Contacts, Deals and Meetings when there is no data. Accounts already has E01.
 6. **Dark samples (D04, M04, H12, S06, 22):** compare the dark screens against these and fix any token mismatches.
 7. **Settings → Notifications and General have no Figma screens.** They were built in the S01 style. Confirm with the owner, or wait for designs.
