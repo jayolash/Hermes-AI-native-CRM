@@ -21,7 +21,6 @@ import {
   Mail01Icon,
   Calendar03Icon,
   GoogleIcon,
-  SlackIcon,
   NoteIcon,
   Settings01Icon,
   PencilEdit02Icon,
@@ -30,7 +29,7 @@ import {
   SparklesIcon,
   DollarCircleIcon,
 } from "@hugeicons/core-free-icons";
-import { Icon, MaskIcon } from "./ui";
+import { AppLogo, Icon, MaskIcon, type AppName } from "./ui";
 import { usePopover } from "./Overlay";
 import { accounts } from "@/lib/data/accounts";
 import { initialContacts } from "@/lib/data/contacts";
@@ -95,10 +94,10 @@ function menuGroups(kind: MenuKind, query: string) {
 }
 
 // H01b: what Hermes can search. Web is off until you turn it on.
-const SOURCES = [
+const SOURCES: { name: string; icon: IconSvgElement | null; app?: AppName; meta: string }[] = [
   { name: "Gmail", icon: GoogleIcon, meta: "38 new" },
   { name: "Google Calendar", icon: Calendar03Icon, meta: "4 today" },
-  { name: "Slack", icon: SlackIcon, meta: "#client channels" },
+  { name: "Slack", icon: null, app: "slack", meta: "#client channels" },
   { name: "Records", icon: Building03Icon, meta: "Accounts, contacts, deals" },
   { name: "Knowledge", icon: NoteIcon, meta: "12 docs" },
   { name: "Web", icon: GlobeIcon, meta: "Off by default" },
@@ -141,7 +140,7 @@ function SourcesPicker({ sources, setSources }: { sources: string[]; setSources:
             return (
               <button key={s.name} className="sources-row" role="menuitemcheckbox" aria-checked={on} onClick={() => toggle(s.name)}>
                 <span className={`src-check${on ? " on" : ""}`}>{on && <Icon icon={Tick02Icon} size={10} color="var(--crm-icon-on-inverse)" />}</span>
-                <Icon icon={s.icon} size={16} />
+                {s.app ? <AppLogo app={s.app} size={16} /> : s.icon && <Icon icon={s.icon} size={16} />}
                 <span className="name">{s.name}</span>
                 <span className="meta">{s.meta}</span>
               </button>
@@ -207,7 +206,8 @@ export function Composer({
   working?: boolean;
   /** H11: a note above the input, e.g. a source Hermes can't reach. */
   banner?: ReactNode;
-  onSend?: (text: string) => void;
+  /** Gets the text and the names of any attached files. */
+  onSend?: (text: string, files: string[]) => void;
   onStop?: () => void;
 }) {
   const [text, setText] = useState("");
@@ -251,7 +251,7 @@ export function Composer({
 
   const send = () => {
     if (!text.trim() || working) return;
-    onSend?.(text.trim());
+    onSend?.(text.trim(), files);
     setText("");
     setFiles([]);
     setMenu(null);

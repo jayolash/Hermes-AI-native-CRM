@@ -3,8 +3,10 @@
 /*
  * Daily Brief (D01-D05). Home screen.
  * - Review opens a 460px side panel (D02); arrows step through approvals.
- * - Approve removes the item and shows a toast with Undo. When none are
- *   left, the section collapses to a green receipt (D03).
+ * - Nothing is sent from the list itself (v2): each row says whether it can be
+ *   undone, and Review is the only button. Sending from the panel removes the
+ *   item and shows a toast with Undo for 10 seconds. When none are left, the
+ *   section collapses to a green receipt (D03).
  * - Ticking a task strikes it through and moves it to the bottom (D05).
  */
 import { useCallback, useState } from "react";
@@ -33,19 +35,28 @@ import { usePopover } from "@/components/Overlay";
 import { Composer } from "@/components/Composer";
 import { Toast } from "@/components/Toast";
 import { DraftEditor } from "@/components/DraftEditor";
+import { Fact } from "@/components/Fact";
 import { accounts } from "@/lib/data/accounts";
+import { addedTasks } from "@/lib/store/tasks";
 
 type Approval = {
   id: string;
   title: string;
   sub: string;
   icon: IconSvgElement;
-  quickApprove: boolean;
   kind: "email" | "invoice" | "report";
   to: string[];
   subject: string;
   draft: string;
   note: string;
+  /** Caption on the row: can it be undone? */
+  undoNote: string;
+  /** The two facts above the footer of the review panel. */
+  who: string;
+  undo: string;
+  /** Label of the send button. */
+  sendTo: string;
+  sentAt?: number;
   /** Toast once it is approved (D03: "Invoice #1051 sent"). */
   sent: string;
 };
@@ -56,13 +67,16 @@ const initialApprovals: Approval[] = [
     title: "Reply to Nan Yu · Notion",
     sub: "Confirms the 18 Dec launch and offers a call on Thursday.",
     icon: Mail01Icon,
-    quickApprove: true,
     kind: "email",
     to: ["Nan Yu"],
     subject: "Re: Launch page timing",
     draft:
       "Hi Nan,\n\nGreat to hear the copy works for your team. We’re confirmed for Wednesday 18 December, and I’ll send the final preview on Monday.\n\nThursday at 10:00 works for a status call. I’ll send an invite.\n\nBest,\nJoseph",
     note: "Drafted from Nan’s Sunday email, in your usual tone with Notion.",
+    undoNote: "Undo within 10s of sending",
+    who: "Nan Yu only, from your Gmail",
+    undo: "10 seconds after sending, then not possible",
+    sendTo: "Send to Nan Yu",
     sent: "Reply sent to Nan Yu",
   },
   {
@@ -70,13 +84,16 @@ const initialApprovals: Approval[] = [
     title: "Send invoice #1051 to Framer",
     sub: "$900 overage for 6 hours, agreed on Friday’s call.",
     icon: DollarCircleIcon,
-    quickApprove: true,
     kind: "invoice",
     to: ["Noah Okafor"],
     subject: "Invoice #1051: 6 hours over retainer",
     draft:
       "Hi Noah,\n\nAs agreed on Friday’s call, here is invoice #1051 for the 6 hours over this month’s retainer: $900 at $150 an hour, due in 30 days.\n\nThanks,\nJoseph",
     note: "Drafted from Friday’s call notes and this month’s timesheet.",
+    undoNote: "Can be voided, not unsent",
+    who: "Noah Okafor only, from your Gmail",
+    undo: "Not possible once sent. You can void the invoice",
+    sendTo: "Send to Noah Okafor",
     sent: "Invoice #1051 sent",
   },
   {
@@ -84,13 +101,16 @@ const initialApprovals: Approval[] = [
     title: "Share weekly report with 4 clients",
     sub: "Hours, highlights and next week’s plan for each retainer.",
     icon: NoteIcon,
-    quickApprove: false,
     kind: "report",
     to: ["Nan Yu", "Noah Okafor", "David Okafor", "Linda Obi"],
     subject: "Your weekly report: 14 December",
     draft:
       "Hi all,\n\nHere is this week’s report for your retainer: hours used, highlights and next week’s plan. Each of you gets your own copy.\n\nReply here if anything looks off.\n\nBest,\nJoseph",
     note: "Built from this week’s logged hours, meetings and tasks on each account.",
+    undoNote: "Undo within 10s of sending",
+    who: "4 clients, one copy each, from your Gmail",
+    undo: "10 seconds after sending, then not possible",
+    sendTo: "Send to 4 clients",
     sent: "Weekly report shared with 4 clients",
   },
 ];
@@ -129,12 +149,17 @@ const watch = [
   { id: "framer", tag: "Over hours", hue: "amber" as const, note: "Over retainer hours; invoice ready for approval." },
 ];
 
-const overnight = [
-  "Logged 12 emails to 5 accounts",
-  "Updated the Client plan for Notion from Sunday’s email",
-  "Prepared notes for today’s 4 meetings",
-  "Moved “Security add-on” to Discovery after Apple’s reply",
+// Small changes Hermes made on its own. The ones that are easy to reverse have Undo.
+const overnight: { id: string; text: string; undo?: string }[] = [
+  { id: "o1", text: "Logged 12 emails to 5 accounts" },
+  { id: "o2", text: "Updated the Client plan for Notion from Sunday’s email", undo: "Client plan for Notion put back as it was" },
+  { id: "o3", text: "Prepared notes for today’s 4 meetings" },
+  { id: "o4", text: "Moved “Security add-on” to Discovery after Apple’s reply", undo: "“Security add-on” moved back" },
 ];
+
+const UNDO_MS = 10_000;
+const timestamp = () => Date.now();
+const canUndo = (a: Approval) => a.kind !== "invoice" && (a.sentAt ?? 0) + UNDO_MS > Date.now();
 
 const acc = (id: string) => accounts.find((a) => a.id === id) ?? accounts[0];
 
@@ -152,29 +177,49 @@ export function DailyBrief() {
   const [approvals, setApprovals] = useState(initialApprovals);
   const [approved, setApproved] = useState<Approval[]>([]);
   const [showApproved, setShowApproved] = useState(false);
-  const [tasks, setTasks] = useState(initialTasks);
+  const [tasks, setTasks] = useState<Task[]>(() => [...addedTasks().map((t) => ({ ...t, done: false })), ...initialTasks]);
+  const [undone, setUndone] = useState<string[]>([]);
   const [reviewing, setReviewing] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState(false);
-  const [toast, setToast] = useState<{ message: string; undo?: () => void } | null>(null);
+  const [toast, setToast] = useState<{ message: string; undo?: () => void; action?: { label: string; run: () => void }; duration?: number } | null>(null);
   const closeToast = useCallback(() => setToast(null), []);
 
-  const approve = (id: string) => {
-    const before = approvals;
+  // Puts items back on the list, in their original order.
+  const putBack = (items: Approval[]) => {
+    setApproved((done) => done.filter((a) => !items.some((i) => i.id === a.id)));
+    setApprovals((all) => [...all.filter((a) => !items.some((i) => i.id === a.id)), ...items].sort((a, b) => a.id.localeCompare(b.id)));
+  };
+
+  const send = (id: string) => {
     const item = approvals.find((a) => a.id === id)!;
+    const idx = approvals.indexOf(item);
     const rest = approvals.filter((a) => a.id !== id);
+    const sent = { ...item, sentAt: timestamp() };
+    // Sent in the last 10 seconds: Undo takes all of these back together.
+    const recent = [...approved.filter(canUndo), ...(item.kind === "invoice" ? [] : [sent])];
     setApprovals(rest);
-    setApproved((done) => [...done, item]);
-    const idx = before.findIndex((a) => a.id === id);
-    // If the review panel is open, move on to the next item (or close it).
-    if (reviewing) setReviewing(rest.length ? rest[Math.min(idx, rest.length - 1)].id : null);
-    setToast({
-      message: item.sent,
-      undo: () => {
-        setApprovals(before);
-        setApproved((done) => done.filter((a) => a.id !== id));
-      },
-    });
+    setApproved([...approved, sent]);
+    // The review panel moves on to the next item, or closes.
+    setReviewing(rest.length ? rest[Math.min(idx, rest.length - 1)].id : null);
+    if (item.kind === "invoice")
+      setToast({
+        message: item.sent,
+        duration: UNDO_MS,
+        action: {
+          label: "Void invoice",
+          run: () => {
+            setApproved((done) => done.filter((a) => a.id !== id));
+            setToast({ message: "Invoice #1051 voided" });
+          },
+        },
+      });
+    else
+      setToast({
+        message: recent.length > 1 ? `${recent.length} sent` : item.sent,
+        duration: UNDO_MS,
+        undo: () => putBack(recent.filter(canUndo)),
+      });
   };
 
   // Reject or snooze drops the item from today's list, with Undo.
@@ -270,14 +315,10 @@ export function DailyBrief() {
                     <div className="title">{a.title}</div>
                     <div className="sub truncate">{a.sub}</div>
                   </div>
+                  <span className="undo-note">{a.undoNote}</span>
                   <button className="btn btn-subtle" onClick={() => setReviewing(a.id)}>
                     Review
                   </button>
-                  {a.quickApprove && (
-                    <button className="btn btn-primary" onClick={() => approve(a.id)}>
-                      <Icon icon={Tick02Icon} color="var(--crm-icon-on-inverse)" /> Approve
-                    </button>
-                  )}
                 </div>
               ))
             )}
@@ -308,11 +349,30 @@ export function DailyBrief() {
               <span className="count">{overnight.length}</span>
               <span className="meta">See all</span>
             </div>
-            {overnight.map((o) => (
-              <div key={o} className="done-row">
-                <Icon icon={CheckmarkCircle02Icon} color="var(--crm-tag-green-fg)" /> {o}
-              </div>
-            ))}
+            {overnight.map((o) => {
+              const off = undone.includes(o.id);
+              return (
+                <div key={o.id} className={`done-row${off ? " undone" : ""}`}>
+                  <Icon icon={CheckmarkCircle02Icon} color={off ? "var(--crm-icon-muted)" : "var(--crm-tag-green-fg)"} />
+                  <span className="grow">{o.text}</span>
+                  {o.undo &&
+                    (off ? (
+                      <span>Undone</span>
+                    ) : (
+                      <button
+                        className="link-btn"
+                        aria-label={`Undo: ${o.text}`}
+                        onClick={() => {
+                          setUndone([...undone, o.id]);
+                          setToast({ message: o.undo!, undo: () => setUndone((all) => all.filter((x) => x !== o.id)) });
+                        }}
+                      >
+                        Undo
+                      </button>
+                    ))}
+                </div>
+              );
+            })}
           </section>
         </div>
       </div>
@@ -448,6 +508,10 @@ export function DailyBrief() {
               <span>{current.note}</span>
             </div>
           </div>
+          <div className="facts">
+            <Fact label="Who gets it">{current.who}</Fact>
+            <Fact label="Undo">{current.undo}</Fact>
+          </div>
           <div className="panel-footer review-footer">
             <button className="btn btn-subtle" onClick={() => reject(current.id)}>
               Reject
@@ -460,16 +524,16 @@ export function DailyBrief() {
               className="btn btn-primary"
               onClick={() => {
                 setEditing(false);
-                approve(current.id);
+                send(current.id);
               }}
             >
-              <Icon icon={SentIcon} color="var(--crm-icon-on-inverse)" /> Approve and send
+              <Icon icon={SentIcon} color="var(--crm-icon-on-inverse)" /> {current.sendTo}
             </button>
           </div>
         </aside>
       )}
 
-      {toast && <Toast message={toast.message} onUndo={toast.undo} onClose={closeToast} />}
+      {toast && <Toast message={toast.message} onUndo={toast.undo} action={toast.action} duration={toast.duration} onClose={closeToast} />}
     </div>
   );
 }

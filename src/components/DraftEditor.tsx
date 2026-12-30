@@ -21,6 +21,13 @@ const REWRITES: { label: string; run: (t: string) => string }[] = [
   { label: "More formal", run: (t) => t.replace(/^Hi /m, "Dear ").replace(/\bThanks\b/g, "Thank you").replace(/^Best,/m, "Kind regards,").replace(/’/g, "'") },
 ];
 
+/** Changes a draft the way someone asked for ("make it shorter"). */
+export function rewriteDraft(text: string, ask: string): string {
+  const a = ask.trim().toLowerCase();
+  const r = a.includes("short") ? REWRITES[0] : a.includes("warm") || a.includes("friend") ? REWRITES[1] : a.includes("formal") ? REWRITES[2] : null;
+  return r ? r.run(text) : `${text.trimEnd()}\n\nP.S. ${ask.trim()}`;
+}
+
 export function DraftEditor({ value, onChange, onDone }: { value: string; onChange: (v: string) => void; onDone: () => void }) {
   const [ask, setAsk] = useState("");
   return (
@@ -38,10 +45,8 @@ export function DraftEditor({ value, onChange, onDone }: { value: string; onChan
         className="ask-box"
         onSubmit={(e) => {
           e.preventDefault();
-          const a = ask.trim().toLowerCase();
-          if (!a) return;
-          const r = a.includes("short") ? REWRITES[0] : a.includes("warm") || a.includes("friend") ? REWRITES[1] : a.includes("formal") ? REWRITES[2] : null;
-          onChange(r ? r.run(value) : `${value.trimEnd()}\n\nP.S. ${ask.trim()}`);
+          if (!ask.trim()) return;
+          onChange(rewriteDraft(value, ask));
           setAsk("");
         }}
       >

@@ -2,7 +2,7 @@
 
 This document is for a Claude Code agent picking up this project on the owner's PC. It covers what the project is, the owner's rules, how to run and ship it, what is built, what is left, and the traps already hit. Read it in full before you change anything. Then read `AGENTS.md` (Next.js warning) and `docs/design/design.md` (the design system).
 
-Last updated: 17 Dec 2026, after PR 3 merged into `main` (commit `5157f4f`).
+Last updated: 30 Dec 2026, with the Hermes v2 screens (thinking and approvals). `main` was at `4a6a1b6` (PR 5).
 
 ---
 
@@ -48,6 +48,7 @@ The whole page's `get_metadata` is about 12 MB. Don't read it raw. Save it to a 
 
 - **Accounts:** base `3654:14234`; 01 list hover `3656:2896`; 02 row menu `3656:3516`; 03 bulk `3656:4245`; 04 v2 panel `3688:17131`; 04 v2 more menu `3810:2830`; 05 v2 activity `3688:18165`; 06 v2 full page `3691:18389`; 07–09 new account `3662:6022`, `3662:6254`, `3662:6530`; 10 saved views `3664:7566`; 11–13 filters `3664:8285`, `3664:9048`, `3664:9799`; 14 sort `3664:10470`; 15 columns `3664:11166`; 16–17 import `3665:10532`, `3665:10797`; 18 empty `3665:11112`; 19 no results `3665:11759`; 20 delete `3665:12410`; 21 Ask Hermes `3666:12636`; 22 dark sample `3666:13351`.
 - **Hermes chat:** H01 `3676:13956`, H02 `3676:14276`, H03 `3676:14675`, H04 `3677:14818`, H05 `3677:15127`, H06 canvas `3677:15546`, H07 approve `3678:15602`, H08 review draft `3678:15945`, H09 done `3678:16305`, H10 search `3679:16349`, H11 missing source `3679:16682`, H12 dark `3679:16994`.
+- **Hermes v2 (use these over H04, H05, H07–H09, H12, D01, D02):** H04 `4007:47242`, H05 `4007:47548`, H05b `4007:47868`, H07 `4008:48139`, H08 `4008:48523`, H09 `4008:48903`, H12 `4010:50591`, H13 import `4009:48984`, H14 small change `4009:49401`, D01 `4010:49521`, D02 `4010:49917`, When Hermes asks `4010:50680`. See `design.md` §14.11.
 - **Daily Brief:** D01 `3734:20590`, D02 `3737:20735`, D03 `3737:21158`, D04 dark `3737:21504`, D05 `3813:4160`.
 - **Onboarding:** O01 `3739:21833`, O02 `3792:70627`, O03 `3739:22018`, O04 `3739:22162`, O05 `3739:22238`, O06 `3739:22314`, O07 `3815:3899`.
 - **Records:** C01 contacts `3740:22748`, C02 contact record `3742:23388`, C03 deals `3741:22470`, C04 stage suggestion `3741:23264`, C05 drag `3741:24093`, C06 deal record `3742:23983`, C07 filter deals `3806:4469`.
@@ -78,7 +79,7 @@ src/
       contacts/                C01/C02 (ContactsTable)
       deals/                   C03–C05, C07 (DealsBoard)
       daily-brief/             D01–D03, D05; day-one/ = O07
-      hermes/                  H01–H05 (HermesChat)
+      hermes/                  H01–H14: HermesChat (state), Thinking, Approvals (H07–H09, H13, H14), parts, task.ts, data.ts
       meetings/                M01 (MeetingsList), [id] M02/M03
       notifications/           N01/N02
       workflows/               B05 list, [id] B06/B07 editor (id "new" = blank template)
@@ -144,7 +145,8 @@ To regenerate the illustrations after a design change: `node scripts/build-illus
   - Saved views, column settings (drag, show/hide, Hermes column), sort, filters (chips, condition editor, "describe a filter to Hermes"), bulk bar, new account with Hermes lookup, CSV import (3 steps), delete and merge modals, the Ask Hermes panel, empty and no-results states.
 - **Contacts (C01/C02):** Figma people, record panel (brief, details, activity, schedule, add note), views, columns, sort, filters, new contact, CSV import.
 - **Deals (C03–C05, C07):** board and list views, drag between stages, Hermes stage suggestion, sort, the C07 cascading filter menu, new deal, CSV import, stage menus, add stage, card menu (open account, move, delete).
-- **Hermes (H01–H05):** chat start screen, @mention and /command menus, a scripted answer flow, attach, sources and model pickers, share and more menus.
+- **Hermes v2 (30 Dec):** thinking line with app logos, approval card with "Who gets it" and "Undo", 10 second undo on sent emails, import with merges, small changes done with Undo. Links to try: `/hermes?ask=Import these leads and assign them to the sales team` (opens with a sample file) and `/hermes?ask=Remind me to call Nan Yu on Thursday at 10`.
+- **Hermes (H01–H12, PR 5):** chat start screen, @mention and /command menus, a scripted answer flow, attach, sources and model pickers, share and more menus.
 - **Daily Brief (D01–D03, D05)**, plus a day-one variant (O07).
 - **Meetings (M01–M03):** date range and filters, prep and notes docs, follow-up draft with Edit with Hermes.
 - **Notifications (N01/N02).**
@@ -194,10 +196,10 @@ It only sees what is on screen, so open panels and menus first to check what's i
 
 ## 10. What's left (suggested order)
 
-1. **C06 deal record:** clicking a deal card should open the deal record panel (Figma `3742:23983`). Today the card is drag-only, with a ⋯ menu.
-2. **K01/K02 command menu (⌘K):** global search and actions (`3745:25927`, `3745:26159`). The "Describe a filter to Hermes ⌘K" hint in Filters shows the shortcut but doesn't bind it yet.
-3. **Agents (B01/B02), Knowledge (B03), Skills (B04):** currently placeholder empty states from `(app)/[section]/page.tsx`. Give each its own folder; a real folder wins over `[section]`.
-4. **Hermes H06–H11:** answer in a canvas, approve actions, review a draft, actions done, search chats, missing source.
+1. **Done in PR 5 and earlier:** deal record (C06), command menu (K01/K02), Knowledge (B03), Skills (B04), Hermes H06–H12. Agents (B01/B02) are out of v1.
+2. **Notifications N01** still says "Approve and send" and has no Undo. Ask the owner whether it should follow the v2 approval rules.
+3. **Import review panel and import receipt** have no Figma screen; they follow H08 v2 and H09 v2. Confirm with the owner.
+4. **Meetings follow-up draft and "Send to clients" on a report** still use the old send flow without the 10 second hold.
 5. **Empty states E02–E04** for Contacts, Deals and Meetings when there is no data. Accounts already has E01.
 6. **Dark samples (D04, M04, H12, S06, 22):** compare the dark screens against these and fix any token mismatches.
 7. **Settings → Notifications and General have no Figma screens.** They were built in the S01 style. Confirm with the owner, or wait for designs.

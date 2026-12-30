@@ -2649,18 +2649,38 @@
   color: var(--crm-text-primary);
 }
 
-/* H04 steps */
+/* H04 / H05b v2: the thinking line and its steps (Hermes stepper) */
+.hm-thinking {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.hm-think-head {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  line-height: 21px;
+  color: var(--crm-text-secondary);
+  cursor: pointer;
+}
+.hm-think-head:hover,
+.hm-think-head.open {
+  color: var(--crm-text-primary);
+}
 .hm-steps {
   display: flex;
   flex-direction: column;
+  gap: 2px;
 }
 .hm-step {
   display: flex;
   gap: 8px;
-  padding-bottom: 12px;
-}
-.hm-step:last-child {
-  padding-bottom: 0;
+  padding-bottom: 10px;
 }
 .hm-step .rail {
   position: relative;
@@ -2669,7 +2689,7 @@
 }
 .hm-step .dot {
   position: absolute;
-  top: 3.5px;
+  top: 3px;
   left: 0;
   display: flex;
 }
@@ -2677,8 +2697,8 @@
   content: "";
   position: absolute;
   left: 6.5px;
-  top: 21px;
-  height: 8px;
+  top: 19px;
+  height: 12px;
   width: 1px;
   background: var(--crm-border-default);
 }
@@ -2704,22 +2724,23 @@
   gap: 8px;
   color: var(--crm-text-secondary);
 }
+.app-logo {
+  display: block;
+  flex-shrink: 0;
+}
+.grow {
+  flex: 1;
+  min-width: 0;
+}
+/* H13: an attached file sits above the question. */
+.user-message {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
 
 /* H05 answer */
-.hm-worked {
-  display: inline-flex;
-  align-self: flex-start;
-  align-items: center;
-  gap: 6px;
-  padding: 0;
-  border: 0;
-  background: none;
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 18px;
-  color: var(--crm-text-secondary);
-  cursor: pointer;
-}
 .hm-records {
   display: flex;
   flex-direction: column;
@@ -2892,6 +2913,7 @@
 
 /* H07 / H09 approval card */
 .approval-card {
+  background: var(--crm-bg-surface);
   border: 1px solid var(--crm-border-default);
   border-radius: 10px;
   overflow: hidden;
@@ -2899,18 +2921,68 @@
 .ac-head {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: 8px;
   padding: 10px 14px;
+  border-bottom: 1px solid var(--crm-border-default);
   background: var(--crm-bg-control-subtle);
   font-weight: 500;
   line-height: 21px;
+}
+.ac-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--crm-status-indicator);
 }
 .ac-row {
   display: flex;
   align-items: flex-start;
   gap: 12px;
   padding: 10px 14px;
+  border-bottom: 1px solid var(--crm-border-table);
+}
+.ac-row.one-line {
+  align-items: center;
+}
+.approval-card > :last-child {
+  border-bottom: 0;
+}
+/* The safe choice on an approval card shows its focus ring (H07 v2). */
+.btn-default {
+  gap: 6px;
+}
+.btn-default:focus {
+  outline: 3px solid color-mix(in srgb, var(--crm-status-indicator) 45%, transparent);
+  outline-offset: 1px;
+}
+/* What an approval means: who it affects, whether it can be undone. */
+.fact {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--crm-border-table);
+  font-size: 14px;
+  line-height: 21px;
+}
+.fact .k {
+  width: 112px;
+  flex-shrink: 0;
+  color: var(--crm-text-secondary);
+}
+.fact .v {
+  flex: 1;
+  min-width: 0;
+  color: var(--crm-text-primary);
+}
+/* The same facts above the footer of a review panel (H08, D02). */
+.facts {
+  flex-shrink: 0;
+  padding: 0 10px;
   border-top: 1px solid var(--crm-border-default);
+}
+.facts .fact:last-child {
+  border-bottom: 0;
 }
 .ac-row > svg {
   flex-shrink: 0;
@@ -2944,12 +3016,6 @@
   align-items: center;
   gap: 8px;
   padding: 10px 14px;
-  border-top: 1px solid var(--crm-border-default);
-}
-.ac-foot > span {
-  flex: 1;
-  font-size: 12px;
-  color: var(--crm-text-secondary);
 }
 /* H08: the card shrinks to one row per draft while one is open. */
 .ac-compact {
@@ -3056,7 +3122,7 @@
   margin-top: 1px;
 }
 .rv-foot {
-  min-height: 125px;
+  min-height: 55px;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -3261,4 +3327,43 @@
   flex-shrink: 0;
   color: var(--crm-text-placeholder);
   margin-top: 0;
+}
+
+/* H13: what the Review links on an import open */
+.im-body {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  padding: 20px 24px;
+  line-height: 21px;
+}
+.im-body > p {
+  padding-bottom: 10px;
+}
+.im-row + p {
+  padding-top: 14px;
+}
+.im-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--crm-border-table);
+}
+.im-row.pick {
+  cursor: pointer;
+}
+.im-row .text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.im-row .title {
+  font-weight: 500;
+}
+.im-row .sub {
+  color: var(--crm-text-secondary);
 }

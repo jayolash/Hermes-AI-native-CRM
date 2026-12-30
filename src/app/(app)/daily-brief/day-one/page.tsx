@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Add01Icon, CheckmarkCircle02Icon, Building03Icon, UserAdd01Icon, Message01Icon } from "@hugeicons/core-free-icons";
-import { HermesLogo, Icon } from "@/components/ui";
+import { Add01Icon, CheckmarkCircle02Icon, Building03Icon, UserAdd01Icon } from "@hugeicons/core-free-icons";
+import { AppLogo, HermesLogo, Icon } from "@/components/ui";
 import { Composer } from "@/components/Composer";
 
 export const metadata: Metadata = { title: "Daily Brief · Hermes" };
@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "Daily Brief · Hermes" };
 export default function DayOneBrief() {
   const setup = [
     { icon: Building03Icon, title: "Review the 12 accounts Hermes found", sub: "Check names and merge any duplicates", href: "/accounts", cta: "Review" },
-    { icon: Message01Icon, title: "Connect Slack", sub: "So Hermes can follow shared client channels", href: "/settings/connections", cta: "Connect" },
+    { icon: null, title: "Connect Slack", sub: "So Hermes can follow shared client channels", href: "/settings/connections", cta: "Connect" },
     { icon: UserAdd01Icon, title: "Invite the team", sub: "Everyone’s client work in one place", href: "/settings/members", cta: "Invite" },
   ];
   return (
@@ -45,7 +45,7 @@ export default function DayOneBrief() {
             </div>
             {setup.map((s) => (
               <div key={s.title} className="approval-row">
-                <Icon icon={s.icon} />
+                {s.icon ? <Icon icon={s.icon} /> : <AppLogo app="slack" />}
                 <div className="text">
                   <div className="title">{s.title}</div>
                   <div className="sub">{s.sub}</div>

@@ -15,16 +15,16 @@ import {
   Setting07Icon,
   UserAdd01Icon,
 } from "@hugeicons/core-free-icons";
-import { CompanyLogo, HermesLogo, Icon, Tag, WorkspaceLogo, Avatar } from "@/components/ui";
+import { AppLogo, CompanyLogo, HermesLogo, Icon, Tag, WorkspaceLogo, Avatar, type AppName } from "@/components/ui";
 import { Sidebar } from "@/components/Sidebar";
 import { accounts } from "@/lib/data/accounts";
 
-type Source = { id: string; name: string; sub: string; colour: string; letter: string };
+type Source = { id: string; name: string; sub: string; logos: AppName[] };
 const sources: Source[] = [
-  { id: "gmail", name: "Gmail", sub: "joseph@acme.co · 2 years of email", colour: "#EA4335", letter: "M" },
-  { id: "gcal", name: "Google Calendar", sub: "Meetings, attendees and notes", colour: "#1A73E8", letter: "31" },
-  { id: "slack", name: "Slack", sub: "Shared client channels", colour: "#4A154B", letter: "#" },
-  { id: "drive", name: "Notion or Google Drive", sub: "Proposals, SOWs and briefs", colour: "#111111", letter: "N" },
+  { id: "gmail", name: "Gmail", sub: "joseph@acme.co · 2 years of email", logos: ["gmail"] },
+  { id: "gcal", name: "Google Calendar", sub: "Meetings, attendees and notes", logos: ["google-calendar"] },
+  { id: "slack", name: "Slack", sub: "Shared client channels", logos: ["slack"] },
+  { id: "drive", name: "Notion or Google Drive", sub: "Proposals, SOWs and briefs", logos: ["notion", "google-drive"] },
 ];
 
 const sizes = ["Just me", "2–10", "11–50", "51–200"];
@@ -175,8 +175,10 @@ export function Onboarding() {
                 <div className="source-list">
                   {sources.map((s) => (
                     <div key={s.id} className="source-row">
-                      <span className="company-logo" style={{ width: 24, height: 24, background: s.colour, fontSize: 11, borderRadius: 6 }}>
-                        {s.letter}
+                      <span className="source-logos">
+                        {s.logos.map((l) => (
+                          <AppLogo key={l} app={l} size={24} />
+                        ))}
                       </span>
                       <div className="text">
                         <div style={{ color: "var(--crm-text-heading)" }}>{s.name}</div>

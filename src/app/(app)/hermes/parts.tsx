@@ -2,22 +2,18 @@
 
 /*
  * Pieces of the Hermes chat screen, each matched to its Figma frame:
- * the Chats list (H05), the working steps (H04), the answer (H05), the
- * approval card (H07/H09), the email review panel (H08), the canvas (H06)
- * and chat search (H10).
+ * the Chats list (H05), the answer (H05), the canvas (H06) and chat
+ * search (H10). The thinking line is in Thinking.tsx; everything that asks
+ * for approval or offers Undo is in Approvals.tsx.
  */
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Add01Icon,
   Alert02Icon,
-  ArrowDown01Icon,
-  ArrowUp01Icon,
   Calendar04Icon,
   Cancel01Icon,
-  CheckmarkCircle02Icon,
   Clock01Icon,
   Copy01Icon,
-  Delete02Icon,
   Download04Icon,
   Mail01Icon,
   Menu01Icon,
@@ -31,10 +27,10 @@ import {
 } from "@hugeicons/core-free-icons";
 import { ShaderEffect } from "@figma/expressive-components";
 import * as stripes from "@/lib/custom-effects/thin-diagonal-lines";
-import { CompanyLogo, HermesLogo, Icon, MaskIcon, PersonPill, Tag } from "@/components/ui";
+import { AppLogo, CompanyLogo, HermesLogo, Icon, Tag } from "@/components/ui";
 import { usePopover } from "@/components/Overlay";
 import { accounts } from "@/lib/data/accounts";
-import { ATTENTION, ATTENTION_STEPS, CANVASES, chatText, snippet, type ApprovalItem, type CanvasDoc, type Chat, type Reply, type Source } from "./data";
+import { ATTENTION, CANVASES, chatText, snippet, type CanvasDoc, type Chat, type Reply, type Source } from "./data";
 
 /* ---------------- Chats list (H05) ---------------- */
 
@@ -80,36 +76,11 @@ export function HermesName() {
   );
 }
 
-/** H04: done steps are grey with a green tick, the running one is dark with a spinner. */
-export function Steps({ step, stopped }: { step: number; stopped?: boolean }) {
-  return (
-    <div className="hm-steps" aria-live="polite">
-      {ATTENTION_STEPS.map((s, i) => {
-        const state = i < step ? "done" : i === step && !stopped ? "running" : "pending";
-        return (
-          <div key={s.label} className={`hm-step ${state}`}>
-            <span className="rail">
-              <span className="dot">
-                {state === "done" ? <MaskIcon name="check-solid" size={14} color="var(--crm-tag-green-fg)" /> : <MaskIcon name="loader" size={14} color="var(--crm-icon-muted)" />}
-              </span>
-            </span>
-            <span className="text">
-              <span className="label">{s.label}</span>
-              {s.meta && <span className="meta">{s.meta}</span>}
-            </span>
-          </div>
-        );
-      })}
-    </div>
-  );
-}
 
 const SOURCE_ICON = { mail: Mail01Icon, calendar: Calendar04Icon, clock: Clock01Icon, note: NoteIcon } as const;
 
 function SourceGlyph({ icon }: { icon: Source["icon"] }) {
-  // The badge file has 5px of padding around a 14px logo (Figma "Symbol.svg").
-  // eslint-disable-next-line @next/next/no-img-element
-  if (icon === "slack") return <img src="/sources/slack.svg" alt="" width={24} height={24} style={{ margin: -5 }} />;
+  if (icon === "slack") return <AppLogo app="slack" />;
   return <Icon icon={SOURCE_ICON[icon]} />;
 }
 
@@ -195,29 +166,8 @@ export function AttentionReply({
   go: (href: string) => void;
   say: (m: string, undo?: () => void) => void;
 }) {
-  const done = reply.step >= ATTENTION_STEPS.length;
-  if (!done || reply.stopped)
-    return (
-      <>
-        <Steps step={reply.step} stopped={reply.stopped} />
-        {reply.stopped && (
-          <div className="hm-stopped">
-            You stopped Hermes.
-            <button className="link-btn" onClick={() => update({ step: 0, stopped: false })}>
-              Try again
-            </button>
-          </div>
-        )}
-      </>
-    );
   return (
     <>
-      <button className="hm-worked" aria-expanded={!!reply.showSteps} onClick={() => update({ showSteps: !reply.showSteps })}>
-        <Icon icon={CheckmarkCircle02Icon} color="var(--crm-tag-green-fg)" />
-        Worked for 18s · read 50 items
-        <Icon icon={reply.showSteps ? ArrowUp01Icon : ArrowDown01Icon} color="var(--crm-icon-muted)" />
-      </button>
-      {reply.showSteps && <Steps step={ATTENTION_STEPS.length} />}
       <p>{ATTENTION.text}</p>
       <div className="hm-records">
         {ATTENTION.rows.map((r) => {
@@ -262,7 +212,7 @@ export function AttentionReply({
         </button>
       </div>
       <SourceChips sources={ATTENTION.sources} go={go} />
-      <MessageTools text={ATTENTION.text} onRetry={() => update({ step: 0, showSteps: false })} say={say} />
+      <MessageTools text={ATTENTION.text} onRetry={() => update({ step: 0, open: undefined })} say={say} />
     </>
   );
 }
@@ -314,268 +264,6 @@ export function CanvasCard({ doc, open, onOpen }: { doc: CanvasDoc; open: boolea
         <span className="sub">{doc.cardSub}</span>
       </span>
     </button>
-  );
-}
-
-/* ---------------- H07 / H09 approval card ---------------- */
-
-const statusTag = (s: ApprovalItem["status"]) =>
-  s === "sent" ? (
-    <Tag hue="green">Done</Tag>
-  ) : s === "saved" ? (
-    <Tag hue="grey">Saved as draft</Tag>
-  ) : (
-    <Tag hue="amber">Waiting</Tag>
-  );
-
-export function ApprovalReply({
-  reply,
-  reviewing,
-  onToggle,
-  onReview,
-  onApprove,
-  onReject,
-  go,
-}: {
-  reply: Extract<Reply, { kind: "approval" }>;
-  /** Id of the item open in the review panel; the card turns into the compact list (H08). */
-  reviewing: string | null;
-  onToggle: (id: string) => void;
-  onReview: (id: string) => void;
-  onApprove: () => void;
-  onReject: () => void;
-  go: (href: string) => void;
-}) {
-  const items = reply.items.filter((i) => i.status !== "discarded");
-  const emails = items.filter((i) => i.kind === "email").length;
-  const tasks = items.length - emails;
-  const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : "s"}`;
-
-  if (reply.state === "done") {
-    const sent = items.filter((i) => i.status === "sent" || i.status === "saved");
-    const e = sent.filter((i) => i.kind === "email" && i.status === "sent").length;
-    const d = sent.filter((i) => i.status === "saved").length;
-    const t = sent.length - e - d;
-    return (
-      <>
-        <p>
-          Done. {[e && `${plural(e, "email")} sent`, d && `${plural(d, "draft")} saved to Gmail`, t && `${plural(t, "task")} created`].filter(Boolean).join(" and ")}.{" "}
-          {e > 0 && "I logged each email on its account and will tell you in the Daily Brief when anyone replies."}
-        </p>
-        <div className="approval-card">
-          <div className="ac-head">
-            <span>Done · {plural(sent.length, "action")}</span>
-            <Tag hue="green">Completed</Tag>
-          </div>
-          {sent.map((i) => (
-            <div key={i.id} className="ac-row">
-              <Icon icon={CheckmarkCircle02Icon} color="var(--crm-tag-green-fg)" />
-              <Icon icon={i.kind === "email" ? Mail01Icon : Tick02Icon} />
-              <span className="text">
-                <span className="title">{i.title}</span>
-                <span className="sub">{i.status === "saved" ? "Saved to your Gmail drafts" : i.doneSub}</span>
-              </span>
-              <button className="link-btn" onClick={() => go(i.kind === "email" ? `/accounts/${i.account}` : "/daily-brief")}>
-                View
-              </button>
-            </div>
-          ))}
-        </div>
-      </>
-    );
-  }
-
-  if (reply.state === "rejected")
-    return (
-      <>
-        <p>Okay, nothing was sent. The drafts stay in this chat if you change your mind.</p>
-        <div className="approval-card">
-          <div className="ac-head">
-            <span>Rejected · {plural(items.length, "action")}</span>
-            <Tag hue="grey">Rejected</Tag>
-          </div>
-          {items.map((i) => (
-            <div key={i.id} className="ac-row muted">
-              <Icon icon={i.kind === "email" ? Mail01Icon : Tick02Icon} />
-              <span className="text">
-                <span className="title">{i.title}</span>
-                <span className="sub">{i.sub}</span>
-              </span>
-            </div>
-          ))}
-        </div>
-      </>
-    );
-
-  if (reviewing)
-    return (
-      <>
-        <p>
-          I drafted {plural(emails, "email")}
-          {tasks > 0 && ` and added a follow-up task`}.
-        </p>
-        <div className="ac-compact">
-          {items.map((i) => (
-            <button key={i.id} className={`ac-mini${i.id === reviewing ? " on" : ""}`} onClick={() => onReview(i.id)}>
-              <Icon icon={i.kind === "email" ? Mail01Icon : Tick02Icon} />
-              <span className="title">{i.title}</span>
-              {statusTag(i.status)}
-            </button>
-          ))}
-        </div>
-      </>
-    );
-
-  const pending = items.filter((i) => i.status === "waiting");
-  const ticked = pending.filter((i) => i.checked).length;
-  return (
-    <>
-      <p>
-        I drafted {plural(emails, "email")} in your tone{tasks > 0 && " and added a follow-up task"}. Review any of them, untick what you don’t want, then approve.
-      </p>
-      <div className="approval-card">
-        <div className="ac-head">
-          <span>Needs your approval · {plural(items.length, "action")}</span>
-          <Tag hue="amber">Waiting</Tag>
-        </div>
-        {items.map((i) => (
-          <div key={i.id} className="ac-row">
-            {i.status === "waiting" ? (
-              <input type="checkbox" className="checkbox" checked={i.checked} aria-label={`Include ${i.title}`} onChange={() => onToggle(i.id)} />
-            ) : (
-              <Icon icon={CheckmarkCircle02Icon} color={i.status === "sent" ? "var(--crm-tag-green-fg)" : "var(--crm-icon-muted)"} />
-            )}
-            <Icon icon={i.kind === "email" ? Mail01Icon : Tick02Icon} />
-            <span className="text">
-              <span className="title">{i.title}</span>
-              <span className="sub">{i.status === "sent" ? i.doneSub : i.status === "saved" ? "Saved to your Gmail drafts" : i.sub}</span>
-            </span>
-            <button className="link-btn" onClick={() => onReview(i.id)}>
-              Review
-            </button>
-          </div>
-        ))}
-        <div className="ac-foot">
-          <span>Emails send from your Gmail. Nothing goes out until you approve.</span>
-          <button className="btn btn-subtle" onClick={onReject}>
-            Reject
-          </button>
-          <button className="btn btn-primary" disabled={ticked === 0} onClick={onApprove}>
-            <Icon icon={Tick02Icon} color="var(--crm-text-on-inverse)" /> Approve {ticked}
-          </button>
-        </div>
-      </div>
-    </>
-  );
-}
-
-/* ---------------- H08 review panel ---------------- */
-
-export function ReviewPanel({
-  items,
-  id,
-  onNav,
-  onClose,
-  onDiscard,
-  onSave,
-  onApprove,
-}: {
-  items: ApprovalItem[];
-  id: string;
-  onNav: (id: string) => void;
-  onClose: () => void;
-  onDiscard: (id: string) => void;
-  onSave: (id: string) => void;
-  onApprove: (id: string) => void;
-}) {
-  const list = items.filter((i) => i.status !== "discarded");
-  const idx = Math.max(0, list.findIndex((i) => i.id === id));
-  const item = list[idx];
-  const emails = list.filter((i) => i.kind === "email");
-  if (!item) return null;
-  const label = item.kind === "email" ? `Email ${emails.indexOf(item) + 1} of ${emails.length}` : "Task";
-  const done = item.status !== "waiting";
-  return (
-    <aside className="chat-side rv-panel" aria-label={label}>
-      <div className="cs-head">
-        <button className="icon-btn" aria-label="Previous" disabled={idx === 0} onClick={() => onNav(list[idx - 1].id)}>
-          <Icon icon={ArrowUp01Icon} />
-        </button>
-        <button className="icon-btn" aria-label="Next" disabled={idx === list.length - 1} onClick={() => onNav(list[idx + 1].id)}>
-          <Icon icon={ArrowDown01Icon} />
-        </button>
-        <span className="cs-title">{label}</span>
-        <span style={{ flex: 1 }} />
-        <button className="icon-btn" aria-label="Close" onClick={onClose}>
-          <Icon icon={Cancel01Icon} />
-        </button>
-      </div>
-      {item.kind === "email" ? (
-        <>
-          <div className="rv-fields">
-            <div className="rv-field">
-              <span className="k">From</span>
-              <span>Joseph Ade (your Gmail)</span>
-            </div>
-            <div className="rv-field">
-              <span className="k">To</span>
-              <PersonPill name={item.to!} />
-            </div>
-            <div className="rv-field">
-              <span className="k">Subject</span>
-              <span className="subject">{item.subject}</span>
-            </div>
-          </div>
-          <div className="rv-body">
-            {item.body!.map((p, i) => (
-              <p key={i}>{p}</p>
-            ))}
-            <div className="rv-note">
-              <HermesLogo size={16} />
-              <span>{item.note}</span>
-            </div>
-          </div>
-        </>
-      ) : (
-        <>
-          <div className="rv-fields">
-            <div className="rv-field">
-              <span className="k">Task</span>
-              <span className="subject">Call Nan Yu</span>
-            </div>
-            <div className="rv-field">
-              <span className="k">Due</span>
-              <span>Thursday 10:00</span>
-            </div>
-            <div className="rv-field">
-              <span className="k">Account</span>
-              <span>Notion</span>
-            </div>
-          </div>
-          <div className="rv-body">
-            <div className="rv-note">
-              <HermesLogo size={16} />
-              <span>Nan asked for a call this week. Thursday 10:00 is free in both calendars.</span>
-            </div>
-          </div>
-        </>
-      )}
-      <div className="rv-foot">
-        <button className="btn btn-subtle" disabled={done} onClick={() => onDiscard(item.id)}>
-          <Icon icon={Delete02Icon} /> Discard
-        </button>
-        <span style={{ flex: 1 }} />
-        {item.kind === "email" && (
-          <button className="btn btn-secondary" disabled={done} onClick={() => onSave(item.id)}>
-            Save to Gmail drafts
-          </button>
-        )}
-        <button className="btn btn-primary" disabled={done} onClick={() => onApprove(item.id)}>
-          <Icon icon={item.kind === "email" ? SentIcon : Tick02Icon} color="var(--crm-text-on-inverse)" />
-          {item.status === "sent" ? (item.kind === "email" ? "Sent" : "Created") : item.kind === "email" ? "Approve and send" : "Approve"}
-        </button>
-      </div>
-    </aside>
   );
 }
 

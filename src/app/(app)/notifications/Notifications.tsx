@@ -13,10 +13,9 @@ import {
   DollarCircleIcon,
   Mail01Icon,
   SentIcon,
-  SlackIcon,
   SparklesIcon,
 } from "@hugeicons/core-free-icons";
-import { CompanyLogo, EmptyState, Icon, type Hue } from "@/components/ui";
+import { AppLogo, CompanyLogo, EmptyState, Icon, type Hue, type AppName } from "@/components/ui";
 
 type Kind = "Approvals" | "Mentions" | "Hermes";
 type Item = {
@@ -27,10 +26,11 @@ type Item = {
   sub: string;
   when: string;
   unread: boolean;
-  icon: IconSvgElement;
+  icon: IconSvgElement | null;
+  /** Shown instead of the icon when it came from an app. */
+  app?: AppName;
   /** Tile colour; no hue means a plain grey tile. */
   hue?: Hue;
-  flip?: boolean;
   /** The detail pane. */
   account?: string;
   source: string;
@@ -97,8 +97,8 @@ const initial: Item[] = [
     sub: "“@Joseph can we move the review to 4?”",
     when: "Yesterday",
     unread: false,
-    icon: SlackIcon,
-    flip: true,
+    icon: null,
+    app: "slack",
     account: "Framer",
     source: "Slack · #framer-acme",
     stamp: "Yesterday",
@@ -192,9 +192,7 @@ export function Notifications() {
                 {rows.map((i) => (
                   <button key={i.id} className="nt-item" aria-current={selectedId === i.id} data-unread={i.unread} onClick={() => open(i.id)}>
                     <span className={`nt-tile ${i.hue ? `tag-${i.hue}` : ""}`}>
-                      <span style={i.flip ? { display: "flex", transform: "scaleY(-1)" } : { display: "flex" }}>
-                        <Icon icon={i.icon} color={i.hue ? `var(--crm-tag-${i.hue}-fg)` : undefined} />
-                      </span>
+                      {i.app ? <AppLogo app={i.app} /> : i.icon && <Icon icon={i.icon} color={i.hue ? `var(--crm-tag-${i.hue}-fg)` : undefined} />}
                     </span>
                     <span className="text">
                       <span className="title">{i.title}</span>
