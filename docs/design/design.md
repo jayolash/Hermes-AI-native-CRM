@@ -521,6 +521,8 @@ Screens 04 v2, 05 v2 and 06 v2 restyle the account panel and page. Use this styl
 ### 12.11 Settings (section "Settings")
 - Second-level nav (232px): Account (Profile, Notifications, Appearance) and Workspace (General, Members, Connections, Hermes and permissions, Billing). Content column 720px.
 - Settings rows live in bordered blocks (radius 10) with border/table dividers. S04 Hermes and permissions: default level segment, "Always ask" toggles, "Never" rules (tag/rose tiles), audit log banner. S06 is S04 in Dark.
+- **Settings v2 (31 Dec 2026, section `4049:57562`):** S04 v2 `4049:57563` adds "Reset to defaults" beside the title, a line saying what the chosen level means, "Built in" (lock) on the three fixed rules, and "Add a rule" for your own. S04b `4049:57971` is the add rule dialog (480px): Hermes says the rule back before it is saved. S04c `4049:58386` is the reset dialog (440px): it lists what will change, and your own rules stay. S08 `4049:58859` is the activity log page: rows by day, app logo tile (30px), status tag (amber Waiting for you, teal On its own, green You approved, rose Blocked) and one link (Review, Undo or Open).
+- **Built without a Figma screen:** "Remove rule" in the edit dialog, the details dialog behind "Open" on a sent or blocked entry, and the grey "Undone" tag.
 
 ### 12.12 Build gotchas (Figma plugin API)
 - createAutoLayout + resize(w,10) leaves the primary axis FIXED: set primaryAxisSizingMode='AUTO' (vertical) or counterAxisSizingMode='AUTO' (horizontal) after, or the frame collapses to 10px.
@@ -645,18 +647,21 @@ Section `Hermes · Thinking and approvals (v2, for review)` (`4007:47201`). The 
 | H13 | `4009:48984` | Import with merges: asks first, no "now" button for the merges |
 | H14 | `4009:49401` | Small change: done, with Undo |
 | D01 v2 / D02 v2 | `4010:49521` / `4010:49917` | No Approve button in the list; each row says if it can be undone. The rows sit in one bordered card (radius 10, `border/default`), 12/16 padding, icon in a 30px tile (radius 5). Applies to D01, D02, D04 and D05 too |
-| When Hermes asks | `4010:50680` | The four levels below |
+| When Hermes asks | `4010:50680` | The five levels below |
 
 **When Hermes asks**
+
+Hermes never deletes, even with approval (owner, 31 Dec 2026).
 
 | Level | Examples | What you see |
 | --- | --- | --- |
 | Just does it | Read, search, compare, draft | The thinking line |
 | Does it, offers Undo | A task, a note, a deal stage | One-line receipt with Undo |
 | Asks first | Emails, invoices, imports | Approval card, "Review first" is the default |
-| Asks first, no quick approve | Deleting, merging | The same card without a "now" button |
+| Asks first, no quick approve | Merging | The same card without a "now" button |
+| Never does it | Deleting records or emails | Hermes says it can’t and links to the record. Only a person can delete |
 
-**Undo times:** a sent email can be taken back for 10 seconds; new leads from an import for 7 days; merges and deletes never; an invoice can be voided, not unsent.
+**Undo times:** a sent email can be taken back for 10 seconds; new leads from an import for 7 days; merges never; an invoice can be voided, not unsent.
 
 **Hermes stepper** (`3787:69122`): states Done, Running (loader), Pending, Last step and **Source** (`4019:15396`, with a swappable logo). Use Source whenever a step reads a connected app. Rail 14px, line 1 x 12, row 31px, gap 2px.
 

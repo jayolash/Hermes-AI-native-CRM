@@ -37,6 +37,7 @@ export function Modal({
   onClose,
   footer,
   width = 560,
+  className,
   children,
 }: {
   title: string;
@@ -44,6 +45,7 @@ export function Modal({
   onClose: () => void;
   footer?: React.ReactNode;
   width?: number;
+  className?: string;
   children?: React.ReactNode;
 }) {
   useEffect(() => {
@@ -53,7 +55,7 @@ export function Modal({
   }, [onClose]);
   return (
     <div className="modal-scrim" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="modal" role="dialog" aria-modal="true" aria-label={title} style={{ width }}>
+      <div className={`modal${className ? ` ${className}` : ""}`} role="dialog" aria-modal="true" aria-label={title} style={{ width }}>
         <div className="modal-head">
           <div>
             <h2>{title}</h2>

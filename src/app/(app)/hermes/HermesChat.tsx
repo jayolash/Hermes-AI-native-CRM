@@ -18,6 +18,7 @@ import { Toast } from "@/components/Toast";
 import { usePopover } from "@/components/Overlay";
 import { HermesLogo, Icon } from "@/components/ui";
 import { rewriteDraft } from "@/components/DraftEditor";
+import { accounts } from "@/lib/data/accounts";
 import { addTask, removeTask } from "@/lib/store/tasks";
 import { ApprovalReply, ImportPanel, ImportReply, ReviewPanel, TaskReply, type ImportPart } from "./Approvals";
 import { canvasById, draftApprovals, isThinking, seedChats, thoughtOf, UNDO_MS, type ApprovalItem, type Chat, type ImportParts, type Reply, type Turn } from "./data";
@@ -38,11 +39,23 @@ function greeting() {
 }
 
 const IS_IMPORT = /\bimport\b/i;
+const IS_DELETE = /\b(?:delete|erase|trash)\b/i;
+
+/** Only a person can delete, so Hermes says so and links to where you can. */
+function cannotDelete(q: string): Reply {
+  const a = accounts.find((x) => new RegExp(`\\b${x.name}\\b`, "i").test(q));
+  return {
+    kind: "text",
+    text: `I can’t delete records or emails. Only a person can do that, and nothing has changed. ${a ? `To delete ${a.name}, open it and choose Delete account from the ··· menu.` : "Open the record and choose Delete from its ··· menu."}`,
+    sources: [a ? { label: a.name, icon: "note", href: `/accounts?open=${a.id}` } : { label: "Accounts", icon: "note", href: "/accounts" }],
+  };
+}
 
 /** The demo answer for a new question. */
 function replyFor(q: string, files: string[] = []): Reply {
   const task = parseTask(q);
   if (task) return { kind: "task", task };
+  if (IS_DELETE.test(q)) return cannotDelete(q);
   if (IS_IMPORT.test(q))
     return files.length
       ? { kind: "import", file: files[0], parts: { add: true, merge: true, assign: true }, skipped: [], state: "waiting", step: 0 }

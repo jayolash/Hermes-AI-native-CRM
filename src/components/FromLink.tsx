@@ -30,5 +30,5 @@ export function AccountsFromLink() {
   const l = useLink();
   // ?ids=a,b,c shows just those accounts (Hermes "Open as a view").
   const ids = useSearchParams().get("ids") ?? "";
-  return <AccountsView key={l.key + ids} initialNew={l.isNew} initialIds={ids ? ids.split(",") : undefined} />;
+  return <AccountsView key={l.key + ids} initialOpen={l.open} initialNew={l.isNew} initialIds={ids ? ids.split(",") : undefined} />;
 }

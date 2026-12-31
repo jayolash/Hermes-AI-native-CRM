@@ -1,8 +1,8 @@
 "use client";
 
 /*
- * Settings panels (S01 Profile, S02 Members, S03 Connections, S04 Hermes and
- * permissions, S05 Billing, S07 Security, plus Notifications and General). Rows sit in
+ * Settings panels (S01 Profile, S02 Members, S03 Connections, S05 Billing,
+ * S07 Security, plus Notifications and General). S04 is in HermesPermissions.tsx. Rows sit in
  * bordered blocks split by table lines. Every control here does something:
  * edits save on blur with a toast, toggles flip, menus act.
  */
@@ -24,14 +24,14 @@ import * as stripes from "@/lib/custom-effects/thin-diagonal-lines";
 
 /* ---------------- Shared bits ---------------- */
 
-function useToast() {
+export function useToast() {
   const [msg, setMsg] = useState<{ message: string; undo?: () => void } | null>(null);
   const close = useCallback(() => setMsg(null), []);
   const node = msg ? <Toast message={msg.message} onUndo={msg.undo} onClose={close} /> : null;
   return { say: (message: string, undo?: () => void) => setMsg({ message, undo }), node };
 }
 
-function Row({ title, sub, children }: { title: React.ReactNode; sub?: React.ReactNode; children?: React.ReactNode }) {
+export function Row({ title, sub, children }: { title: React.ReactNode; sub?: React.ReactNode; children?: React.ReactNode }) {
   return (
     <div className="settings-row">
       <div className="text">
@@ -852,93 +852,6 @@ function ChipRow({
           />
         </div>
       )}
-    </>
-  );
-}
-
-/* ---------------- S04 Hermes and permissions ---------------- */
-
-const ASK_RULES = ["Sends anything with a price or invoice", "Emails a new contact for the first time", "Changes a deal stage to Won or Lost", "Books or moves a meeting"];
-const NEVER_RULES = ["Promise new scope, discounts or deadlines", "Share one client’s information with another client", "Delete records or emails"];
-const LOG = [
-  { when: "Today 09:12", what: "Drafted a follow-up to Joseph at Apple", src: "Gmail thread “Security documentation”" },
-  { when: "Today 08:40", what: "Logged a meeting: EMEA rollout review", src: "Google Calendar" },
-  { when: "Yesterday 17:05", what: "Moved Docs redesign to Negotiation (you approved)", src: "Gmail · Stripe SOW" },
-  { when: "Yesterday 11:30", what: "Updated Notion’s client plan", src: "Slack #notion-acme" },
-];
-
-export function HermesPermissions() {
-  const { say, node } = useToast();
-  const [level, setLevel] = useState("Draft for approval");
-  const [ask, setAsk] = useState<Record<string, boolean>>({ [ASK_RULES[0]]: true, [ASK_RULES[1]]: true, [ASK_RULES[2]]: true, [ASK_RULES[3]]: false });
-  const [log, setLog] = useState(false);
-  return (
-    <>
-      <section>
-        <h2>Default level</h2>
-        <div className="segmented level-switch" role="radiogroup" aria-label="Default level">
-          {["Read and suggest", "Draft for approval", "Act on routine work"].map((l) => (
-            <button
-              key={l}
-              role="radio"
-              aria-checked={level === l}
-              onClick={() => {
-                setLevel(l);
-                say(`Hermes will ${l === "Read and suggest" ? "only read and suggest" : l === "Draft for approval" ? "draft for your approval" : "act on routine work"}`);
-              }}
-            >
-              {l}
-            </button>
-          ))}
-        </div>
-      </section>
-      <section>
-        <h2>Always ask me before Hermes</h2>
-        <div className="settings-block">
-          {ASK_RULES.map((k) => (
-            <Row key={k} title={k}>
-              <Toggle
-                label={k}
-                on={ask[k]}
-                onChange={(v) => {
-                  setAsk({ ...ask, [k]: v });
-                  say(v ? `Hermes will ask before it ${k.toLowerCase().replace(/^(\w+)s /, "$1s ")}` : "Saved");
-                }}
-              />
-            </Row>
-          ))}
-        </div>
-      </section>
-      <section>
-        <h2>Never</h2>
-        <div className="settings-block">
-          {NEVER_RULES.map((r) => (
-            <div key={r} className="settings-row">
-              <span className="never-tile">
-                <Icon icon={Cancel01Icon} color="var(--crm-tag-rose-fg)" size={12} />
-              </span>
-              <div className="text">{r}</div>
-            </div>
-          ))}
-        </div>
-      </section>
-      <div className="hermes-brief log-banner">
-        <HermesLogo />
-        <span style={{ flex: 1 }}>Every action Hermes takes is logged with its source. See the activity log.</span>
-        <button className="btn btn-subtle" onClick={() => setLog(true)}>
-          Activity log
-        </button>
-      </div>
-      {log && (
-        <Modal title="Activity log" sub="What Hermes did, and the source it used." onClose={() => setLog(false)} width={560}>
-          <div className="settings-block">
-            {LOG.map((l) => (
-              <Row key={l.when} title={l.what} sub={`${l.when} · ${l.src}`} />
-            ))}
-          </div>
-        </Modal>
-      )}
-      {node}
     </>
   );
 }

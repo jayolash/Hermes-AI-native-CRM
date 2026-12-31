@@ -28,6 +28,9 @@ type Answer = {
 
 function answer(q: string, list: Account[], focus?: Account): Answer {
   const s = q.toLowerCase();
+  // Hermes never deletes: that is always done by a person.
+  if (/\b(delete|erase|trash)\b/.test(s))
+    return { q, text: "I can’t delete records or emails. Only a person can do that, and nothing has changed. Use Delete in the account’s ··· menu.", rows: [], ids: [] };
   if (focus && !/\b(all|which|accounts|clients)\b/.test(s)) {
     return {
       q,
@@ -141,9 +144,11 @@ export function AskHermesPanel({
                 )}
               </div>
             )}
-            <span className="t-secondary" style={{ fontSize: 12 }}>
-              Based on Gmail and Google Calendar · just now
-            </span>
+            {m.rows.length > 0 && (
+              <span className="t-secondary" style={{ fontSize: 12 }}>
+                Based on Gmail and Google Calendar · just now
+              </span>
+            )}
           </div>
         ))}
       </div>

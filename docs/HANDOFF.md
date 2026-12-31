@@ -56,7 +56,7 @@ The whole page's `get_metadata` is about 12 MB. Don't read it raw. Save it to a 
 - **Notifications:** N01 `3745:25305`, N02 empty `3745:25682`.
 - **Command menu:** K01 `3745:25927`, K02 search results `3745:26159`.
 - **Build:** B01 agents `3746:26520`, B02 agent detail `3746:26918`, B03 knowledge `3746:27304`, B04 skills `3747:27281`, B05 workflows `3747:27660`, B06 builder `3747:28138`, B07 missing field `3808:2999`.
-- **Settings:** S01 profile `3748:28072`, S02 members `3748:28468`, S03 connections `3748:28890`, S04 Hermes and permissions `3748:29373`, S05 billing `3748:29729`, S06 dark `3748:30127`.
+- **Settings:** S01 profile `3748:28072`, S02 members `3748:28468`, S03 connections `3748:28890`, S04 Hermes and permissions `3748:29373`, S05 billing `3748:29729`, S06 dark `3748:30127`; S04b add a rule `4049:57971`, S04c reset `4049:58386`, S08 activity log `4049:58859`.
 - **Empty states:** E01 accounts `3755:29616`, E02 contacts `3755:29898`, E03 deals `3755:30164`, E04 meetings `3755:30455`.
 - **Logo/Hermes:** `3820:129890`.
 
@@ -146,13 +146,14 @@ To regenerate the illustrations after a design change: `node scripts/build-illus
 - **Contacts (C01/C02):** Figma people, record panel (brief, details, activity, schedule, add note), views, columns, sort, filters, new contact, CSV import.
 - **Deals (C03–C05, C07):** board and list views, drag between stages, Hermes stage suggestion, sort, the C07 cascading filter menu, new deal, CSV import, stage menus, add stage, card menu (open account, move, delete). Deal data follows C04 as updated on 30 Dec, and C03 and C05–C09 in Figma show the same deals.
 - **Hermes v2 (30 Dec):** thinking line with app logos, approval card with "Who gets it" and "Undo", 10 second undo on sent emails, import with merges, small changes done with Undo. Links to try: `/hermes?ask=Import these leads and assign them to the sales team` (opens with a sample file) and `/hermes?ask=Remind me to call Nan Yu on Thursday at 10`.
+- **Hermes never deletes (owner, 31 Dec):** asked to delete, it says only a person can and links to the record (`cannotDelete` in `HermesChat.tsx`). Don’t add a delete approval card.
 - **Hermes (H01–H12, PR 5):** chat start screen, @mention and /command menus, a scripted answer flow, attach, sources and model pickers, share and more menus.
 - **Daily Brief (D01–D03, D05)**, plus a day-one variant (O07).
 - **Meetings (M01–M03):** date range and filters, prep and notes docs, follow-up draft with Edit with Hermes.
 - **Notifications (N01/N02).**
 - **Workflows (B05–B07):** list, builder (add/duplicate/delete blocks, test, publish, fix a missing field), and a blank template at `/workflows/new`.
 - **Onboarding (O01–O07).**
-- **Settings (S01–S05):** Profile, Members (search, invite, roles), Connections (connect, manage, privacy exclusions, `?connect=Name` from Import), Hermes and permissions, Billing (plan change, usage, real PDF invoices, card update). Also Appearance, Notifications and General.
+- **Settings (S01–S05):** Profile, Members (search, invite, roles), Connections (connect, manage, privacy exclusions, `?connect=Name` from Import), Hermes and permissions (`HermesPermissions.tsx`: add, edit or remove "Never" rules, reset to defaults; state in `src/lib/store/permissions.ts`), Activity log at `/settings/hermes/activity`, Billing (plan change, usage, real PDF invoices, card update). Also Appearance, Notifications and General.
 
 **How each stage was checked:**
 - `npm run lint`, `npx tsc --noEmit` and `npm run build` must pass.
