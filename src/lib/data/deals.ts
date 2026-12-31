@@ -19,16 +19,16 @@ export type Deal = {
 };
 
 export const initialDeals: Deal[] = [
-  { id: "d1", title: "Brand refresh", account: "Perplexity", logo: "#20808D", value: 18000, priority: "Medium", close: "Jan 17", next: "New inbound lead", owner: "Joseph Ade", days: 2, stage: "Lead" },
-  { id: "d2", title: "Merchant onboarding UX", account: "PayPal", logo: "#3D3D3D", value: 40000, priority: "High", close: "Jan 24", next: "Reply to inbound form", owner: "Ada Nwosu", days: 5, stage: "Lead" },
+  { id: "d1", title: "Q1 retainer", account: "Notion", logo: "#1F1F1F", value: 18000, priority: "High", close: "Jan 17", next: "New inbound lead", owner: "Joseph Ade", days: 2, stage: "Lead", atRisk: true },
+  { id: "d2", title: "Merchant onboarding UX", account: "PayPal", logo: "#3D3D3D", value: 40000, priority: "Medium", close: "Jan 24", next: "Reply to inbound form", owner: "Ada Nwosu", days: 5, stage: "Lead" },
   { id: "d3", title: "Pitch deck and site", account: "Anthropic", logo: "#D97757", value: 35000, priority: "High", close: "Jan 10", next: "Share deck by Friday", owner: "Joseph Ade", days: 4, stage: "Discovery" },
   { id: "d4", title: "Case study series", account: "Zoom", logo: "#625DF5", value: 12000, priority: "Low", close: "Feb 3", next: "Send case study", owner: "Ada Nwosu", days: 9, stage: "Discovery" },
-  { id: "d5", title: "Q1 retainer", account: "Framer", logo: "#0A0A0A", value: 24000, priority: "Medium", close: "Dec 30", next: "Waiting on SOW v2", owner: "Joseph Ade", days: 6, stage: "Proposal", suggestion: { to: "Won", why: "Karri signed SOW v2 this morning." } },
-  { id: "d6", title: "Config microsite", account: "Figma", logo: "#F24E1E", value: 60000, priority: "High", close: "Jan 15", next: "Book Q1 planning", owner: "Joseph Ade", days: 3, stage: "Proposal" },
+  { id: "d5", title: "Brand refresh", account: "Perplexity", logo: "#20808D", value: 24000, priority: "High", close: "Dec 30", next: "Waiting on SOW v2", owner: "Joseph Ade", days: 6, stage: "Proposal", suggestion: { to: "Negotiation", why: "Karri signed SOW v2 this morning." } },
+  { id: "d6", title: "Config microsite", account: "Figma", logo: "#F24E1E", value: 60000, priority: "Medium", close: "Jan 15", next: "Book Q1 planning", owner: "Joseph Ade", days: 3, stage: "Proposal" },
   { id: "d7", title: "2026 renewal", account: "Asana", logo: "#F06A6A", value: 48000, priority: "High", close: "Jan 15", next: "No reply in 37 days", owner: "Joseph Ade", days: 37, stage: "Negotiation", atRisk: true },
   { id: "d8", title: "Docs redesign", account: "Stripe", logo: "#635BFF", value: 80000, priority: "Medium", close: "Jan 31", next: "Legal review", owner: "Ada Nwosu", days: 8, stage: "Negotiation" },
   { id: "d9", title: "Launch page", account: "Notion", logo: "#1F1F1F", value: 30000, priority: "Low", close: "Dec 18", next: "Kickoff 18 Dec", owner: "Joseph Ade", days: 0, stage: "Won" },
-  { id: "d10", title: "Onboarding videos", account: "Slack", logo: "#4A154B", value: 22000, priority: "Medium", close: "Dec 12", next: "Invoice sent", owner: "Ada Nwosu", days: 0, stage: "Won" },
+  { id: "d10", title: "Onboarding videos", account: "Framer", logo: "#0A0A0A", value: 22000, priority: "Medium", close: "Dec 12", next: "Invoice sent", owner: "Ada Nwosu", days: 0, stage: "Won" },
 ];
 
 export const priorityHue = { High: "rose", Medium: "amber", Low: "teal" } as const;
@@ -54,17 +54,17 @@ export type DealDetail = {
   tasks: DealTask[];
 };
 
-/** Figma C06 shows Q1 retainer; the other deals follow the same pattern. */
+/** d5 is the deal Figma C06 shows; the other deals follow the same pattern. */
 export const dealDetails: Record<string, DealDetail> = {
   d1: {
-    term: "project, 6 weeks",
+    term: "retainer, 3 months",
     closeLong: "17 Jan 2027",
-    contact: "John Ade",
+    contact: "Nan Yu",
     source: "Inbound form",
     probability: 20,
-    insight: "John filled in the inbound form on Saturday asking for a brand refresh before their Series C. Suggest a discovery call this week.",
+    insight: "Nan asked about a Q1 retainer two days ago and hasn’t had a reply, so this deal is at risk. Suggest replying today and booking a discovery call.",
     actions: [{ label: "Move to Discovery", kind: "move", to: "Discovery" }, { label: "Draft reply", kind: "draft", icon: "mail" }],
-    tasks: [{ id: "t1", label: "Reply to John’s inbound form", due: "Today", done: false }],
+    tasks: [{ id: "t1", label: "Reply to Nan about the retainer", due: "Today", done: false }],
   },
   d2: {
     term: "project, 3 months",
@@ -100,13 +100,13 @@ export const dealDetails: Record<string, DealDetail> = {
     tasks: [{ id: "t1", label: "Send case study", due: "Tue", done: false }],
   },
   d5: {
-    term: "retainer, 3 months",
-    closeLong: "20 Dec 2026",
+    term: "project, 3 months",
+    closeLong: "30 Dec 2026",
     contact: "Karri Saarinen",
     source: "Referral from Notion",
     probability: 80,
-    insight: "Karri signed SOW v2 this morning (attached in Gmail). The value went from $20k to $24k after adding motion design. Suggest moving to Won and sending the first invoice.",
-    actions: [{ label: "Move to Won", kind: "move", to: "Won" }, { label: "Draft first invoice", kind: "draft", icon: "dollar" }],
+    insight: "Karri signed SOW v2 this morning (attached in Gmail). The value went from $20k to $24k after adding motion design. Suggest moving to Negotiation and preparing the first invoice.",
+    actions: [{ label: "Move to Negotiation", kind: "move", to: "Negotiation" }, { label: "Draft first invoice", kind: "draft", icon: "dollar" }],
     tasks: [
       { id: "t1", label: "Send SOW v2 to Karri", due: "Done", done: true },
       { id: "t2", label: "Approve SOW v2", due: "Today", done: false },
@@ -156,7 +156,7 @@ export const dealDetails: Record<string, DealDetail> = {
   d10: {
     term: "project, 5 weeks",
     closeLong: "12 Dec 2026",
-    contact: "Sarah Lawal",
+    contact: "Noah Okafor",
     source: "Referral from Notion",
     probability: 100,
     insight: "Won on 12 Dec and the first invoice is sent. Payment is due on 11 Jan.",

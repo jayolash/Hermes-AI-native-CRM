@@ -650,6 +650,11 @@ tr.selected .row-check,
 }
 body:has(.sidenav.collapsed) .toast { left: calc(50% + 30px); }
 body:not(:has(.sidenav)) .toast { left: 50%; }
+/* Beside the open review panel, so it never covers the buttons there. */
+.brief:has(.review-panel) .toast {
+  position: absolute;
+  left: calc((100% - 629px) / 2);
+}
 .toast-action {
   padding: 0;
   border: 0;
@@ -1102,6 +1107,32 @@ body:not(:has(.sidenav)) .toast { left: 50%; }
 .approval-row.selected {
   background: var(--crm-bg-row-selected);
 }
+/* Figma D01 v2 "Approval card": the brief's approvals sit in one bordered card. */
+.approval-card {
+  margin-top: 12px;
+  border: 1px solid var(--crm-border-default);
+  border-radius: 10px;
+  background: var(--crm-bg-surface);
+  overflow: hidden;
+}
+.approval-card .approval-row {
+  padding: 12px 16px;
+}
+.approval-card .approval-row:last-child {
+  border-bottom: 0;
+}
+.approval-card .icon-tile {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 5px;
+  background: var(--crm-bg-control-subtle);
+}
+.approval-card .approval-row.selected .icon-tile {
+  background: var(--crm-bg-surface);
+}
 .approval-row .text {
   flex: 1;
   min-width: 0;
@@ -1116,6 +1147,18 @@ body:not(:has(.sidenav)) .toast { left: 50%; }
 }
 .approval-row .sub {
   color: var(--crm-text-secondary);
+}
+.approval-row .undo-note {
+  font-size: 12px;
+  color: var(--crm-text-secondary);
+  white-space: nowrap;
+}
+.done-row .link-btn {
+  font: inherit;
+  font-weight: 500;
+}
+.done-row.undone .grow {
+  text-decoration: line-through;
 }
 .watch-row {
   display: flex;
@@ -1760,6 +1803,11 @@ body:not(:has(.sidenav)) .toast { left: 50%; }
 .suggest-box .btn {
   width: 100%;
   justify-content: flex-start;
+  gap: 8px;
+  font-size: 13px;
+}
+.suggest-box .btn svg {
+  flex-shrink: 0;
 }
 
 /* ================= Workflow editor (14.6) ================= */
@@ -2198,6 +2246,14 @@ body:not(:has(.sidenav)) .toast { left: 50%; }
 }
 .source-row:last-child {
   border-bottom: 0;
+}
+.source-row .source-logos {
+  display: flex;
+  width: 36px;
+  flex-shrink: 0;
+}
+.source-row .source-logos img + img {
+  margin-left: -8px;
 }
 .source-row .text {
   flex: 1;

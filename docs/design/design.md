@@ -456,8 +456,10 @@ The page was renamed **CRM Interface 🎨** and every screen now sits in a Figma
 | H11 | Missing source | Says why, answers with what it can see, one Connect step |
 | H12 | Dark mode sample | H05 in Dark |
 
+H04, H05, H07, H08, H09, H12, D01 and D02 have a **v2** (30 Dec 2026), plus new screens H13 and H14. Build from v2: see 14.11.
+
 Hermes rules:
-- Hermes never sends, edits or deletes without an approval card. Approval cards also feed the Daily Brief.
+- What Hermes may do on its own, and when it asks, is set by the four levels in 14.11 (this replaces the old "never without an approval card" rule). Approval cards also feed the Daily Brief.
 - Every claim links to a numbered source; the step list says what was read.
 - Answers lead with the conclusion, then records, then actions.
 - Outputs longer than a screen open in the canvas.
@@ -497,7 +499,7 @@ Screens 04 v2, 05 v2 and 06 v2 restyle the account panel and page. Use this styl
 - C01 Contacts list: Accounts table pattern; columns Name (Person), Account (logo cell cloned from Accounts table), Title, Email, Relationship (Tag: Champion green, Decision maker/Exec sponsor purple, At risk amber, Cold rose, New blue), Last touch, Next step.
 - C02 Contact record: 560px side panel (arrows, open full, more, close), 40px avatar header, quick actions, Hermes brief (tag/blue), properties, Recent activity (24px round icon tiles).
 - C03 Deals pipeline: board of stage columns (bg/surface-header, radius 10) with count and value; deal cards (logo + account, title, value, owner avatar, Hermes next step with sparkles icon above a border/table divider).
-- C04 Hermes stage suggestion: border/focus 1.5 on the card + inline tag/blue suggestion with "Move to Won" / "Not yet".
+- C04 Hermes stage suggestion: border/focus 1.5 on the card + inline tag/blue suggestion with one button, "Move to next stage →" (the text above it names the stage, here Negotiation). Updated 30 Dec 2026: Q1 retainer is now a Notion deal in Lead with the "This deal is at risk" banner. The banner marks any at-risk deal; the red next step and red day count only show after 30 days of silence.
 - C05 Drag: dashed placeholder at source, border/focus column and a bg/accent drop line at the target, ghost card rotated -3° with panel shadow.
 - C06 Deal record: panel with a 5-segment stage track, Hermes explanation + next actions, properties, tasks.
 
@@ -519,6 +521,8 @@ Screens 04 v2, 05 v2 and 06 v2 restyle the account panel and page. Use this styl
 ### 12.11 Settings (section "Settings")
 - Second-level nav (232px): Account (Profile, Notifications, Appearance) and Workspace (General, Members, Connections, Hermes and permissions, Billing). Content column 720px.
 - Settings rows live in bordered blocks (radius 10) with border/table dividers. S04 Hermes and permissions: default level segment, "Always ask" toggles, "Never" rules (tag/rose tiles), audit log banner. S06 is S04 in Dark.
+- **Settings v2 (31 Dec 2026, section `4049:57562`):** S04 v2 `4049:57563` adds "Reset to defaults" beside the title, a line saying what the chosen level means, "Built in" (lock) on the three fixed rules, and "Add a rule" for your own. S04b `4049:57971` is the add rule dialog (480px): Hermes says the rule back before it is saved. S04c `4049:58386` is the reset dialog (440px): it lists what will change, and your own rules stay. S08 `4049:58859` is the activity log page: rows by day, app logo tile (30px), status tag (amber Waiting for you, teal On its own, green You approved, rose Blocked) and one link (Review, Undo or Open).
+- **Built without a Figma screen:** "Remove rule" in the edit dialog, the details dialog behind "Open" on a sent or blocked entry, and the grey "Undone" tag.
 
 ### 12.12 Build gotchas (Figma plugin API)
 - createAutoLayout + resize(w,10) leaves the primary axis FIXED: set primaryAxisSizingMode='AUTO' (vertical) or counterAxisSizingMode='AUTO' (horizontal) after, or the frame collapses to 10px.
@@ -543,7 +547,7 @@ Empty states use illustrations, not icons. Reference: Medusa-style axonometric l
 Changes made after the designer's sweep through the file. These rules win over older sections where they differ.
 
 ### 14.1 Side panels (the "v2 card" feel)
-- Panel 460 wide, flush to the right edge of the main panel (x = frame width − 10 − 460, y = 10). Corners: 0 on the left, 10 on the right. 1px `border/default`. **No shadow and no scrim** on any side panel.
+- **Superseded 18 Dec (see 14.10):** panels are now 630 wide with a soft shadow. Original rule was: 460 wide, flush right, no shadow, no scrim.
 - Order: Top bar (46px) → Header → Body (padding 0 20 20 20, gap 10).
 - Body content sits in **Section blocks**: fill `bg/panel-section` (#F7F7F7 / #1C1C1C), radius 16, padding 12, gap 10. Blocks are split by 1px `border/default` dividers.
 - Lists inside a block (tasks, people) sit on an inner white card: `bg/surface`, radius 12.
@@ -615,3 +619,52 @@ Changes made after the designer's sweep through the file. These rules win over o
   - the chat history column is hidden when there are no chats
 - **"All sources" chip:** opens the sources popover (H01b). It has a checkbox per source with a count, and "Manage connected sources" at the foot. The chip label shows how many sources are on.
 - **Plugin gotcha (repeat):** cloning frames between light and dark screens can leave black base colours on bound paints. Rebind them with the Light value as the base.
+
+### 14.10 Third review pass (18 Dec 2026)
+- **Side panels:** 630 wide, x = frame width − 10 − 630 (872 on a 1512 frame), y = 10, height 962. Two drop shadows: 0/4 blur 16 black 8%, and 0/1 blur 3 black 4%. The shadow stops the panel blending into the page. Children inside panels fill the width. Applies to Accounts v1/v2 panels, the Hermes panel, D02, C02, C06 and the More menu screen.
+- **At-risk deals:** no red edge. The card sits in a rose wrapper (`tag/rose/bg`, radius 10) with a header row: alert-02 icon + "This deal is at risk" in rose text, padding 5/8. The card's own next-step chip stays rose. Layer name `At-risk deal`.
+- **Text button:** `Button` set has `Type=Text` (sm/md/lg × Default/Hover/Focus/Disabled/Loading). No padding, no fill, `text/accent` label and icon; Hover underlines; Focus adds a 2px `border/focus` ring, radius 4; Disabled uses `text/tertiary`. Icons are optional via Leading/Trailing icon. Used for links such as "Download PDF" and "Reset to default".
+- **Toggle:** the only switch is the `Toggle` component set (Property 1 = on/off, 28×16) on the DS page. Every switch on the CRM page is an instance of it.
+- **Chat start screens:** suggestions are cards, not pills: three cards in a row under the composer (icon 18, title 14 Medium, one-line description 13 tertiary, radius 12, `bg/surface`, 1px `border/default`). Used on H01, H01b, H02, H03. Follow-up chips inside a running conversation stay as pills.
+- **Deals board (C08, C09):** "Card settings" (next to Filters) sets card size (Full / Compact) and a toggle per card field. A minimised card keeps its account (logo + name) above the title, so context is not lost. Stage options live in each stage's ··· menu (C09): add deal, collapse stage, sort cards, collapse when empty, show stage total, rename, stage settings, delete. A collapsed stage is a 44px strip with the name, count and total turned vertical.
+- **C06:** the board behind the deal panel now uses the full deal cards; the open deal has a 1.5px `border/focus` outline.
+- **Settings (S01–S06):** layout unchanged (sub-nav with Account and Workspace groups, card lists). Claude's Settings screenshots are a reference for missing settings, not for style. Added from them: a Security page (S07: two-step verification, sign-in account, signed-in devices with sign out), a "What Hermes calls you" row in Profile, and in Billing an "Extra Hermes actions" card (balance, auto top-up) and "Add a backup card".
+- **Skills empty state (E08):** `Illustration/Skills` (a tray of skill blocks with one being slotted in), generated by `skills()` in `illustrations/iso.py`. Copy: "No skills yet", with buttons "Browse starter skills" and "New skill".
+- **Text button gotcha:** variants cloned inside a component set lose their component-property links. Re-link `componentPropertyReferences` (Label, icons) after cloning, or instances show the default "Button".
+- **Agents are out of v1:** B01, B02 and E05 moved to the "Later (out of v1) · Agents" section; the Agents item is hidden in the Side nav component (unhide to bring it back).
+
+### 14.11 Hermes thinking and approvals v2 (30 Dec 2026, approved by the owner)
+Section `Hermes · Thinking and approvals (v2, for review)` (`4007:47201`). The v1 frames stay in the file for reference.
+
+| Screen | Node | What changed |
+| --- | --- | --- |
+| H04 v2 | `4007:47242` | "Thinking" line; each step appears as it starts |
+| H05 v2 / H05b v2 | `4007:47548` / `4007:47868` | Steps fold into "Thought for 18s · read 50 items"; click to reopen |
+| H07 v2 | `4008:48139` | Card says what will happen, who gets it, and whether it can be undone. "Review first" is the default |
+| H08 v2 | `4008:48523` | The same facts above the footer; the button names the person |
+| H09 v2 | `4008:48903` | Receipt with a 10 second countdown and "Undo send". No toast |
+| H12 v2 | `4010:50591` | Dark sample of H07 v2 |
+| H13 | `4009:48984` | Import with merges: asks first, no "now" button for the merges |
+| H14 | `4009:49401` | Small change: done, with Undo |
+| D01 v2 / D02 v2 | `4010:49521` / `4010:49917` | No Approve button in the list; each row says if it can be undone. The rows sit in one bordered card (radius 10, `border/default`), 12/16 padding, icon in a 30px tile (radius 5). Applies to D01, D02, D04 and D05 too |
+| When Hermes asks | `4010:50680` | The five levels below |
+
+**When Hermes asks**
+
+Hermes never deletes, even with approval (owner, 31 Dec 2026).
+
+| Level | Examples | What you see |
+| --- | --- | --- |
+| Just does it | Read, search, compare, draft | The thinking line |
+| Does it, offers Undo | A task, a note, a deal stage | One-line receipt with Undo |
+| Asks first | Emails, invoices, imports | Approval card, "Review first" is the default |
+| Asks first, no quick approve | Merging | The same card without a "now" button |
+| Never does it | Deleting records or emails | Hermes says it can’t and links to the record. Only a person can delete |
+
+**Undo times:** a sent email can be taken back for 10 seconds; new leads from an import for 7 days; merges never; an invoice can be voided, not unsent.
+
+**Hermes stepper** (`3787:69122`): states Done, Running (loader), Pending, Last step and **Source** (`4019:15396`, with a swappable logo). Use Source whenever a step reads a connected app. Rail 14px, line 1 x 12, row 31px, gap 2px.
+
+**App logos:** wherever an app is named, use its real coloured logo (`Logo/Slack` `4018:50591`, `Logo/Gmail` `4019:15379`, `Logo/Google Calendar` `4019:15395`), never a line icon. In code: `<AppLogo app="slack" />`.
+
+**Built without a Figma screen:** the panel behind "Review" on an import (new leads, merges, reps), and the import receipt. They follow H08 v2 and H09 v2.

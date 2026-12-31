@@ -48,6 +48,16 @@ export function WorkspaceLogo({ size = 20 }: { size?: number }) {
   return <img src="/brand/acme.svg" width={size} height={size} alt="" aria-hidden className="workspace-logo" />;
 }
 
+/* ---------- App logo: the real coloured logo of a connected app ----------
+ * Use this wherever an app is named (Slack, Gmail...), never a line icon.
+ * Files are the 24px Figma exports in public/logos/apps. */
+export type AppName = "gmail" | "slack" | "google-calendar" | "google-drive" | "notion";
+
+export function AppLogo({ app, size = 14 }: { app: AppName; size?: number }) {
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src={`/logos/apps/${app}.svg`} alt="" width={size} height={size} className="app-logo" />;
+}
+
 /* ---------- Tag (6.6) ---------- */
 export type Hue = "amber" | "teal" | "purple" | "rose" | "blue" | "magenta" | "green" | "grey";
 

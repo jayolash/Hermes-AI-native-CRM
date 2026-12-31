@@ -13,18 +13,16 @@ import {
   Mail01Icon,
   PlusSignIcon,
   SentIcon,
-  SlackIcon,
   SparklesIcon,
   UserGroupIcon,
 } from "@hugeicons/core-free-icons";
-import { Icon } from "@/components/ui";
+import { AppLogo, Icon } from "@/components/ui";
 import { usePopover } from "@/components/Overlay";
 import { workflows, type Chip, type Workflow } from "@/lib/data/workflows";
 
-const CHIP_ICON: Record<Chip["icon"], IconSvgElement | string> = {
+const CHIP_ICON: Record<Exclude<Chip["icon"], "slack">, IconSvgElement | string> = {
   won: CheckmarkCircle02Icon,
   task: CheckmarkCircle02Icon,
-  slack: SlackIcon,
   mail: Mail01Icon,
   calendar: Calendar04Icon,
   clock: Clock01Icon,
@@ -90,9 +88,7 @@ export function WorkflowsList() {
                   <span key={c.label} className="wfl-step">
                     {i > 0 && <Icon icon={ArrowRight02Icon} size={10} color="var(--crm-icon-muted)" />}
                     <span className="wfl-chip">
-                      <span style={c.icon === "slack" ? { display: "flex", transform: "scaleY(-1)" } : { display: "flex" }}>
-                        <Icon icon={CHIP_ICON[c.icon]} />
-                      </span>
+                      {c.icon === "slack" ? <AppLogo app="slack" /> : <Icon icon={CHIP_ICON[c.icon]} />}
                       {c.label}
                     </span>
                   </span>

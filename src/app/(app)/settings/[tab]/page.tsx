@@ -1,8 +1,9 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { Appearance } from "../Appearance";
+import { HermesPermissions } from "../HermesPermissions";
 import { settingsTabs } from "../tabs";
-import { Billing, Connections, General, HermesPermissions, Members, Notifications, Profile, Security } from "../panels";
+import { Billing, Connections, General, Members, Notifications, Profile, Security } from "../panels";
 
 const all = settingsTabs.flatMap((g) => g.items);
 
@@ -28,7 +29,6 @@ const PANELS: Record<string, () => React.ReactNode> = {
       <Connections />
     </Suspense>
   ),
-  hermes: () => <HermesPermissions />,
   billing: () => <Billing />,
 };
 
@@ -45,6 +45,8 @@ async function Tab({ params }: { params: PageProps<"/settings/[tab]">["params"] 
   const { tab } = await params;
   const meta = all.find((t) => t.slug === tab);
   if (!meta) notFound();
+  // S04 has "Reset to defaults" beside its title, so it draws its own header.
+  if (tab === "hermes") return <HermesPermissions title={meta.label} sub={meta.sub} />;
   return (
     <>
       <header className="settings-head">

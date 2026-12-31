@@ -15,7 +15,7 @@ export function SettingsNav() {
         <div key={g.group} className="settings-group">
           <span className="settings-group-label">{g.group}</span>
           {g.items.map((i) => (
-            <Link key={i.slug} href={`/settings/${i.slug}`} className="settings-nav-item" aria-current={pathname === `/settings/${i.slug}` ? "page" : undefined}>
+            <Link key={i.slug} href={`/settings/${i.slug}`} className="settings-nav-item" aria-current={`${pathname}/`.startsWith(`/settings/${i.slug}/`) ? "page" : undefined}>
               <Icon icon={i.icon} />
               {i.label}
             </Link>

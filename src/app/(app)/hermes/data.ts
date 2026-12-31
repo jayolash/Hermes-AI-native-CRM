@@ -4,34 +4,52 @@
  * (H06). Copy is from Figma where Figma has it; the rest is written in the
  * same voice. A real backend replaces this file.
  */
+import type { AppName } from "@/components/ui";
 import { initialDeals, fullMoney } from "@/lib/data/deals";
+import type { ParsedTask } from "./task";
 
 export type SourceIcon = "mail" | "slack" | "calendar" | "clock" | "note";
 export type Source = { label: string; icon: SourceIcon; href: string };
 
+/** One draft on the approval card (H07 v2). */
 export type ApprovalItem = {
   id: string;
-  kind: "email" | "task";
   title: string;
   sub: string;
-  /** Shown once it's done (H09). */
-  doneSub: string;
   account: string;
-  to?: string;
-  subject?: string;
-  body?: string[];
-  note?: string;
+  /** Company name, for "One each to Notion, Asana and Framer". */
+  client: string;
+  to: string;
+  subject: string;
+  body: string[];
+  note: string;
   status: "waiting" | "sent" | "saved" | "discarded";
+  /** When it was sent (ms). It can be undone for 10 seconds after this. */
+  sentAt?: number;
   checked: boolean;
 };
 
+/** How long a sent email waits before it really leaves (H07-H09 v2). */
+export const UNDO_MS = 10_000;
+
+/* The thinking line above an answer: which steps, how far, folded or open. */
+export type StepIcon = { app: AppName } | { icon: "calendar" | "clock" | "note" | "mail" | "people" };
+export type Step = { label: string; /** The same step while it runs. */ running: string; meta: string; icon: StepIcon };
+export type ThoughtId = "attention" | "drafts" | "import";
+export type Thinking = { step: number; stopped?: boolean; /** Undefined: open while working, folded once done. */ open?: boolean };
+
+export type ImportParts = { add: boolean; merge: boolean; assign: boolean };
+export type ImportState = "waiting" | "done" | "undone" | "rejected";
+
 export type Reply =
-  | { kind: "attention"; step: number; stopped?: boolean; showSteps?: boolean; drafted?: boolean; briefed?: boolean }
-  | { kind: "approval"; items: ApprovalItem[]; state: "waiting" | "done" | "rejected" }
+  | ({ kind: "attention"; drafted?: boolean; briefed?: boolean } & Thinking)
+  | ({ kind: "approval"; items: ApprovalItem[]; state: "waiting" | "done" | "rejected" } & Thinking)
+  | ({ kind: "import"; file: string; parts: ImportParts; /** Merges you unticked. */ skipped: string[]; state: ImportState; at?: number } & Thinking)
+  | { kind: "task"; task: ParsedTask; undone?: boolean }
   | { kind: "canvas"; text: string; canvas: string; pills?: string[] }
   | { kind: "text"; text: string; sources?: Source[]; canvas?: string };
 
-export type Turn = { id: string; q: string; reply: Reply };
+export type Turn = { id: string; q: string; files?: string[]; reply: Reply };
 
 export type Chat = {
   id: string;
@@ -64,15 +82,45 @@ export type CanvasDoc = {
   plan?: { heading: string; bullets: string[] };
 };
 
-// The six steps Hermes shows while it works (H04).
-export const ATTENTION_STEPS = [
-  { label: "Searched Gmail", meta: "38 emails from 9 clients" },
-  { label: "Read meeting notes", meta: "6 meetings" },
-  { label: "Checked Slack", meta: "#notion-acme, #asana-acme +2" },
-  { label: "Comparing logged hours with each retainer", meta: "" },
-  { label: "Matching invoices to each client", meta: "" },
-  { label: "Ranking clients by urgency", meta: "" },
-];
+// What Hermes shows while it thinks (H04 v2), and folds away after (H05 v2).
+// Steps that use a connected app show that app's real logo.
+export const THOUGHTS: Record<ThoughtId, { summary: string; steps: Step[] }> = {
+  attention: {
+    summary: "Thought for 18s · read 50 items",
+    steps: [
+      { label: "Searched Gmail", running: "Searching Gmail", meta: "38 emails from 9 clients", icon: { app: "gmail" } },
+      { label: "Read meeting notes", running: "Reading meeting notes", meta: "6 meetings", icon: { icon: "calendar" } },
+      { label: "Checked Slack", running: "Checking Slack", meta: "2 unanswered messages in #notion-acme", icon: { app: "slack" } },
+      { label: "Compared logged hours", running: "Comparing logged hours", meta: "Framer is at 46 of 40", icon: { icon: "clock" } },
+    ],
+  },
+  drafts: {
+    summary: "Thought for 12s · read 14 items",
+    steps: [
+      { label: "Searched Gmail", running: "Searching Gmail", meta: "9 emails in 3 threads", icon: { app: "gmail" } },
+      { label: "Checked Slack", running: "Checking Slack", meta: "3 messages about the launch date", icon: { app: "slack" } },
+      { label: "Read the Q3 report", running: "Reading the Q3 report", meta: "Asana", icon: { icon: "note" } },
+      { label: "Checked the time log", running: "Checking the time log", meta: "Framer is at 46 of 40", icon: { icon: "clock" } },
+    ],
+  },
+  import: {
+    summary: "Thought for 10s · read 1,248 rows",
+    steps: [
+      { label: "Read the file", running: "Reading the file", meta: "1,248 rows", icon: { icon: "note" } },
+      { label: "Looked for people you already have", running: "Looking for people you already have", meta: "86 matches", icon: { icon: "people" } },
+      { label: "Checked the email addresses", running: "Checking the email addresses", meta: "23 look wrong", icon: { icon: "mail" } },
+    ],
+  },
+};
+
+export const thoughtOf = (r: Reply): ThoughtId | null => (r.kind === "attention" || r.kind === "import" ? r.kind : r.kind === "approval" ? "drafts" : null);
+
+/** True while the steps are still running. */
+export function isThinking(r: Reply | undefined): boolean {
+  if (!r || !("step" in r) || r.stopped) return false;
+  const t = thoughtOf(r);
+  return !!t && r.step < THOUGHTS[t].steps.length;
+}
 
 // H05: the three clients and the sources behind them.
 export const ATTENTION = {
@@ -95,11 +143,10 @@ export function draftApprovals(): ApprovalItem[] {
   return [
     {
       id: "a1",
-      kind: "email",
       title: "Reply to Nan Yu · Notion",
       sub: "Re: Launch page timing. Apologises for the delay, confirms 18 Dec, offers a call on Thursday.",
-      doneSub: "Sent from your Gmail · logged to the account",
       account: "notion",
+      client: "Notion",
       to: "Nan Yu",
       subject: "Re: Launch page timing",
       body: [
@@ -114,15 +161,14 @@ export function draftApprovals(): ApprovalItem[] {
     },
     {
       id: "a2",
-      kind: "email",
       title: "Check in with Asana",
       sub: "Shares the Q3 results and asks for 20 minutes before the 15 Jan renewal.",
-      doneSub: "Sent from your Gmail · logged to the account",
       account: "asana",
-      to: "Rebecca Musa",
+      client: "Asana",
+      to: "Dustin Moskovitz",
       subject: "Q3 results and the January renewal",
       body: [
-        "Hi Rebecca,",
+        "Hi Dustin,",
         "I hope the Q3 report was useful. The short version: sign-ups from the new onboarding flow are up 18%, and support tickets about setup are down by a third.",
         "Your retainer renews on 15 January. Could we find 20 minutes before then to talk about what you’d like from Q1?",
         "Best,\nJoseph",
@@ -133,15 +179,14 @@ export function draftApprovals(): ApprovalItem[] {
     },
     {
       id: "a3",
-      kind: "email",
       title: "Tell Framer about the overage",
       sub: "46 of 40 hours used. Proposes billing 6 hours ($900) or moving them to January.",
-      doneSub: "Sent from your Gmail · logged to the account",
       account: "framer",
-      to: "Karri Saarinen",
+      client: "Framer",
+      to: "Noah Okafor",
       subject: "December retainer hours",
       body: [
-        "Hi Karri,",
+        "Hi Noah,",
         "A quick heads-up on hours: we’ve used 46 of the 40 retainer hours this month, mostly on the extra pricing page rounds.",
         "We can bill the 6 extra hours ($900) on this invoice, or move them into January’s retainer. Which works better for you?",
         "Best,\nJoseph",
@@ -150,18 +195,40 @@ export function draftApprovals(): ApprovalItem[] {
       status: "waiting",
       checked: true,
     },
-    {
-      id: "a4",
-      kind: "task",
-      title: "Create task: call Nan Yu",
-      sub: "Thursday 10:00, linked to Notion",
-      doneSub: "Added to your tasks · Thu 10:00",
-      account: "notion",
-      status: "waiting",
-      checked: true,
-    },
   ];
 }
+
+// H13: what Hermes found in the file. Demo numbers from Figma; a real import
+// would count the rows of the attached file.
+export const IMPORT = {
+  rows: 1248,
+  leads: 1162,
+  merges: 86,
+  badEmails: 23,
+  /** Rows whose email looks wrong. The first few are listed. */
+  toCheck: [
+    { name: "Priya Raman", company: "Linear", email: "priya@linear" },
+    { name: "Marcus Hale", company: "Webflow", email: "marcus.hale@webflow,com" },
+    { name: "Ines Duarte", company: "Miro", email: "ines@@miro.com" },
+    { name: "Owen Clarke", company: "Loom", email: "owen.clarke" },
+    { name: "Hana Sato", company: "Airtable", email: "hana@airtable.con" },
+  ],
+  /** The matches where the file and the CRM say different things. */
+  differs: [
+    { id: "m1", name: "Nan Yu", company: "Notion", keep: "Head of Brand", file: "Brand Lead" },
+    { id: "m2", name: "Dustin Moskovitz", company: "Asana", keep: "+1 415 555 0178", file: "+1 415 555 0102" },
+    { id: "m3", name: "Karri Saarinen", company: "Framer", keep: "Founder", file: "CEO" },
+    { id: "m4", name: "Dylan Field", company: "Figma", keep: "+1 415 555 0119", file: "+1 628 555 0190" },
+  ],
+  reps: [
+    { name: "Ada Nwosu", territory: "US West", leads: 241 },
+    { name: "Tom Briggs", territory: "UK and Ireland", leads: 214 },
+    { name: "Sarah Lawal", territory: "US East", leads: 198 },
+    { name: "James Bello", territory: "Northern Europe", leads: 187 },
+    { name: "Deborah Eze", territory: "Southern Europe", leads: 172 },
+    { name: "Michael Adeyemi", territory: "Asia Pacific", leads: 150 },
+  ],
+};
 
 // H06 and the other documents Hermes has written.
 export const CANVASES: CanvasDoc[] = [
@@ -253,7 +320,7 @@ export function seedChats(): Chat[] {
       title: "Clients that need attention",
       group: "Today",
       date: "Today",
-      turns: [{ id: "t1", q: "Which clients need attention this week?", reply: { kind: "attention", step: ATTENTION_STEPS.length } }],
+      turns: [{ id: "t1", q: "Which clients need attention this week?", reply: { kind: "attention", step: THOUGHTS.attention.steps.length } }],
     },
     {
       id: "linear",
@@ -389,6 +456,8 @@ export function chatText(c: Chat): string {
       const r = t.reply;
       if (r.kind === "attention") return ATTENTION.text;
       if (r.kind === "approval") return r.items.map((i) => i.title).join(". ");
+      if (r.kind === "import") return `Import leads from ${r.file}`;
+      if (r.kind === "task") return r.task.title;
       return r.text;
     })
     .join(" ");

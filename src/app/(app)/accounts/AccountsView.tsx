@@ -136,7 +136,7 @@ function toCsv(list: Account[]) {
     .join("\n");
 }
 
-export function AccountsView({ initialNew, initialIds }: { initialNew?: boolean; initialIds?: string[] } = {}) {
+export function AccountsView({ initialOpen, initialNew, initialIds }: { initialOpen?: string; initialNew?: boolean; initialIds?: string[] } = {}) {
   const router = useRouter();
   const store = useAccounts();
   const { accounts } = store;
@@ -153,7 +153,7 @@ export function AccountsView({ initialNew, initialIds }: { initialNew?: boolean;
   const [extra, setExtra] = useState<Record<string, Record<string, string>>>({});
 
   const [selected, setSelected] = useState<Set<string>>(new Set());
-  const [openId, setOpenId] = useState<string | null>(null);
+  const [openId, setOpenId] = useState<string | null>(initialOpen ?? null);
   const [hermes, setHermes] = useState<{ focus?: Account } | null>(null);
   const [modal, setModal] = useState<
     | { kind: "new" }
